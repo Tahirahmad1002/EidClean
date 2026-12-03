@@ -45,7 +45,7 @@ import { LOCALITIES } from "../data/localities";
 // --------------------------------------------------------------------
 // ML API
 // --------------------------------------------------------------------
-const ML_API_URL = "https://eidclean-production.up.railway.app";
+const ML_API_URL = "https://tahirahmad1002-eidclean-api.hf.space";
 
 async function callPredictionAPI(payload) {
   const response = await fetch(`${ML_API_URL}/predict`, {
