@@ -55,8 +55,7 @@ L.Icon.Default.mergeOptions({
 // --------------------------------------------------------------------
 // ML API config (same as Predictions page)
 // --------------------------------------------------------------------
-const ML_API_URL = "https://eidclean-production.up.railway.app";
-
+const ML_API_URL = "https://tahirahmad1002-eidclean-api.hf.space";
 async function callPredictionAPI(payload) {
   const response = await fetch(`${ML_API_URL}/predict`, {
     method: "POST",
