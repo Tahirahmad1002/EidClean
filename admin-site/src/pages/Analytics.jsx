@@ -45,7 +45,8 @@ import { LOCALITIES } from "../data/localities";
 // --------------------------------------------------------------------
 // ML API
 // --------------------------------------------------------------------
-const ML_API_URL = "https://tahirahmad1002-eidclean-api.hf.space";
+// Use the proxy path we just created
+const ML_API_URL = "/api"; 
 
 async function callPredictionAPI(payload) {
   const response = await fetch(`${ML_API_URL}/predict`, {
