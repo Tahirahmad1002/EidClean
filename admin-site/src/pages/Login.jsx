@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../firebase";
 import { useNavigate } from "react-router-dom";
@@ -6,6 +7,7 @@ import { ArrowRight, Leaf, Lock, Mail, XCircle } from "lucide-react";
 import { Button, Input } from "../components/ui";
 
 export default function Login() {
+  const { t } = useTranslation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -20,7 +22,7 @@ export default function Login() {
       await signInWithEmailAndPassword(auth, email, password);
       navigate("/");
     } catch (err) {
-      setError("Invalid email or password. Please try again.");
+      setError(t("login.invalid_credentials"));
     }
     setLoading(false);
   }
@@ -64,7 +66,7 @@ export default function Login() {
             </div>
             <h1 className="text-2xl font-semibold tracking-tight text-white">EidClean</h1>
             <p className="mt-1 text-sm text-emerald-50/80">
-              Municipal Admin Dashboard
+              {t("login.dashboard_subtitle")}
             </p>
           </div>
         </div>
@@ -73,7 +75,7 @@ export default function Login() {
           {/* Form */}
           <form onSubmit={handleLogin} className="space-y-4">
             <Input
-              label="Email Address"
+              label={t("common.email")}
               type="email"
               leftIcon={Mail}
               value={email}
@@ -83,7 +85,7 @@ export default function Login() {
             />
 
             <Input
-              label="Password"
+              label={t("common.password")}
               type="password"
               leftIcon={Lock}
               value={password}
@@ -107,12 +109,12 @@ export default function Login() {
               rightIcon={ArrowRight}
               className="shadow-lg shadow-emerald-500/20"
             >
-              {loading ? "Signing in..." : "Sign In"}
+              {loading ? t("login.signing_in") : t("login.sign_in")}
             </Button>
           </form>
 
           <p className="mt-6 text-center text-xs text-slate-400">
-            EidClean © 2025 — Eid-ul-Adha Waste Management System
+            {t("login.footer", { year: 2025 })}
           </p>
         </div>
       </div>

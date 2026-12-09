@@ -8,6 +8,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../models/driver_location.dart';
 import '../../services/routing_service.dart';
 import '../../theme/app_colors.dart';
@@ -327,8 +328,9 @@ class _TrackDriverScreenState extends State<TrackDriverScreen> {
   // ─── CALL DRIVER ──────────────────────────────
 
   Future<void> _callDriver() async {
+    final localizations = AppLocalizations.of(context)!;
     if (_driverPhone.isEmpty) {
-      _showSnack('Driver phone not available', isError: true);
+      _showSnack(localizations.driverPhoneUnavailable, isError: true);
       return;
     }
     try {
@@ -336,11 +338,11 @@ class _TrackDriverScreenState extends State<TrackDriverScreen> {
       if (await canLaunchUrl(uri)) {
         await launchUrl(uri);
       } else {
-        _showSnack('Could not open the dialer', isError: true);
+        _showSnack(localizations.couldNotOpenDialer, isError: true);
       }
     } catch (e) {
       debugPrint('[TrackDriver] Call error: $e');
-      _showSnack('Could not place the call', isError: true);
+      _showSnack(localizations.couldNotPlaceCall, isError: true);
     }
   }
 
@@ -384,71 +386,71 @@ class _TrackDriverScreenState extends State<TrackDriverScreen> {
 
   // ─── GETTERS ──────────────────────────────────
 
-  String get _distanceText {
+  String _distanceText(AppLocalizations l) {
     if (_route == null) return '—';
     final km = _route!.distanceKm;
-    if (km < 0.1) return '< 100m';
-    return '${km.toStringAsFixed(1)} km';
+    if (km < 0.1) return l.lessThan100Meters;
+    return '${km.toStringAsFixed(1)} ${l.kilometers}';
   }
 
-  String get _etaText {
+  String _etaText(AppLocalizations l) {
     if (_route == null) return '—';
     final min = _route!.durationMinutes;
-    if (min < 1) return '< 1 min';
-    return '${min.toStringAsFixed(0)} min';
+    if (min < 1) return l.lessThanOneMinute;
+    return '${min.toStringAsFixed(0)} ${l.minutesAbbreviation}';
   }
 
-  String get _lastUpdateText {
+  String _lastUpdateText(AppLocalizations l) {
     final secs = DateTime.now().difference(_lastUpdate).inSeconds;
-    if (secs < 5) return 'Just now';
-    if (secs < 60) return '${secs}s ago';
+    if (secs < 5) return l.justNow;
+    if (secs < 60) return l.secondsAgo(secs);
     final mins = secs ~/ 60;
-    return '${mins}m ago';
+    return l.minutesAgo(mins);
   }
 
   bool get _isStale => DateTime.now().difference(_lastUpdate).inSeconds > 60;
 
-  _StatusInfo get _statusInfo {
+  _StatusInfo _statusInfo(AppLocalizations l) {
     switch (_status) {
       case 'assigned':
         return _StatusInfo(
           icon: Icons.check_circle_rounded,
           tone: _Tones.blue,
-          label: 'Driver Assigned',
-          shortLabel: 'Assigned',
-          description: 'Preparing to start the trip',
+          label: l.driverAssigned,
+          shortLabel: l.assigned,
+          description: l.preparingForTrip,
         );
       case 'on_the_way':
         return _StatusInfo(
           icon: Icons.local_shipping_rounded,
           tone: _Tones.amber,
-          label: 'On The Way',
-          shortLabel: 'On the way',
-          description: 'Heading to your location',
+          label: l.onTheWay,
+          shortLabel: l.onTheWay,
+          description: l.headingToLocation,
         );
       case 'arrived':
         return _StatusInfo(
           icon: Icons.location_on_rounded,
           tone: _Tones.emerald,
-          label: 'Driver Arrived',
-          shortLabel: 'Arrived',
-          description: 'Driver is at your location',
+          label: l.driverArrived,
+          shortLabel: l.arrived,
+          description: l.driverAtLocation,
         );
       case 'completed':
         return _StatusInfo(
           icon: Icons.verified_rounded,
           tone: _Tones.emerald,
-          label: 'Completed',
-          shortLabel: 'Completed',
-          description: 'Pickup completed successfully',
+          label: l.completed,
+          shortLabel: l.completed,
+          description: l.pickupCompleted,
         );
       default:
         return _StatusInfo(
           icon: Icons.hourglass_top_rounded,
           tone: _Tones.slate,
-          label: 'Pending',
-          shortLabel: 'Pending',
-          description: 'Waiting for driver assignment',
+          label: l.pending,
+          shortLabel: l.pending,
+          description: l.waitingForAssignment,
         );
     }
   }
@@ -457,7 +459,8 @@ class _TrackDriverScreenState extends State<TrackDriverScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final info = _statusInfo;
+    final localizations = AppLocalizations.of(context)!;
+    final info = _statusInfo(localizations);
 
     return AuthSystemUi(
       child: Scaffold(
@@ -545,6 +548,7 @@ class _TrackDriverScreenState extends State<TrackDriverScreen> {
   // ─── HERO ─────────────────────────────────────
 
   Widget _buildHero(_StatusInfo info) {
+    final localizations = AppLocalizations.of(context)!;
     final top = MediaQuery.of(context).padding.top;
 
     return Container(
@@ -633,13 +637,13 @@ class _TrackDriverScreenState extends State<TrackDriverScreen> {
               children: [
                 _buildBackButton(),
                 const SizedBox(height: 18),
-                const AuthHeroChip(
+                AuthHeroChip(
                   icon: Icons.sensors_rounded,
-                  label: 'LIVE TRACKING',
+                  label: localizations.liveTracking,
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Track Driver',
+                  localizations.trackDriver,
                   style: AppTextStyles.h1.copyWith(
                     color: Colors.white,
                     fontSize: 30,
@@ -651,7 +655,7 @@ class _TrackDriverScreenState extends State<TrackDriverScreen> {
                 Padding(
                   padding: const EdgeInsets.only(right: 56),
                   child: Text(
-                    'Follow your pickup in real time',
+                    localizations.followPickupRealtime,
                     style: AppTextStyles.body.copyWith(
                       color: AuthColors.emerald200.withValues(alpha: 0.85),
                     ),
@@ -689,6 +693,7 @@ class _TrackDriverScreenState extends State<TrackDriverScreen> {
   }
 
   Widget _buildHeroStrip(_StatusInfo info) {
+    final localizations = AppLocalizations.of(context)!;
     Widget item(IconData icon, String label, String value) {
       return Expanded(
         child: Padding(
@@ -745,18 +750,18 @@ class _TrackDriverScreenState extends State<TrackDriverScreen> {
       ),
       child: Row(
         children: [
-          item(info.icon, 'Status', info.shortLabel),
+          item(info.icon, localizations.status, info.shortLabel),
           divider(),
           item(
             Icons.update_rounded,
-            'Updated',
-            _driverLoc == null ? '—' : _lastUpdateText,
+            localizations.updated,
+            _driverLoc == null ? '—' : _lastUpdateText(localizations),
           ),
           divider(),
           item(
             Icons.person_rounded,
-            'Driver',
-            _driverName.isEmpty ? 'Pending' : _driverName.split(' ').first,
+            localizations.driver,
+            _driverName.isEmpty ? localizations.pending : _driverName.split(' ').first,
           ),
         ],
       ),
@@ -766,6 +771,7 @@ class _TrackDriverScreenState extends State<TrackDriverScreen> {
   // ─── MAP CARD ─────────────────────────────────
 
   Widget _buildMapCard() {
+    final localizations = AppLocalizations.of(context)!;
     return Container(
       height: 340,
       width: double.infinity,
@@ -917,7 +923,7 @@ class _TrackDriverScreenState extends State<TrackDriverScreen> {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      'Updating route...',
+                      localizations.updatingRoute,
                       style: AppTextStyles.caption.copyWith(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
@@ -953,6 +959,7 @@ class _TrackDriverScreenState extends State<TrackDriverScreen> {
   }
 
   Widget _buildLiveChip() {
+    final localizations = AppLocalizations.of(context)!;
     final stale = _isStale;
     final tone = stale ? _Tones.amber : _Tones.emerald;
 
@@ -992,7 +999,7 @@ class _TrackDriverScreenState extends State<TrackDriverScreen> {
             Icon(Icons.wifi_off_rounded, size: 14, color: tone.to),
           const SizedBox(width: 7),
           Text(
-            stale ? 'Signal lost' : 'Live',
+            stale ? localizations.signalLost : localizations.live,
             style: AppTextStyles.labelSmall.copyWith(
               fontWeight: FontWeight.w800,
               color: tone.fg,
@@ -1000,7 +1007,7 @@ class _TrackDriverScreenState extends State<TrackDriverScreen> {
           ),
           const SizedBox(width: 6),
           Text(
-            _lastUpdateText,
+            _lastUpdateText(localizations),
             style: AppTextStyles.caption.copyWith(
               fontSize: 11,
               color: AppColors.slate500,
@@ -1110,6 +1117,7 @@ class _TrackDriverScreenState extends State<TrackDriverScreen> {
   // ─── DRIVER CARD ──────────────────────────────
 
   Widget _buildDriverCard() {
+    final localizations = AppLocalizations.of(context)!;
     final tone = _Tones.emerald;
 
     return Container(
@@ -1142,7 +1150,7 @@ class _TrackDriverScreenState extends State<TrackDriverScreen> {
                     _gradientTile(Icons.badge_rounded, tone, size: 30),
                     const SizedBox(width: 8),
                     Text(
-                      'Driver Details',
+                      localizations.driverDetails,
                       style: AppTextStyles.label.copyWith(
                         fontWeight: FontWeight.w800,
                         color: tone.fg,
@@ -1196,14 +1204,15 @@ class _TrackDriverScreenState extends State<TrackDriverScreen> {
   // ─── DISTANCE / ETA ───────────────────────────
 
   Widget _buildDistanceEtaRow() {
+    final localizations = AppLocalizations.of(context)!;
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
             child: _statCard(
-              'Distance',
-              _distanceText,
+              localizations.distance,
+              _distanceText(localizations),
               Icons.route_rounded,
               _Tones.blue,
             ),
@@ -1211,8 +1220,8 @@ class _TrackDriverScreenState extends State<TrackDriverScreen> {
           const SizedBox(width: 12),
           Expanded(
             child: _statCard(
-              'ETA',
-              _etaText,
+              localizations.eta,
+              _etaText(localizations),
               Icons.timer_rounded,
               _Tones.amber,
             ),
@@ -1272,6 +1281,7 @@ class _TrackDriverScreenState extends State<TrackDriverScreen> {
   // ─── WAITING CARD ─────────────────────────────
 
   Widget _buildWaitingCard() {
+    final localizations = AppLocalizations.of(context)!;
     final tone = _Tones.blue;
 
     return Container(
@@ -1299,8 +1309,8 @@ class _TrackDriverScreenState extends State<TrackDriverScreen> {
           const SizedBox(height: 14),
           Text(
             _status == 'assigned'
-                ? 'Waiting for driver to start the trip...'
-                : 'Locating driver...',
+                ? localizations.waitingForDriverStart
+                : localizations.locatingDriver,
             style: AppTextStyles.body.copyWith(
               color: tone.fg,
               fontWeight: FontWeight.w700,

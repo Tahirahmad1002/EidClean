@@ -4,12 +4,12 @@ import '../../providers/auth_provider.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
+import '../../l10n/app_localizations.dart';
 import 'auth_widgets.dart';
 import 'signup_screen.dart';
 import '../citizen/citizen_home.dart';
 
 class CitizenLoginScreen extends StatefulWidget {
-  /// Called by the hero toggle (true = driver). Provided by LoginScreen.
   final ValueChanged<bool>? onRoleChanged;
 
   const CitizenLoginScreen({super.key, this.onRoleChanged});
@@ -65,6 +65,7 @@ class _CitizenLoginScreenState extends State<CitizenLoginScreen> {
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
     final heroHeight = media.padding.top + 282;
+    final localizations = AppLocalizations.of(context)!;
 
     return AuthSystemUi(
       child: Scaffold(
@@ -82,7 +83,7 @@ class _CitizenLoginScreenState extends State<CitizenLoginScreen> {
                             isRight: false,
                             onChanged: widget.onRoleChanged!,
                           ),
-                    child: _buildHeroContent(),
+                    child: _buildHeroContent(localizations),
                   ),
                   Padding(
                     padding: EdgeInsets.only(top: heroHeight - 56),
@@ -93,7 +94,7 @@ class _CitizenLoginScreenState extends State<CitizenLoginScreen> {
                           padding: const EdgeInsets.symmetric(
                             horizontal: AppSpacing.lg,
                           ),
-                          child: _buildFormCard(),
+                          child: _buildFormCard(localizations),
                         ),
                       ),
                     ),
@@ -101,7 +102,7 @@ class _CitizenLoginScreenState extends State<CitizenLoginScreen> {
                 ],
               ),
               const SizedBox(height: AppSpacing.xl),
-              _buildSignupRow(),
+              _buildSignupRow(localizations),
               SizedBox(height: AppSpacing.xxl + media.padding.bottom),
             ],
           ),
@@ -110,14 +111,14 @@ class _CitizenLoginScreenState extends State<CitizenLoginScreen> {
     );
   }
 
-  Widget _buildHeroContent() {
+  Widget _buildHeroContent(AppLocalizations localizations) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         const AuthLogoTile(icon: Icons.eco_rounded),
         const SizedBox(height: 14),
         Text(
-          'Assalam-u-Alaikum',
+          localizations.assalamAlaikum,
           textAlign: TextAlign.center,
           style: AppTextStyles.h1.copyWith(
             color: Colors.white,
@@ -128,7 +129,7 @@ class _CitizenLoginScreenState extends State<CitizenLoginScreen> {
         ),
         const SizedBox(height: 4),
         Text(
-          'Welcome back to EidClean',
+          localizations.welcomeBack,
           textAlign: TextAlign.center,
           style: AppTextStyles.body.copyWith(
             color: AppColors.primaryLight.withValues(alpha: 0.85),
@@ -138,7 +139,7 @@ class _CitizenLoginScreenState extends State<CitizenLoginScreen> {
     );
   }
 
-  Widget _buildFormCard() {
+  Widget _buildFormCard(AppLocalizations localizations) {
     return AuthFormCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -146,7 +147,7 @@ class _CitizenLoginScreenState extends State<CitizenLoginScreen> {
           if (_error != null) AuthErrorBox(message: _error!),
           AuthField(
             controller: _emailController,
-            label: 'Email',
+            label: localizations.email,
             hint: 'you@example.com',
             icon: Icons.mail_outline_rounded,
             keyboard: TextInputType.emailAddress,
@@ -154,7 +155,7 @@ class _CitizenLoginScreenState extends State<CitizenLoginScreen> {
           const SizedBox(height: AppSpacing.lg),
           AuthField(
             controller: _passwordController,
-            label: 'Password',
+            label: localizations.password,
             hint: 'Enter password',
             icon: Icons.lock_outline_rounded,
             obscure: _obscurePassword,
@@ -164,11 +165,11 @@ class _CitizenLoginScreenState extends State<CitizenLoginScreen> {
           ),
           const SizedBox(height: AppSpacing.xs),
           Align(
-            alignment: Alignment.centerRight,
+            alignment: AlignmentDirectional.centerEnd, // Changed for RTL support
             child: TextButton(
               onPressed: () {},
               child: Text(
-                'Forgot Password?',
+                localizations.forgotPassword,
                 style: AppTextStyles.label.copyWith(
                   color: AppColors.primaryDark,
                   fontWeight: FontWeight.w600,
@@ -178,7 +179,7 @@ class _CitizenLoginScreenState extends State<CitizenLoginScreen> {
           ),
           const SizedBox(height: AppSpacing.xs),
           AuthPrimaryButton(
-            label: 'Login',
+            label: localizations.login,
             loading: _loading,
             onPressed: _loading ? null : _login,
           ),
@@ -186,7 +187,7 @@ class _CitizenLoginScreenState extends State<CitizenLoginScreen> {
           const AuthDivider(),
           const SizedBox(height: 20),
           AuthSecondaryButton(
-            label: 'Continue with Google',
+            label: localizations.continueWithGoogle,
             leading: const Icon(
               Icons.g_mobiledata,
               size: 30,
@@ -199,11 +200,11 @@ class _CitizenLoginScreenState extends State<CitizenLoginScreen> {
     );
   }
 
-  Widget _buildSignupRow() {
+  Widget _buildSignupRow(AppLocalizations localizations) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Text("Don't have an account? ", style: AppTextStyles.bodyMuted),
+        Text(localizations.noAccount, style: AppTextStyles.bodyMuted),
         GestureDetector(
           onTap: () {
             Navigator.push(
@@ -214,7 +215,7 @@ class _CitizenLoginScreenState extends State<CitizenLoginScreen> {
             );
           },
           child: Text(
-            'Sign Up',
+            localizations.signUp,
             style: AppTextStyles.titleMedium.copyWith(
               color: AppColors.primaryDark,
               fontWeight: FontWeight.w700,

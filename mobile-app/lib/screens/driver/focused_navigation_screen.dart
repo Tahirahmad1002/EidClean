@@ -14,6 +14,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/routing_service.dart';
 import '../../services/location_service.dart';
@@ -349,7 +350,7 @@ class _FocusedNavigationScreenState extends State<FocusedNavigationScreen> {
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     } else {
-      _showSnack('Could not open Google Maps', isError: true);
+      _showSnack(AppLocalizations.of(context)!.couldNotOpenGoogleMaps, isError: true);
     }
   }
 
@@ -380,7 +381,7 @@ class _FocusedNavigationScreenState extends State<FocusedNavigationScreen> {
     );
 
     if (!ok) {
-      _showSnack('Location permission required', isError: true);
+      _showSnack(AppLocalizations.of(context)!.locationPermissionRequired, isError: true);
       return;
     }
 
@@ -419,14 +420,13 @@ class _FocusedNavigationScreenState extends State<FocusedNavigationScreen> {
     if (_isNavigating) {
       final shouldExit = await showDialog<bool>(
         context: context,
-        builder: (ctx) => const _ConfirmDialog(
+        builder: (ctx) => _ConfirmDialog(
           icon: Icons.warning_amber_rounded,
           toneKey: _DialogTone.amber,
-          title: 'Exit Navigation?',
-          message:
-              'The task will remain "In Progress" — you can continue it later from the dashboard.',
-          cancelLabel: 'Stay',
-          confirmLabel: 'Exit',
+          title: AppLocalizations.of(ctx)!.exitNavigation,
+          message: AppLocalizations.of(ctx)!.navigationExitMessage,
+          cancelLabel: AppLocalizations.of(ctx)!.stay,
+          confirmLabel: AppLocalizations.of(ctx)!.exit,
           confirmDanger: true,
         ),
       );
@@ -442,7 +442,7 @@ class _FocusedNavigationScreenState extends State<FocusedNavigationScreen> {
   Future<void> _callCustomer() async {
     final phone = widget.taskData['userPhone'] ?? '';
     if (phone.isEmpty) {
-      _showSnack('Phone not available', isError: true);
+      _showSnack(AppLocalizations.of(context)!.phoneNotAvailable, isError: true);
       return;
     }
     final url = 'tel:$phone';
@@ -459,13 +459,12 @@ class _FocusedNavigationScreenState extends State<FocusedNavigationScreen> {
       builder: (ctx) => _ConfirmDialog(
         icon: Icons.location_on_rounded,
         toneKey: _DialogTone.emerald,
-        title: 'Confirm Arrival',
+        title: AppLocalizations.of(ctx)!.confirmArrival,
         message: _isClose
-            ? 'You are at the pickup location. Confirm to continue to photo capture.'
-            : 'You appear to be ${_distanceToPickupMeters?.toStringAsFixed(0) ?? "?"} m away. '
-                'Are you sure you have arrived?',
-        cancelLabel: 'Not Yet',
-        confirmLabel: 'Yes, Arrived',
+            ? AppLocalizations.of(ctx)!.atPickupConfirm
+            : '${AppLocalizations.of(ctx)!.appearToBeAway(_distanceToPickupMeters?.toStringAsFixed(0) ?? "?")} ${AppLocalizations.of(ctx)!.sureArrived}',
+        cancelLabel: AppLocalizations.of(ctx)!.notYet,
+        confirmLabel: AppLocalizations.of(ctx)!.yesArrived,
         confirmDanger: false,
       ),
     );
@@ -523,20 +522,22 @@ class _FocusedNavigationScreenState extends State<FocusedNavigationScreen> {
   // ─── GETTERS ──────────────────────────────────
 
   String get _etaText {
+    final l = AppLocalizations.of(context)!;
     if (_route == null) return '—';
     final min = _route!.durationMinutes;
-    if (min < 1) return '< 1 min';
-    return '${min.toStringAsFixed(0)} min';
+    if (min < 1) return l.lessThanOneMinute;
+    return '${min.toStringAsFixed(0)} ${l.minutesAbbreviation}';
   }
 
   String get _distanceText {
+    final l = AppLocalizations.of(context)!;
     if (_distanceToPickupMeters != null) {
       final m = _distanceToPickupMeters!;
-      if (m < 100) return '${m.toStringAsFixed(0)} m';
-      return '${(m / 1000).toStringAsFixed(1)} km';
+      if (m < 100) return '${m.toStringAsFixed(0)} ${l.metersAbbreviation}';
+      return '${(m / 1000).toStringAsFixed(1)} ${l.kilometers}';
     }
     if (_route == null) return '—';
-    return '${_route!.distanceKm.toStringAsFixed(1)} km';
+    return '${_route!.distanceKm.toStringAsFixed(1)} ${l.kilometers}';
   }
 
   // ─── BUILD ────────────────────────────────────
@@ -850,9 +851,10 @@ class _FocusedNavigationScreenState extends State<FocusedNavigationScreen> {
   // ─── PREVIEW BOTTOM SHEET ─────────────────────
 
   Widget _buildPreviewBottomSheet() {
-    final userName = widget.taskData['userName'] ?? 'Customer';
+    final localizations = AppLocalizations.of(context)!;
+    final userName = widget.taskData['userName'] ?? localizations.customer;
     final userPhone = widget.taskData['userPhone'] ?? '';
-    final location = widget.taskData['location'] ?? 'Pickup location';
+    final location = widget.taskData['location'] ?? localizations.pickupLocation;
     final tone = _Tones.emerald;
 
     return Container(
@@ -970,7 +972,7 @@ class _FocusedNavigationScreenState extends State<FocusedNavigationScreen> {
 
             // GPS status
             _pill(
-              _loadingGps ? 'Getting GPS...' : 'GPS ready',
+              _loadingGps ? localizations.gettingGps : localizations.gpsReady,
               _loadingGps ? _Tones.amber : _Tones.emerald,
               icon: _loadingGps
                   ? Icons.gps_not_fixed_rounded
@@ -983,7 +985,7 @@ class _FocusedNavigationScreenState extends State<FocusedNavigationScreen> {
               children: [
                 Expanded(
                   child: _OutlineButton(
-                    label: 'DIRECTIONS',
+                    label: localizations.directions,
                     icon: Icons.directions_rounded,
                     tone: _Tones.blue,
                     height: 58,
@@ -994,7 +996,7 @@ class _FocusedNavigationScreenState extends State<FocusedNavigationScreen> {
                 Expanded(
                   flex: 2,
                   child: _ToneButton(
-                    label: 'START',
+                    label: localizations.start,
                     icon: Icons.play_arrow_rounded,
                     tone: _Tones.blue,
                     height: 58,
@@ -1010,6 +1012,7 @@ class _FocusedNavigationScreenState extends State<FocusedNavigationScreen> {
   }
 
   Widget _buildSummaryCard() {
+    final localizations = AppLocalizations.of(context)!;
     return Container(
       width: double.infinity,
       clipBehavior: Clip.antiAlias,
@@ -1051,13 +1054,13 @@ class _FocusedNavigationScreenState extends State<FocusedNavigationScreen> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _summaryStat(Icons.route_rounded, _distanceText, 'Distance'),
+                  _summaryStat(Icons.route_rounded, _distanceText, localizations.distance),
                   Container(
                     width: 1,
                     margin: const EdgeInsets.symmetric(vertical: 4),
                     color: Colors.white.withValues(alpha: 0.3),
                   ),
-                  _summaryStat(Icons.timer_rounded, _etaText, 'ETA'),
+                  _summaryStat(Icons.timer_rounded, _etaText, localizations.eta),
                 ],
               ),
             ),
@@ -1097,6 +1100,7 @@ class _FocusedNavigationScreenState extends State<FocusedNavigationScreen> {
   // ─── ACTIVE MINI BAR ──────────────────────────
 
   Widget _buildActiveMiniBar() {
+    final localizations = AppLocalizations.of(context)!;
     final tone = _Tones.emerald;
 
     return Container(
@@ -1122,7 +1126,7 @@ class _FocusedNavigationScreenState extends State<FocusedNavigationScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        "You're close — tap below when you arrive",
+                        localizations.youAreCloseArrive,
                         style: AppTextStyles.label.copyWith(
                           color: tone.fg,
                           fontWeight: FontWeight.w800,
@@ -1155,7 +1159,7 @@ class _FocusedNavigationScreenState extends State<FocusedNavigationScreen> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'Navigating',
+                  localizations.navigating,
                   style: AppTextStyles.titleMedium.copyWith(
                     fontWeight: FontWeight.w800,
                     color: tone.fg,
@@ -1169,7 +1173,7 @@ class _FocusedNavigationScreenState extends State<FocusedNavigationScreen> {
 
             // Arrived button — always same text, requires confirmation
             _ToneButton(
-              label: "I've Arrived at Location",
+              label: localizations.iHaveArrived,
               icon: Icons.location_on_rounded,
               tone: _Tones.emerald,
               height: 56,
@@ -1183,7 +1187,7 @@ class _FocusedNavigationScreenState extends State<FocusedNavigationScreen> {
               children: [
                 Expanded(
                   child: _OutlineButton(
-                    label: 'Recenter',
+                    label: localizations.recenter,
                     icon: Icons.my_location_rounded,
                     tone: _Tones.emerald,
                     height: 44,
@@ -1193,7 +1197,7 @@ class _FocusedNavigationScreenState extends State<FocusedNavigationScreen> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: _OutlineButton(
-                    label: 'Stop',
+                    label: localizations.stop,
                     icon: Icons.stop_circle_rounded,
                     tone: _Tones.rose,
                     height: 44,

@@ -20,6 +20,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/routing_service.dart';
 import '../../theme/app_colors.dart';
@@ -296,8 +297,9 @@ class _CompletePickupState extends State<CompletePickup> {
   // ─── SUBMIT ───────────────────────────────────
 
   Future<void> _submitPickup() async {
+    final localizations = AppLocalizations.of(context)!;
     if (_photo == null && _webPhotoBytes == null) {
-      _showSnack('Please take a photo before submitting', isError: true);
+      _showSnack(localizations.takePhotoBeforeSubmitting, isError: true);
       return;
     }
 
@@ -320,7 +322,7 @@ class _CompletePickupState extends State<CompletePickup> {
         if (photoBase64.length > 950000) {
           setState(() => _loading = false);
           _showSnack(
-            'Photo too large. Please retake with lower quality.',
+            localizations.photoTooLarge,
             isError: true,
           );
           return;
@@ -342,7 +344,7 @@ class _CompletePickupState extends State<CompletePickup> {
       if (!mounted) return;
       setState(() => _loading = false);
 
-      _showSnack('Pickup completed successfully!');
+      _showSnack(localizations.pickupCompletedSuccessfully);
 
       await Future.delayed(const Duration(milliseconds: 500));
 
@@ -358,7 +360,7 @@ class _CompletePickupState extends State<CompletePickup> {
       debugPrint('[CompletePickup] Submit error: $e');
       if (mounted) {
         setState(() => _loading = false);
-        _showSnack('Error: $e', isError: true);
+        _showSnack('${localizations.error}: $e', isError: true);
       }
     }
   }
@@ -378,10 +380,11 @@ class _CompletePickupState extends State<CompletePickup> {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     final data = widget.taskData;
-    final userName = data['userName'] ?? 'Customer';
+    final userName = data['userName'] ?? localizations.customer;
     final userPhone = data['userPhone'] ?? '';
-    final location = data['location'] ?? 'Pickup location';
+    final location = data['location'] ?? localizations.pickupLocation;
     final animals = data['animals'] ?? 1;
     final wasteType = data['wasteType'] ?? 'mixed';
     final timeSlot = data['timeSlot'] ?? '';
@@ -500,6 +503,7 @@ class _CompletePickupState extends State<CompletePickup> {
   // ─── HERO ─────────────────────────────────────
 
   Widget _buildHero() {
+    final localizations = AppLocalizations.of(context)!;
     final top = MediaQuery.of(context).padding.top;
 
     return Container(
@@ -580,7 +584,7 @@ class _CompletePickupState extends State<CompletePickup> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Complete Pickup',
+                            localizations.completePickup,
                             style: AppTextStyles.h2.copyWith(
                               color: Colors.white,
                               fontWeight: FontWeight.w800,
@@ -588,7 +592,7 @@ class _CompletePickupState extends State<CompletePickup> {
                             ),
                           ),
                           Text(
-                            'Take a photo to finish this task',
+                            localizations.takePhotoToFinish,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTextStyles.caption.copyWith(
@@ -606,19 +610,19 @@ class _CompletePickupState extends State<CompletePickup> {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    const AuthHeroChip(
+                    AuthHeroChip(
                       icon: Icons.check_circle_rounded,
-                      label: 'ARRIVED',
+                      label: localizations.arrived,
                     ),
                     if (widget.etaText != null)
                       AuthHeroChip(
                         icon: Icons.timer_rounded,
-                        label: 'ETA ${widget.etaText!.toUpperCase()}',
+                        label: '${localizations.eta} ${widget.etaText!.toUpperCase()}',
                       ),
                     if (widget.distanceKm != null)
                       AuthHeroChip(
                         icon: Icons.straighten_rounded,
-                        label: '${widget.distanceKm!.toStringAsFixed(1)} KM',
+                        label: '${widget.distanceKm!.toStringAsFixed(1)} ${localizations.kilometers.toUpperCase()}',
                       ),
                   ],
                 ),
@@ -633,6 +637,7 @@ class _CompletePickupState extends State<CompletePickup> {
   // ─── MINI MAP ─────────────────────────────────
 
   Widget _buildMiniMap() {
+    final localizations = AppLocalizations.of(context)!;
     final tone = _Tones.emerald;
 
     return Container(
@@ -770,7 +775,7 @@ class _CompletePickupState extends State<CompletePickup> {
                         size: 14, color: tone.to),
                     const SizedBox(width: 5),
                     Text(
-                      'You have arrived',
+                      localizations.youHaveArrived,
                       style: AppTextStyles.labelSmall.copyWith(
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
@@ -794,6 +799,7 @@ class _CompletePickupState extends State<CompletePickup> {
     required String userPhone,
     required String location,
   }) {
+    final localizations = AppLocalizations.of(context)!;
     final tone = _Tones.emerald;
 
     return Container(
@@ -860,7 +866,7 @@ class _CompletePickupState extends State<CompletePickup> {
                     ),
                     if (widget.distanceKm != null)
                       _pill(
-                        '${widget.distanceKm!.toStringAsFixed(1)} km',
+                        '${widget.distanceKm!.toStringAsFixed(1)} ${localizations.kilometers}',
                         tone,
                         icon: Icons.route_rounded,
                       ),
@@ -911,6 +917,7 @@ class _CompletePickupState extends State<CompletePickup> {
     required String wasteType,
     required String timeSlot,
   }) {
+    final localizations = AppLocalizations.of(context)!;
     final tone = _Tones.amber;
 
     return Container(
@@ -930,14 +937,14 @@ class _CompletePickupState extends State<CompletePickup> {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 _pill(
-                  '$animals Animal${animals > 1 ? 's' : ''}',
+                  '$animals ${animals > 1 ? localizations.animals : localizations.animal}',
                   _Tones.amber,
                   icon: Icons.pets_rounded,
                 ),
                 ..._getWasteChips(wasteType),
                 if (timeSlot.isNotEmpty)
                   _pill(
-                    timeSlot.split(' ').first,
+                    _localizedTimeSlot(timeSlot, localizations),
                     _Tones.emerald,
                     icon: Icons.schedule_rounded,
                   ),
@@ -957,7 +964,15 @@ class _CompletePickupState extends State<CompletePickup> {
     return types.map((type) => _buildWasteChip(type)).toList();
   }
 
+  String _localizedTimeSlot(String timeSlot, AppLocalizations localizations) {
+    if (timeSlot.startsWith('Morning')) return localizations.morning;
+    if (timeSlot.startsWith('Afternoon')) return localizations.afternoon;
+    if (timeSlot.startsWith('Evening')) return localizations.evening;
+    return timeSlot;
+  }
+
   Widget _buildWasteChip(String type) {
+    final localizations = AppLocalizations.of(context)!;
     final tones = <String, _Tone>{
       'skin': _Tones.amber,
       'bones': _Tones.blue,
@@ -965,12 +980,21 @@ class _CompletePickupState extends State<CompletePickup> {
       'blood': _Tones.rose,
       'mixed': _Tones.indigo,
     };
-    return _pill(type, tones[type] ?? _Tones.slate);
+    final label = switch (type) {
+      'skin' => localizations.bonesAndSkin,
+      'bones' => localizations.bonesAndSkin,
+      'offal' => localizations.otherWaste,
+      'blood' => localizations.bloodAndFluid,
+      'mixed' => localizations.mixedWaste,
+      _ => type,
+    };
+    return _pill(label, tones[type] ?? _Tones.slate);
   }
 
   // ─── PHOTO SECTION ────────────────────────────
 
   Widget _buildPhotoSection(bool hasPhoto) {
+    final localizations = AppLocalizations.of(context)!;
     final tone = _Tones.emerald;
 
     return Column(
@@ -978,10 +1002,10 @@ class _CompletePickupState extends State<CompletePickup> {
       children: [
         Row(
           children: [
-            _sectionHeader('Photo Required', 'Proof of pickup'),
+            _sectionHeader(localizations.photoRequired, localizations.proofOfPickup),
             const Spacer(),
             if (hasPhoto)
-              _pill('Captured', tone, icon: Icons.check_rounded),
+              _pill(localizations.captured, tone, icon: Icons.check_rounded),
           ],
         ),
         const SizedBox(height: 12),
@@ -1039,7 +1063,7 @@ class _CompletePickupState extends State<CompletePickup> {
                                   size: 13, color: Colors.white),
                               const SizedBox(width: 4),
                               Text(
-                                'Retake',
+                                localizations.retake,
                                 style: AppTextStyles.labelSmall.copyWith(
                                   fontSize: 11,
                                   color: Colors.white,
@@ -1070,7 +1094,7 @@ class _CompletePickupState extends State<CompletePickup> {
                                 size: 54),
                             const SizedBox(height: 10),
                             Text(
-                              'Tap to open camera',
+                              localizations.tapToOpenCamera,
                               style: AppTextStyles.label.copyWith(
                                 fontWeight: FontWeight.w800,
                                 color: tone.fg,
@@ -1078,7 +1102,7 @@ class _CompletePickupState extends State<CompletePickup> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'Photo is required to complete pickup',
+                              localizations.photoRequiredToComplete,
                               style: AppTextStyles.caption.copyWith(
                                 color: AppColors.slate500,
                               ),
@@ -1110,12 +1134,13 @@ class _CompletePickupState extends State<CompletePickup> {
   // ─── NOTES SECTION ────────────────────────────
 
   Widget _buildNotesSection() {
+    final localizations = AppLocalizations.of(context)!;
     final tone = _Tones.emerald;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionHeader('Notes', 'Optional — any issues or special items'),
+        _sectionHeader(localizations.notes, localizations.optionalIssuesOrItems),
         const SizedBox(height: 12),
         Container(
           decoration: BoxDecoration(
@@ -1138,7 +1163,7 @@ class _CompletePickupState extends State<CompletePickup> {
               fontSize: 13.5,
             ),
             decoration: InputDecoration(
-              hintText: 'Any issues, extra items, or notes...',
+              hintText: localizations.notesHint,
               hintStyle: AppTextStyles.body.copyWith(
                 color: AppColors.slate400,
                 fontSize: 13.5,
@@ -1157,10 +1182,11 @@ class _CompletePickupState extends State<CompletePickup> {
   // ─── SUBMIT BUTTON ────────────────────────────
 
   Widget _buildSubmitButton(bool hasPhoto) {
+    final localizations = AppLocalizations.of(context)!;
     return _ToneButton(
       label: _loading
-          ? 'Submitting...'
-          : (hasPhoto ? 'Complete Pickup' : 'Take Photo First'),
+          ? localizations.submitting
+          : (hasPhoto ? localizations.completePickup : localizations.takePhotoFirst),
       icon: hasPhoto ? Icons.check_circle_rounded : Icons.camera_alt_rounded,
       tone: hasPhoto ? _Tones.emerald : _Tones.slate,
       height: 56,

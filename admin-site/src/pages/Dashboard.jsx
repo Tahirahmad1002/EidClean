@@ -1,5 +1,6 @@
 // src/pages/Dashboard.jsx
 
+import { useTranslation } from "react-i18next";
 import { useEffect, useState, useMemo } from "react";
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "../firebase";
@@ -81,7 +82,7 @@ const TOP_LOCALITIES = [...LOCALITIES]
 //   "Supply Bazar, Abbottabad, ..."
 // We take the LAST meaningful segment before "Abbottabad".
 function extractArea(location) {
-  if (!location || typeof location !== "string") return "Unknown";
+  if (!location || typeof location !== "string") return null;
   const parts = location.split(",").map((s) => s.trim()).filter(Boolean);
 
   // Find index of "Abbottabad" (case insensitive)
@@ -95,7 +96,7 @@ function extractArea(location) {
   }
 
   // Fallback: return the second segment, or the whole thing
-  return parts.length > 1 ? parts[1] : parts[0] || "Unknown";
+  return parts.length > 1 ? parts[1] : parts[0] || null;
 }
 
 // --------------------------------------------------------------------
@@ -131,6 +132,7 @@ const cellPad = "px-4 py-3 sm:px-5 2xl:px-6 2xl:py-4";
 // Pending Area Row (unchanged design)
 // --------------------------------------------------------------------
 function PendingAreaRow({ area, requests, status, action }) {
+  const { t } = useTranslation();
   const statusColors = {
     Pending: "yellow",
     Assigned: "blue",
@@ -144,7 +146,7 @@ function PendingAreaRow({ area, requests, status, action }) {
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-slate-50 to-slate-100 text-slate-500 ring-1 ring-slate-200 transition-colors duration-150 group-hover:from-emerald-50 group-hover:to-emerald-100 group-hover:text-emerald-600 group-hover:ring-emerald-200 2xl:h-9 2xl:w-9">
             <MapPin className="h-4 w-4" aria-hidden="true" />
           </span>
-          <span className="font-semibold text-slate-900">{area}</span>
+          <span className="font-semibold text-slate-900">{area || t("dashboard.status.unknown")}</span>
         </div>
       </TableCell>
       <TableCell className={cn(cellPad, "font-semibold tabular-nums text-slate-900")}>
@@ -152,7 +154,7 @@ function PendingAreaRow({ area, requests, status, action }) {
       </TableCell>
       <TableCell className={cellPad}>
         <Badge variant={statusColors[status] || "gray"} dot>
-          {status}
+          {t(`dashboard.status.${status.toLowerCase()}`, { defaultValue: status })}
         </Badge>
       </TableCell>
       <TableCell align="right" className={cellPad}>
@@ -165,7 +167,7 @@ function PendingAreaRow({ area, requests, status, action }) {
               : "hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
           )}
         >
-          {action}
+          {t(`dashboard.actions.${action.toLowerCase()}`, { defaultValue: action })}
           <ArrowRight
             className="h-3.5 w-3.5 transition-transform duration-150 group-hover/btn:translate-x-0.5"
             aria-hidden="true"
@@ -180,6 +182,7 @@ function PendingAreaRow({ area, requests, status, action }) {
 // Main Dashboard
 // --------------------------------------------------------------------
 export default function Dashboard() {
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -324,42 +327,42 @@ export default function Dashboard() {
 
     return [
       {
-        label: "Top Pending Area",
+        label: t("dashboard.top_pending_area"),
         value: topPending
-          ? `${topPending[0]} (${topPending[1]} pending)`
-          : "No pending requests",
+          ? `${topPending[0] || t("dashboard.status.unknown")} (${t("dashboard.pending_requests", { count: topPending[1] })})`
+          : t("dashboard.no_pending_requests"),
         icon: Clock,
         bar: "before:bg-blue-500",
         tile: "bg-blue-50 text-blue-600 ring-blue-100",
         text: "text-blue-700",
       },
       {
-        label: "Highest Waste Estimate",
+        label: t("dashboard.highest_waste_estimate"),
         value: topWaste
           ? `${topWaste.area} (~${Math.round(topWaste.waste_kg).toLocaleString()} kg)`
-          : "Loading...",
+          : t("common.loading"),
         icon: TrendingUp,
         bar: "before:bg-amber-500",
         tile: "bg-amber-50 text-amber-600 ring-amber-100",
         text: "text-amber-700",
       },
       {
-        label: "Active Drivers",
+        label: t("dashboard.active_drivers"),
         value: driverCount === 0
-          ? "No drivers registered"
-          : `${driverCount} registered driver${driverCount === 1 ? "" : "s"}`,
+          ? t("dashboard.no_drivers_registered")
+          : t("dashboard.registered_drivers", { count: driverCount }),
         icon: Lightbulb,
         bar: "before:bg-emerald-500",
         tile: "bg-emerald-50 text-emerald-600 ring-emerald-100",
         text: "text-emerald-700",
       },
     ];
-  }, [pickupRequests, aiPredictions, stats.drivers]);
+  }, [pickupRequests, aiPredictions, stats.drivers, t]);
 
   const heroStats = [
-    { label: "Pending", value: stats.pending, icon: Clock },
-    { label: "Assigned", value: stats.assigned, icon: UserCheck },
-    { label: "Completed", value: stats.completed, icon: CircleCheck },
+    { label: t("dashboard.status.pending"), value: stats.pending, icon: Clock },
+    { label: t("dashboard.status.assigned"), value: stats.assigned, icon: UserCheck },
+    { label: t("dashboard.status.completed"), value: stats.completed, icon: CircleCheck },
   ];
 
   const shell = "ml-64 min-h-screen min-w-0 flex-1 bg-slate-50 bg-[radial-gradient(70rem_26rem_at_50%_-10rem,rgba(16,185,129,0.14),transparent)]";
@@ -389,7 +392,7 @@ export default function Dashboard() {
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white shadow-card ring-1 ring-slate-200">
               <LoaderCircle className="h-6 w-6 animate-spin text-emerald-500" aria-hidden="true" />
             </div>
-            <p className="text-sm font-medium text-slate-500">Loading dashboard</p>
+            <p className="text-sm font-medium text-slate-500">{t("dashboard.loading")}</p>
           </div>
         </main>
       </div>
@@ -422,13 +425,13 @@ export default function Dashboard() {
               <div className="max-w-lg">
                 <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-emerald-50 ring-1 ring-white/20 backdrop-blur">
                   <CalendarDays className="h-3.5 w-3.5 text-amber-200" aria-hidden="true" />
-                  {new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" })}
+                  {new Date().toLocaleDateString(i18n.resolvedLanguage, { weekday: "short", month: "short", day: "numeric", year: "numeric" })}
                 </span>
                 <h2 className="mt-3 text-2xl font-semibold tracking-tight text-white sm:text-3xl 2xl:mt-4 2xl:text-4xl">
-                  Welcome, {user?.displayName || "Admin"}!
+                  {t("dashboard.welcome", { name: user?.displayName || t("dashboard.admin") })}
                 </h2>
                 <p className="mt-1 text-sm leading-relaxed text-emerald-50/75 2xl:mt-2 2xl:text-[15px]">
-                  Abbottabad Municipal Corporation — Eid ul Adha Operations
+                  {t("dashboard.operations_subtitle")}
                 </p>
                 <div className="mt-4 flex flex-wrap gap-2.5 2xl:mt-6 2xl:gap-3">
                   <Button
@@ -436,7 +439,7 @@ export default function Dashboard() {
                     className="group h-9 bg-white px-3.5 text-emerald-900 shadow-lg shadow-emerald-950/20 hover:bg-emerald-50 active:bg-emerald-100 2xl:h-10 2xl:px-4"
                   >
                     <ClipboardList className="h-4 w-4" aria-hidden="true" />
-                    Review pickups
+                    {t("dashboard.review_pickups")}
                   </Button>
                   <Button
                     variant="outline"
@@ -444,7 +447,7 @@ export default function Dashboard() {
                     className="group h-9 border-white/25 bg-white/10 px-3.5 text-white backdrop-blur hover:border-white/40 hover:bg-white/20 hover:text-white active:bg-white/25 2xl:h-10 2xl:px-4"
                   >
                     <Sparkles className="h-4 w-4 text-amber-200" aria-hidden="true" />
-                    Plan resources
+                    {t("dashboard.plan_resources")}
                   </Button>
                 </div>
               </div>
@@ -468,15 +471,15 @@ export default function Dashboard() {
           {/* Stats Cards */}
           <div className={cn("grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-4 2xl:gap-6", sectionGap)}>
             {[
-              { label: "Total Pickups", value: stats.total, icon: ClipboardList, variant: "blue", description: "All pickup requests" },
-              { label: "Active Drivers", value: stats.drivers, icon: Truck, variant: "teal", description: "Registered drivers" },
-              { label: "Areas Managed", value: stats.areas, icon: MapIcon, variant: "yellow", description: "Service zones" },
+              { label: t("dashboard.total_pickups"), value: stats.total, icon: ClipboardList, variant: "blue", description: t("dashboard.all_pickup_requests") },
+              { label: t("dashboard.active_drivers"), value: stats.drivers, icon: Truck, variant: "teal", description: t("dashboard.registered_drivers_description") },
+              { label: t("dashboard.areas_managed"), value: stats.areas, icon: MapIcon, variant: "yellow", description: t("dashboard.service_zones") },
               {
-                label: "Completion Rate",
+                label: t("dashboard.completion_rate"),
                 value: stats.total > 0 ? `${Math.round((stats.completed / stats.total) * 100)}%` : "—",
                 icon: CircleCheck,
                 variant: "green",
-                description: "Pickups completed",
+                description: t("dashboard.pickups_completed"),
               },
             ].map((card) => (
               <StatCard
@@ -512,9 +515,9 @@ export default function Dashboard() {
                   </div>
                   <div>
                     <h3 className="text-[15px] font-semibold tracking-tight text-white 2xl:text-base">
-                      AI Resource Planning
+                      {t("predictions.title")}
                     </h3>
-                    <p className="text-xs text-emerald-200/60">Predicted needs per area</p>
+                    <p className="text-xs text-emerald-200/60">{t("dashboard.predicted_needs_per_area")}</p>
                   </div>
                 </div>
                 <Badge
@@ -522,22 +525,22 @@ export default function Dashboard() {
                   dot
                   className="bg-emerald-400/10 text-emerald-200 ring-emerald-300/30"
                 >
-                  AI Powered
+                  {t("dashboard.ai_powered")}
                 </Badge>
               </CardHeader>
               <CardBody className={cardBodyPad}>
                 <p className="mb-4 max-w-lg text-sm leading-relaxed text-emerald-100/65 2xl:mb-5">
-                  Live predictions from our RandomForest model for the three largest localities in Abbottabad (Eid Day 1).
+                  {t("dashboard.live_predictions_description")}
                 </p>
                 <div className="space-y-2">
                   {aiLoading ? (
                     <div className="flex items-center justify-center py-8">
                       <LoaderCircle className="h-5 w-5 animate-spin text-emerald-300/60" aria-hidden="true" />
-                      <span className="ml-3 text-sm text-emerald-100/60">Loading predictions...</span>
+                      <span className="ml-3 text-sm text-emerald-100/60">{t("dashboard.loading_predictions")}</span>
                     </div>
                   ) : aiPredictions.length === 0 ? (
                     <div className="rounded-xl bg-white/[0.04] px-4 py-3 text-center text-sm text-emerald-100/60 ring-1 ring-white/10">
-                      Predictions unavailable — check API connection
+                      {t("dashboard.predictions_unavailable")}
                     </div>
                   ) : (
                     aiPredictions.map((item) => (
@@ -551,9 +554,9 @@ export default function Dashboard() {
                         </span>
                         <div className="grid grid-cols-3 gap-2 text-sm">
                           {[
-                            { icon: Truck, tone: "text-amber-300", n: item.trucks, l: "trucks" },
-                            { icon: HardHat, tone: "text-sky-300", n: item.workers, l: "workers" },
-                            { icon: Trash2, tone: "text-emerald-300", n: item.bins, l: "bins" },
+                            { icon: Truck, tone: "text-amber-300", n: item.trucks, l: t("predictions.trucks") },
+                            { icon: HardHat, tone: "text-sky-300", n: item.workers, l: t("predictions.workers") },
+                            { icon: Trash2, tone: "text-emerald-300", n: item.bins, l: t("predictions.bins") },
                           ].map((m) => (
                             <span
                               key={m.l}
@@ -574,7 +577,7 @@ export default function Dashboard() {
                   onClick={() => navigate("/predictions")}
                   className="group mt-4 inline-flex h-9 items-center gap-2 bg-gradient-to-br from-amber-300 to-amber-400 text-emerald-950 shadow-lg shadow-amber-500/20 hover:from-amber-200 hover:to-amber-300 2xl:mt-6 2xl:h-10"
                 >
-                  Plan Resources
+                  {t("dashboard.plan_resources")}
                   <ArrowRight
                     className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
                     aria-hidden="true"
@@ -591,9 +594,9 @@ export default function Dashboard() {
                 </div>
                 <div>
                   <h3 className="text-[15px] font-semibold tracking-tight text-slate-900 2xl:text-base">
-                    Smart Insights
+                    {t("dashboard.smart_insights")}
                   </h3>
-                  <p className="text-xs text-slate-500">Live data from Firestore &amp; ML</p>
+                  <p className="text-xs text-slate-500">{t("dashboard.live_data_source")}</p>
                 </div>
               </CardHeader>
               <CardBody className="space-y-2.5 px-4 py-4 sm:px-5 2xl:space-y-3 2xl:py-5">
@@ -628,22 +631,22 @@ export default function Dashboard() {
                 </div>
                 <div>
                   <h3 className="text-[15px] font-semibold tracking-tight text-slate-900 2xl:text-base">
-                    Live Pickup Map — Abbottabad
+                    {t("dashboard.map_title")}
                   </h3>
                   <p className="text-xs text-slate-500">
-                    {pickupRequests.length} pickup{pickupRequests.length === 1 ? "" : "s"} on the map
+                    {t("dashboard.pickups_on_map", { count: pickupRequests.length })}
                   </p>
                 </div>
               </div>
               <div className="flex items-center gap-2 text-xs font-medium text-slate-600">
                 <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 shadow-sm ring-1 ring-slate-200">
-                  <span className="h-2 w-2 rounded-full bg-amber-500"></span> Pending
+                  <span className="h-2 w-2 rounded-full bg-amber-500"></span> {t("dashboard.status.pending")}
                 </span>
                 <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 shadow-sm ring-1 ring-slate-200">
-                  <span className="h-2 w-2 rounded-full bg-blue-500"></span> Assigned
+                  <span className="h-2 w-2 rounded-full bg-blue-500"></span> {t("dashboard.status.assigned")}
                 </span>
                 <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 shadow-sm ring-1 ring-slate-200">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500"></span> Completed
+                  <span className="h-2 w-2 rounded-full bg-emerald-500"></span> {t("dashboard.status.completed")}
                 </span>
               </div>
             </CardHeader>
@@ -682,10 +685,10 @@ export default function Dashboard() {
                         <Popup>
                           <div style={{ minWidth: "180px", fontFamily: "system-ui, sans-serif" }}>
                             <div style={{ fontWeight: 700, fontSize: "13px", marginBottom: "4px" }}>
-                              {extractArea(req.location)}
+                              {extractArea(req.location) || t("dashboard.status.unknown")}
                             </div>
                             <div style={{ fontSize: "12px", color: "#475569", marginBottom: "6px" }}>
-                              {req.userName || "Unknown user"}
+                              {req.userName || t("dashboard.unknown_user")}
                             </div>
                             <div
                               style={{
@@ -709,7 +712,7 @@ export default function Dashboard() {
                                 textTransform: "capitalize",
                               }}
                             >
-                              {req.status || "unknown"}
+                              {t(`dashboard.status.${req.status || "unknown"}`, { defaultValue: req.status || t("dashboard.status.unknown") })}
                             </div>
                           </div>
                         </Popup>
@@ -728,32 +731,32 @@ export default function Dashboard() {
               </div>
               <div>
                 <h3 className="text-[15px] font-semibold tracking-tight text-slate-900 2xl:text-base">
-                  Pending Pickups by Area
+                  {t("dashboard.pending_areas")}
                 </h3>
                 <p className="text-xs text-slate-500">
-                  {pendingAreas.length} area{pendingAreas.length === 1 ? "" : "s"} with requests
+                  {t("dashboard.areas_with_requests", { count: pendingAreas.length })}
                 </p>
               </div>
             </CardHeader>
             <Table wrapperClassName="rounded-none border-0 border-t shadow-none">
               <TableHeader className="bg-slate-50/80">
                 <TableRow>
-                  <TableHead className="px-4 py-2.5 text-xs normal-case tracking-normal sm:px-5 2xl:px-6 2xl:py-3">Area</TableHead>
-                  <TableHead className="px-4 py-2.5 text-xs normal-case tracking-normal sm:px-5 2xl:px-6 2xl:py-3">Requests</TableHead>
-                  <TableHead className="px-4 py-2.5 text-xs normal-case tracking-normal sm:px-5 2xl:px-6 2xl:py-3">Status</TableHead>
-                  <TableHead align="right" className="px-4 py-2.5 text-xs normal-case tracking-normal sm:px-5 2xl:px-6 2xl:py-3">Action</TableHead>
+                  <TableHead className="px-4 py-2.5 text-xs normal-case tracking-normal sm:px-5 2xl:px-6 2xl:py-3">{t("dashboard.area")}</TableHead>
+                  <TableHead className="px-4 py-2.5 text-xs normal-case tracking-normal sm:px-5 2xl:px-6 2xl:py-3">{t("dashboard.requests")}</TableHead>
+                  <TableHead className="px-4 py-2.5 text-xs normal-case tracking-normal sm:px-5 2xl:px-6 2xl:py-3">{t("common.status")}</TableHead>
+                  <TableHead align="right" className="px-4 py-2.5 text-xs normal-case tracking-normal sm:px-5 2xl:px-6 2xl:py-3">{t("dashboard.action")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {pendingAreas.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={4} className={cn(cellPad, "text-center text-sm text-slate-500")}>
-                      No pickup requests found in Firestore
+                      {t("dashboard.no_pickup_requests")}
                     </TableCell>
                   </TableRow>
                 ) : (
                   pendingAreas.map((item) => (
-                    <PendingAreaRow key={item.area} {...item} />
+                    <PendingAreaRow key={item.area || "unknown"} {...item} />
                   ))
                 )}
               </TableBody>

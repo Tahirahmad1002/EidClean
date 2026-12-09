@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import NGOSidebar from "../components/NGOSidebar";
 import {
   Activity,
@@ -86,14 +87,15 @@ const initialRequests = [
 const DAILY_TARGET_KG = 200;
 
 const activity = [
-  { icon: HeartHandshake, text: "New request from Bilal Ahmed", meta: "Habibullah Colony", time: "2 min ago", tile: "bg-amber-50 text-amber-600 ring-amber-100" },
-  { icon: PackageCheck, text: "Pickup collected from Sana Iqbal", meta: "Jinnahabad", time: "14 min ago", tile: "bg-emerald-50 text-emerald-600 ring-emerald-100" },
-  { icon: Truck, text: "Team on the way to Zainab Hussain", meta: "Kakul Road", time: "26 min ago", tile: "bg-blue-50 text-blue-600 ring-blue-100" },
-  { icon: CircleX, text: "Request declined for Ayesha Siddiqui", meta: "Mandian", time: "41 min ago", tile: "bg-red-50 text-red-600 ring-red-100" },
-  { icon: Check, text: "Donation accepted from Usman Tariq", meta: "Mirpur", time: "1 hr ago", tile: "bg-teal-50 text-teal-600 ring-teal-100" },
+  { icon: HeartHandshake, text: "activity.new_request", meta: "Habibullah Colony", time: "activity.two_minutes_ago", tile: "bg-amber-50 text-amber-600 ring-amber-100" },
+  { icon: PackageCheck, text: "activity.pickup_collected", meta: "Jinnahabad", time: "activity.fourteen_minutes_ago", tile: "bg-emerald-50 text-emerald-600 ring-emerald-100" },
+  { icon: Truck, text: "activity.team_on_the_way", meta: "Kakul Road", time: "activity.twenty_six_minutes_ago", tile: "bg-blue-50 text-blue-600 ring-blue-100" },
+  { icon: CircleX, text: "activity.request_declined", meta: "Mandian", time: "activity.forty_one_minutes_ago", tile: "bg-red-50 text-red-600 ring-red-100" },
+  { icon: Check, text: "activity.donation_accepted", meta: "Mirpur", time: "activity.one_hour_ago", tile: "bg-teal-50 text-teal-600 ring-teal-100" },
 ];
 
 function RequestRow({ request, onAccept, onDecline, onView }) {
+  const { t } = useTranslation();
   const isPending = request.status === "Pending";
 
   return (
@@ -114,12 +116,14 @@ function RequestRow({ request, onAccept, onDecline, onView }) {
         </span>
       </TableCell>
       <TableCell className={cellPad}>
-        <p className="whitespace-nowrap font-semibold tabular-nums text-slate-900">{request.kg} kg</p>
-        <p className="text-xs text-slate-500">{request.meat}</p>
+        <p className="whitespace-nowrap font-semibold tabular-nums text-slate-900">
+          {t("ngo.kilograms", { count: request.kg })}
+        </p>
+        <p className="text-xs text-slate-500">{t(`ngo.meat_types.${request.meat.toLowerCase()}`)}</p>
       </TableCell>
       <TableCell className={cellPad}>
         <Badge variant={statusVariant[request.status] || "gray"} dot>
-          {request.status}
+          {t(`ngo.status.${request.status.toLowerCase()}`)}
         </Badge>
       </TableCell>
       <TableCell align="right" className={cellPad}>
@@ -131,7 +135,7 @@ function RequestRow({ request, onAccept, onDecline, onView }) {
               className="gap-1.5 bg-emerald-600 shadow-sm shadow-emerald-600/20 hover:bg-emerald-700"
             >
               <Check className="h-3.5 w-3.5" aria-hidden="true" />
-              Accept
+              {t("ngo.accept")}
             </Button>
             <Button
               size="sm"
@@ -140,7 +144,7 @@ function RequestRow({ request, onAccept, onDecline, onView }) {
               className="gap-1.5 hover:border-red-300 hover:bg-red-50 hover:text-red-700"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
-              Decline
+              {t("ngo.decline")}
             </Button>
           </div>
         ) : (
@@ -151,7 +155,7 @@ function RequestRow({ request, onAccept, onDecline, onView }) {
             className="gap-1.5 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
           >
             <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-            View
+            {t("ngo.view")}
           </Button>
         )}
       </TableCell>
@@ -160,6 +164,7 @@ function RequestRow({ request, onAccept, onDecline, onView }) {
 }
 
 export default function NGODashboard() {
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [requests, setRequests] = useState(initialRequests);
 
@@ -181,15 +186,15 @@ export default function NGODashboard() {
   const targetPct = Math.min(100, Math.round((securedKg / DAILY_TARGET_KG) * 100));
 
   const heroStats = [
-    { label: "Pending", value: pending, icon: Clock },
-    { label: "Accepted", value: accepted.length, icon: CircleCheck },
-    { label: "Declined", value: declined, icon: CircleX },
+    { label: t("ngo.status.pending"), value: pending, icon: Clock },
+    { label: t("ngo.status.accepted"), value: accepted.length, icon: CircleCheck },
+    { label: t("ngo.status.declined"), value: declined, icon: CircleX },
   ];
 
   const summaryRows = [
-    { icon: CircleCheck, tone: "text-emerald-300", label: "Accepted", value: accepted.length },
-    { icon: CircleX, tone: "text-red-300", label: "Declined", value: declined },
-    { icon: Scale, tone: "text-amber-300", label: "Meat secured", value: `${securedKg} kg` },
+    { icon: CircleCheck, tone: "text-emerald-300", label: t("ngo.status.accepted"), value: accepted.length },
+    { icon: CircleX, tone: "text-red-300", label: t("ngo.status.declined"), value: declined },
+    { icon: Scale, tone: "text-amber-300", label: t("ngo.meat_secured"), value: t("ngo.kilograms", { count: securedKg }) },
   ];
 
   return (
@@ -218,13 +223,13 @@ export default function NGODashboard() {
               <div className="max-w-lg">
                 <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-emerald-50 ring-1 ring-white/20 backdrop-blur">
                   <CalendarDays className="h-3.5 w-3.5 text-amber-200" aria-hidden="true" />
-                  {new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" })}
+                  {new Date().toLocaleDateString(i18n.language, { weekday: "short", month: "short", day: "numeric", year: "numeric" })}
                 </span>
                 <h2 className="mt-3 text-2xl font-semibold tracking-tight text-white sm:text-3xl 2xl:mt-4 2xl:text-4xl">
-                  Welcome, {ngoUser?.name || "NGO Admin"}!
+                  {t("ngo.welcome", { name: ngoUser?.name || t("ngo.admin") })}
                 </h2>
                 <p className="mt-1 text-sm leading-relaxed text-emerald-50/75 2xl:mt-2 2xl:text-[15px]">
-                  Edhi Foundation — Abbottabad Meat Donation Network
+                  {t("ngo.network_description")}
                 </p>
                 <div className="mt-4 flex flex-wrap gap-2.5 2xl:mt-6 2xl:gap-3">
                   <Button
@@ -232,7 +237,7 @@ export default function NGODashboard() {
                     className="group h-9 bg-white px-3.5 text-emerald-900 shadow-lg shadow-emerald-950/20 hover:bg-emerald-50 active:bg-emerald-100 2xl:h-10 2xl:px-4"
                   >
                     <HeartHandshake className="h-4 w-4" aria-hidden="true" />
-                    Review requests
+                    {t("ngo.review_requests")}
                   </Button>
                   <Button
                     variant="outline"
@@ -240,7 +245,7 @@ export default function NGODashboard() {
                     className="group h-9 border-white/25 bg-white/10 px-3.5 text-white backdrop-blur hover:border-white/40 hover:bg-white/20 hover:text-white active:bg-white/25 2xl:h-10 2xl:px-4"
                   >
                     <PackageCheck className="h-4 w-4 text-amber-200" aria-hidden="true" />
-                    View pickups
+                    {t("ngo.view_pickups")}
                   </Button>
                 </div>
               </div>
@@ -264,10 +269,10 @@ export default function NGODashboard() {
           {/* Stats Cards */}
           <div className={cn("grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-4 2xl:gap-6", sectionGap)}>
             {[
-              { label: "Total Donations", value: "2,450", icon: HeartHandshake, variant: "blue", trend: { direction: "up", value: "+15%" }, trendLabel: "from last week" },
-              { label: "Meat Collected", value: "1,850 kg", icon: Scale, variant: "teal", trend: { direction: "up", value: "+8%" }, trendLabel: "from last week" },
-              { label: "Families Served", value: "1,247", icon: Users, variant: "green", trend: { direction: "up", value: "+12%" }, trendLabel: "from last week" },
-              { label: "Pending Requests", value: pending, icon: Clock, variant: "yellow", description: "Awaiting your response" },
+              { label: t("ngo.total_donations"), value: "2,450", icon: HeartHandshake, variant: "blue", trend: { direction: "up", value: "+15%" }, trendLabel: t("ngo.from_last_week") },
+              { label: t("ngo.meat_collected"), value: t("ngo.kilograms", { count: "1,850" }), icon: Scale, variant: "teal", trend: { direction: "up", value: "+8%" }, trendLabel: t("ngo.from_last_week") },
+              { label: t("ngo.families_served"), value: "1,247", icon: Users, variant: "green", trend: { direction: "up", value: "+12%" }, trendLabel: t("ngo.from_last_week") },
+              { label: t("ngo.pending_requests"), value: pending, icon: Clock, variant: "yellow", description: t("ngo.awaiting_response") },
             ].map((card) => (
               <StatCard
                 key={card.label}
@@ -293,9 +298,9 @@ export default function NGODashboard() {
                   </div>
                   <div>
                     <h3 className="text-[15px] font-semibold tracking-tight text-slate-900 2xl:text-base">
-                      Recent Donation Requests
+                      {t("ngo.recent_donation_requests")}
                     </h3>
-                    <p className="text-xs text-slate-500">Latest offers from citizens</p>
+                    <p className="text-xs text-slate-500">{t("ngo.latest_offers")}</p>
                   </div>
                 </div>
                 <Button
@@ -303,7 +308,7 @@ export default function NGODashboard() {
                   onClick={() => navigate("/ngo-donations")}
                   className="group/btn h-8 gap-1.5 px-3 text-xs hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
                 >
-                  View all
+                  {t("ngo.view_all")}
                   <ArrowRight
                     className="h-3.5 w-3.5 transition-transform duration-150 group-hover/btn:translate-x-0.5"
                     aria-hidden="true"
@@ -313,11 +318,11 @@ export default function NGODashboard() {
               <Table className="min-w-[680px]" wrapperClassName="rounded-none border-0 border-t shadow-none">
                 <TableHeader className="bg-slate-50/80">
                   <TableRow>
-                    <TableHead className={headCell}>Citizen</TableHead>
-                    <TableHead className={headCell}>Area</TableHead>
-                    <TableHead className={headCell}>Meat</TableHead>
-                    <TableHead className={headCell}>Status</TableHead>
-                    <TableHead align="right" className={headCell}>Action</TableHead>
+                    <TableHead className={headCell}>{t("ngo.citizen")}</TableHead>
+                    <TableHead className={headCell}>{t("dashboard.area")}</TableHead>
+                    <TableHead className={headCell}>{t("ngo.meat")}</TableHead>
+                    <TableHead className={headCell}>{t("common.status")}</TableHead>
+                    <TableHead align="right" className={headCell}>{t("ngo.action")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -353,9 +358,9 @@ export default function NGODashboard() {
                   </div>
                   <div>
                     <h3 className="text-[15px] font-semibold tracking-tight text-white 2xl:text-base">
-                      Today&apos;s Summary
+                      {t("ngo.todays_summary")}
                     </h3>
-                    <p className="text-xs text-emerald-200/60">Your response so far</p>
+                    <p className="text-xs text-emerald-200/60">{t("ngo.response_so_far")}</p>
                   </div>
                 </CardHeader>
                 <CardBody className={cardBodyPad}>
@@ -378,7 +383,7 @@ export default function NGODashboard() {
                     <div className="mb-2 flex items-center justify-between text-xs">
                       <span className="inline-flex items-center gap-1.5 font-medium text-emerald-100/70">
                         <Target className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
-                        Daily target ({DAILY_TARGET_KG} kg)
+                        {t("ngo.daily_target", { count: DAILY_TARGET_KG })}
                       </span>
                       <span className="font-semibold tabular-nums text-amber-200">{targetPct}%</span>
                     </div>
@@ -388,7 +393,7 @@ export default function NGODashboard() {
                       aria-valuenow={targetPct}
                       aria-valuemin={0}
                       aria-valuemax={100}
-                      aria-label="Daily meat target progress"
+                      aria-label={t("ngo.daily_target_progress")}
                     >
                       <div
                         className="h-full rounded-full bg-gradient-to-r from-amber-300 to-amber-400 transition-all duration-500"
@@ -408,13 +413,13 @@ export default function NGODashboard() {
                     </div>
                     <div>
                       <h3 className="text-[15px] font-semibold tracking-tight text-slate-900 2xl:text-base">
-                        Live Activity
+                        {t("ngo.live_activity")}
                       </h3>
-                      <p className="text-xs text-slate-500">What is happening now</p>
+                      <p className="text-xs text-slate-500">{t("ngo.happening_now")}</p>
                     </div>
                   </div>
                   <Badge variant="green" dot>
-                    Live
+                    {t("ngo.live")}
                   </Badge>
                 </CardHeader>
                 <CardBody className={cardBodyPad}>
@@ -428,14 +433,14 @@ export default function NGODashboard() {
                           <item.icon className="h-4 w-4" aria-hidden="true" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm font-semibold text-slate-900">{item.text}</p>
+                          <p className="text-sm font-semibold text-slate-900">{t(`ngo.${item.text}`)}</p>
                           <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-slate-500">
                             <span className="inline-flex items-center gap-1">
                               <MapPin className="h-3 w-3" aria-hidden="true" />
                               {item.meta}
                             </span>
                             <span className="h-1 w-1 rounded-full bg-slate-300" aria-hidden="true" />
-                            <span>{item.time}</span>
+                            <span>{t(`ngo.${item.time}`)}</span>
                           </p>
                         </div>
                       </li>

@@ -1,6 +1,7 @@
 // 📁 lib/screens/citizen/notifications_screen.dart
 
 import 'package:flutter/material.dart';
+import '../../l10n/app_localizations.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
@@ -134,35 +135,35 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   final List<_Notif> _items = [
     _Notif(
       type: _NotifType.confirmed,
-      title: 'Pickup Confirmed',
-      subtitle: 'Your pickup is scheduled for tomorrow at 9 AM',
-      time: '2 hours ago',
+      title: 'pickupConfirmed',
+      subtitle: 'pickupScheduledTomorrow',
+      time: 'twoHoursAgo',
       unread: true,
     ),
     _Notif(
       type: _NotifType.driver,
-      title: 'Driver Assigned',
-      subtitle: 'Ali has been assigned to your pickup #EID-12345',
-      time: '5 hours ago',
+      title: 'driverAssigned',
+      subtitle: 'aliAssignedPickup',
+      time: 'fiveHoursAgo',
       unread: true,
     ),
     _Notif(
       type: _NotifType.completed,
-      title: 'Pickup Completed',
-      subtitle: 'Thank you for using EidClean. Your feedback helps us improve!',
-      time: '1 day ago',
+      title: 'pickupCompleted',
+      subtitle: 'pickupFeedbackThanks',
+      time: 'oneDayAgo',
     ),
     _Notif(
       type: _NotifType.donation,
-      title: 'Donation Accepted',
-      subtitle: 'Edhi Foundation accepted your donation of 10 kg meat',
-      time: '2 days ago',
+      title: 'donationAccepted',
+      subtitle: 'edhiAcceptedDonation',
+      time: 'twoDaysAgo',
     ),
     _Notif(
       type: _NotifType.feature,
-      title: 'New Feature Available',
-      subtitle: 'Check out our new Meat Calculator for better planning',
-      time: '3 days ago',
+      title: 'newFeatureAvailable',
+      subtitle: 'checkMeatCalculator',
+      time: 'threeDaysAgo',
     ),
   ];
 
@@ -309,7 +310,7 @@ class _NotificationsHero extends StatelessWidget {
         color: Colors.white.withValues(alpha: 0.15),
       );
 
-  Widget _buildMarkAllButton() {
+  Widget _buildMarkAllButton(AppLocalizations localizations) {
     final enabled = onMarkAllRead != null;
 
     return GestureDetector(
@@ -335,7 +336,7 @@ class _NotificationsHero extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Text(
-                'Mark all read',
+                localizations.markAllRead,
                 style: AppTextStyles.labelSmall.copyWith(
                   color: Colors.white,
                   fontWeight: FontWeight.w700,
@@ -350,6 +351,7 @@ class _NotificationsHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     final top = MediaQuery.of(context).padding.top;
     final read = total - unread;
 
@@ -439,17 +441,17 @@ class _NotificationsHero extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const AuthHeroChip(
+                    AuthHeroChip(
                       icon: Icons.notifications_active_rounded,
-                      label: 'UPDATES',
+                      label: localizations.updates,
                     ),
                     const Spacer(),
-                    _buildMarkAllButton(),
+                    _buildMarkAllButton(localizations),
                   ],
                 ),
                 const SizedBox(height: 18),
                 Text(
-                  'Notifications',
+                  localizations.notifications,
                   style: AppTextStyles.h1.copyWith(
                     color: Colors.white,
                     fontSize: 30,
@@ -462,8 +464,8 @@ class _NotificationsHero extends StatelessWidget {
                   padding: const EdgeInsets.only(right: 56),
                   child: Text(
                     unread > 0
-                        ? 'You have $unread unread ${unread == 1 ? 'update' : 'updates'}'
-                        : 'You are all caught up',
+                        ? localizations.unreadUpdates(unread)
+                        : localizations.allCaughtUp,
                     style: AppTextStyles.body.copyWith(
                       color: AuthColors.emerald200.withValues(alpha: 0.85),
                     ),
@@ -481,19 +483,19 @@ class _NotificationsHero extends StatelessWidget {
                     children: [
                       _stripItem(
                         Icons.inbox_rounded,
-                        'Total',
+                        localizations.total,
                         '$total',
                       ),
                       _stripDivider(),
                       _stripItem(
                         Icons.mark_email_unread_rounded,
-                        'Unread',
+                        localizations.unread,
                         '$unread',
                       ),
                       _stripDivider(),
                       _stripItem(
                         Icons.done_all_rounded,
-                        'Read',
+                        localizations.read,
                         '$read',
                       ),
                     ],
@@ -518,8 +520,30 @@ class _NotificationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     final tone = _toneFor(notif.type);
     final unread = notif.unread;
+
+    String textFor(String key) {
+      switch (key) {
+        case 'pickupConfirmed': return localizations.pickupConfirmed;
+        case 'pickupScheduledTomorrow': return localizations.pickupScheduledTomorrow;
+        case 'twoHoursAgo': return localizations.twoHoursAgo;
+        case 'driverAssigned': return localizations.driverAssigned;
+        case 'aliAssignedPickup': return localizations.aliAssignedPickup;
+        case 'fiveHoursAgo': return localizations.fiveHoursAgo;
+        case 'pickupCompleted': return localizations.pickupCompleted;
+        case 'pickupFeedbackThanks': return localizations.pickupFeedbackThanks;
+        case 'oneDayAgo': return localizations.oneDayAgo;
+        case 'donationAccepted': return localizations.donationAccepted;
+        case 'edhiAcceptedDonation': return localizations.edhiAcceptedDonation;
+        case 'twoDaysAgo': return localizations.twoDaysAgo;
+        case 'newFeatureAvailable': return localizations.newFeatureAvailable;
+        case 'checkMeatCalculator': return localizations.checkMeatCalculator;
+        case 'threeDaysAgo': return localizations.threeDaysAgo;
+        default: return key;
+      }
+    }
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -609,7 +633,7 @@ class _NotificationCard extends StatelessWidget {
                             children: [
                               Expanded(
                                 child: Text(
-                                  notif.title,
+                                  textFor(notif.title),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: AppTextStyles.titleMedium.copyWith(
@@ -651,7 +675,7 @@ class _NotificationCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            notif.subtitle,
+                            textFor(notif.subtitle),
                             style: AppTextStyles.bodySmall.copyWith(
                               color: AppColors.slate600,
                             ),
@@ -682,7 +706,7 @@ class _NotificationCard extends StatelessWidget {
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
-                                  notif.time,
+                                  textFor(notif.time),
                                   style: AppTextStyles.caption.copyWith(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
@@ -714,6 +738,7 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     final tone = _Tones.emerald;
 
     return Container(
@@ -757,7 +782,7 @@ class _EmptyState extends StatelessWidget {
                 ),
                 const SizedBox(height: 18),
                 Text(
-                  'No notifications yet',
+                  localizations.noNotificationsYet,
                   textAlign: TextAlign.center,
                   style: AppTextStyles.h3.copyWith(
                     fontWeight: FontWeight.w800,
@@ -766,7 +791,7 @@ class _EmptyState extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Updates about your pickups and donations will appear here.',
+                  localizations.notificationUpdatesInfo,
                   textAlign: TextAlign.center,
                   style: AppTextStyles.bodySmall.copyWith(
                     color: AppColors.slate600,

@@ -1,6 +1,7 @@
 // src/pages/NGOProfile.jsx
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import NGOSidebar from "../components/NGOSidebar";
 import {
   BadgeCheck,
@@ -75,11 +76,11 @@ const initialAreas = [
 ];
 
 const orgStats = [
-  { label: "Total Donations", value: "2,450", icon: HeartHandshake, tile: "bg-blue-50 text-blue-600 ring-blue-100" },
-  { label: "Meat Collected", value: "1,850 kg", icon: Scale, tile: "bg-teal-50 text-teal-600 ring-teal-100" },
-  { label: "Families Served", value: "1,247", icon: Users, tile: "bg-emerald-50 text-emerald-600 ring-emerald-100" },
-  { label: "Active Volunteers", value: "38", icon: Users, tile: "bg-amber-50 text-amber-600 ring-amber-100" },
-  { label: "Avg. Response Time", value: "12 min", icon: Clock, tile: "bg-slate-100 text-slate-600 ring-slate-200" },
+  { label: "total_donations", value: "2,450", icon: HeartHandshake, tile: "bg-blue-50 text-blue-600 ring-blue-100" },
+  { label: "meat_collected", value: "1,850", unit: "kilograms", icon: Scale, tile: "bg-teal-50 text-teal-600 ring-teal-100" },
+  { label: "families_served", value: "1,247", icon: Users, tile: "bg-emerald-50 text-emerald-600 ring-emerald-100" },
+  { label: "active_volunteers", value: "38", icon: Users, tile: "bg-amber-50 text-amber-600 ring-amber-100" },
+  { label: "average_response_time", value: "12", unit: "minutes", icon: Clock, tile: "bg-slate-100 text-slate-600 ring-slate-200" },
 ];
 
 const ACCEPTANCE_RATE = 94;
@@ -104,6 +105,7 @@ function InfoTile({ icon: Icon, label, children, tone = "slate" }) {
 }
 
 export default function NGOProfile() {
+  const { t, i18n } = useTranslation();
   const [contact, setContact] = useState(initialContact);
   const [areas, setAreas] = useState(initialAreas);
   const [newArea, setNewArea] = useState("");
@@ -156,9 +158,9 @@ export default function NGOProfile() {
                   <Building2 className="h-5 w-5 2xl:h-6 2xl:w-6" aria-hidden="true" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">NGO Profile</h2>
+                  <h2 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">{t("ngo.profile_title")}</h2>
                   <p className="mt-0.5 text-sm text-emerald-50/75">
-                    Manage your organization details and service coverage
+                    {t("ngo.profile_description")}
                   </p>
                 </div>
               </div>
@@ -167,7 +169,7 @@ export default function NGOProfile() {
                 className="h-9 shrink-0 self-start bg-white px-3.5 text-emerald-900 shadow-lg shadow-emerald-950/20 hover:bg-emerald-50 active:bg-emerald-100 sm:self-auto 2xl:h-10 2xl:px-4"
               >
                 <Pencil className="h-4 w-4" aria-hidden="true" />
-                Edit profile
+                {t("ngo.edit_profile")}
               </Button>
             </div>
           </div>
@@ -193,38 +195,44 @@ export default function NGOProfile() {
                     </div>
                     <Badge variant="green" size="lg" className="self-start sm:self-auto">
                       <BadgeCheck className="h-4 w-4" aria-hidden="true" />
-                      Verified NGO
+                      {t("ngo.verified_ngo")}
                     </Badge>
                   </div>
 
                   <div className="mt-4">
                     <h3 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
-                      Edhi Foundation
+                      {t("ngo.organization_display_name")}
                     </h3>
-                    <p className="mt-0.5 text-sm text-slate-500">Abbottabad Chapter — Meat Donation Network</p>
+                    <p className="mt-0.5 text-sm text-slate-500">{t("ngo.chapter_description")}</p>
                     <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600">
-                      A registered welfare organization collecting Qurbani meat during Eid ul Adha and distributing it to families in need across Abbottabad.
+                      {t("ngo.organization_description")}
                     </p>
                   </div>
 
                   <div className="mt-5 grid grid-cols-1 gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2 2xl:gap-5">
-                    <InfoTile icon={Phone} label="Phone" tone="green">
+                    <InfoTile icon={Phone} label={t("ngo.phone")} tone="green">
                       <span className="tabular-nums">{contact.phone}</span>
                     </InfoTile>
-                    <InfoTile icon={Mail} label="Email" tone="green">
+                    <InfoTile icon={Mail} label={t("common.email")} tone="green">
                       {contact.email}
                     </InfoTile>
-                    <InfoTile icon={MapPin} label="Address" tone="amber">
+                    <InfoTile icon={MapPin} label={t("ngo.address")} tone="amber">
                       {contact.address}
                     </InfoTile>
-                    <InfoTile icon={Globe} label="Website" tone="amber">
+                    <InfoTile icon={Globe} label={t("ngo.website")} tone="amber">
                       {contact.website}
                     </InfoTile>
-                    <InfoTile icon={Landmark} label="Registration No.">
+                    <InfoTile icon={Landmark} label={t("ngo.registration_number")}>
                       <span className="tabular-nums">NGO-ABT-0142</span>
                     </InfoTile>
-                    <InfoTile icon={CalendarDays} label="Verified on">
-                      <span className="tabular-nums">Apr 12, 2026</span>
+                    <InfoTile icon={CalendarDays} label={t("ngo.verified_on")}>
+                      <span className="tabular-nums">
+                        {new Date("2026-04-12T00:00:00").toLocaleDateString(i18n.language, {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        })}
+                      </span>
                     </InfoTile>
                   </div>
                 </div>
@@ -239,10 +247,10 @@ export default function NGOProfile() {
                     </div>
                     <div>
                       <h3 className="text-[15px] font-semibold tracking-tight text-slate-900 2xl:text-base">
-                        Service Areas
+                        {t("ngo.service_areas")}
                       </h3>
                       <p className="text-xs text-slate-500">
-                        <span className="tabular-nums">{areas.length}</span> areas where you accept donations
+                        {t("ngo.service_areas_count", { count: areas.length })}
                       </p>
                     </div>
                   </div>
@@ -253,8 +261,8 @@ export default function NGOProfile() {
                       icon={MapPin}
                       variant="green"
                       size="sm"
-                      title="No service areas yet"
-                      description="Add an area below to start receiving requests from it"
+                      title={t("ngo.no_service_areas")}
+                      description={t("ngo.add_area_to_receive_requests")}
                     />
                   ) : (
                     <ul className="flex flex-wrap gap-2">
@@ -268,7 +276,7 @@ export default function NGOProfile() {
                           <button
                             type="button"
                             onClick={() => removeArea(area)}
-                            aria-label={`Remove ${area}`}
+                            aria-label={t("ngo.remove_area", { area })}
                             className="flex h-5 w-5 items-center justify-center rounded-full text-emerald-600/70 transition-colors duration-150 hover:bg-emerald-200/70 hover:text-emerald-900 focus-visible:outline-none focus-visible:shadow-focus"
                           >
                             <X className="h-3 w-3" aria-hidden="true" />
@@ -282,8 +290,8 @@ export default function NGOProfile() {
                     <Input
                       leftIcon={Plus}
                       type="text"
-                      placeholder="Add a service area..."
-                      aria-label="New service area"
+                      placeholder={t("ngo.add_service_area_placeholder")}
+                      aria-label={t("ngo.new_service_area")}
                       value={newArea}
                       onChange={(e) => setNewArea(e.target.value)}
                       wrapperClassName="sm:max-w-xs"
@@ -294,7 +302,7 @@ export default function NGOProfile() {
                       className="gap-1.5 bg-emerald-600 shadow-sm shadow-emerald-600/20 hover:bg-emerald-700"
                     >
                       <Plus className="h-4 w-4" aria-hidden="true" />
-                      Add area
+                      {t("ngo.add_area")}
                     </Button>
                   </form>
                 </CardBody>
@@ -309,9 +317,9 @@ export default function NGOProfile() {
                 </div>
                 <div>
                   <h3 className="text-[15px] font-semibold tracking-tight text-slate-900 2xl:text-base">
-                    Organization Stats
+                    {t("ngo.organization_stats")}
                   </h3>
-                  <p className="text-xs text-slate-500">Impact this season</p>
+                  <p className="text-xs text-slate-500">{t("ngo.impact_this_season")}</p>
                 </div>
               </CardHeader>
               <CardBody className="space-y-2.5 px-4 py-4 sm:px-5 2xl:space-y-3 2xl:py-5">
@@ -324,9 +332,9 @@ export default function NGOProfile() {
                       <s.icon className="h-4 w-4" aria-hidden="true" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-medium text-slate-500">{s.label}</p>
+                      <p className="truncate text-xs font-medium text-slate-500">{t(`ngo.profile_stats.${s.label}`)}</p>
                       <p className="mt-0.5 text-base font-semibold tabular-nums tracking-tight text-slate-900">
-                        {s.value}
+                        {s.unit ? t(`ngo.${s.unit}`, { count: s.value }) : s.value}
                       </p>
                     </div>
                   </div>
@@ -336,7 +344,7 @@ export default function NGOProfile() {
                   <div className="flex items-center justify-between gap-3">
                     <p className="flex items-center gap-2 text-xs font-medium text-emerald-700">
                       <Percent className="h-3.5 w-3.5" aria-hidden="true" />
-                      Acceptance rate
+                      {t("ngo.acceptance_rate")}
                     </p>
                     <p className="text-sm font-semibold tabular-nums text-slate-900">{ACCEPTANCE_RATE}%</p>
                   </div>
@@ -346,7 +354,7 @@ export default function NGOProfile() {
                     aria-valuenow={ACCEPTANCE_RATE}
                     aria-valuemin={0}
                     aria-valuemax={100}
-                    aria-label="Acceptance rate"
+                    aria-label={t("ngo.acceptance_rate")}
                   >
                     <div
                       className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-emerald-600"
@@ -364,14 +372,14 @@ export default function NGOProfile() {
       <Modal
         open={editing}
         onClose={() => setEditing(false)}
-        title="Edit profile"
-        description="Update the contact details citizens and the municipality see"
+        title={t("ngo.edit_profile")}
+        description={t("ngo.edit_contact_description")}
         size="md"
       >
         <form onSubmit={saveEdit} className="flex min-h-0 flex-col">
           <ModalBody className="space-y-4">
             <Input
-              label="Phone"
+              label={t("ngo.phone")}
               leftIcon={Phone}
               type="tel"
               value={draft.phone}
@@ -379,7 +387,7 @@ export default function NGOProfile() {
               required
             />
             <Input
-              label="Email"
+              label={t("common.email")}
               leftIcon={Mail}
               type="email"
               value={draft.email}
@@ -387,7 +395,7 @@ export default function NGOProfile() {
               required
             />
             <Input
-              label="Address"
+              label={t("ngo.address")}
               leftIcon={MapPin}
               type="text"
               value={draft.address}
@@ -395,7 +403,7 @@ export default function NGOProfile() {
               required
             />
             <Input
-              label="Website"
+              label={t("ngo.website")}
               leftIcon={Globe}
               type="text"
               value={draft.website}
@@ -404,10 +412,10 @@ export default function NGOProfile() {
           </ModalBody>
           <ModalFooter>
             <Button type="button" variant="outline" onClick={() => setEditing(false)}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button type="submit" className="bg-emerald-600 shadow-sm shadow-emerald-600/20 hover:bg-emerald-700">
-              Save changes
+              {t("ngo.save_changes")}
             </Button>
           </ModalFooter>
         </form>

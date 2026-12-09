@@ -1,6 +1,7 @@
 // src/pages/NGOLogin.jsx
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../firebase";
 import { useNavigate } from "react-router-dom";
@@ -21,13 +22,14 @@ import { Button, Input } from "../components/ui";
 import { cn } from "../lib/utils";
 
 const features = [
-  "Accept & manage donation requests",
-  "Real-time pickup tracking",
-  "Family distribution management",
-  "Impact reports & analytics",
+  "login_features.manage_donations",
+  "login_features.pickup_tracking",
+  "login_features.family_distribution",
+  "login_features.impact_reports",
 ];
 
 export default function NGOLogin() {
+  const { t } = useTranslation();
   const [email, setEmail] = useState("memona@edngo.org.pk");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -56,11 +58,11 @@ export default function NGOLogin() {
         // Navigate to NGO Dashboard
         navigate("/ngo-dashboard");
       } else {
-        setError("Please enter email and password");
+        setError(t("ngo.login_errors.email_password_required"));
       }
 
     } catch (err) {
-      setError("Invalid credentials. Please try again.");
+      setError(t("ngo.login_errors.invalid_credentials"));
     }
     setLoading(false);
   }
@@ -109,16 +111,16 @@ export default function NGOLogin() {
             </div>
 
             <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-              Donation Portal
+              {t("ngo.donation_portal")}
             </h2>
             <h3 className="mt-1.5 text-base font-medium text-emerald-50/90 sm:text-lg">
-              Abbottabad
+              {t("ngo.abbottabad")}
             </h3>
             <p className="mt-3 text-sm font-medium text-amber-200">
-              Meat Donation Network
+              {t("ngo.meat_donation_network")}
             </p>
             <p className="mt-2 text-sm leading-relaxed text-emerald-50/75">
-              Coordinate Qurbani meat donations, manage pickups, and ensure every family in need is served.
+              {t("ngo.login_description")}
             </p>
           </div>
 
@@ -128,16 +130,16 @@ export default function NGOLogin() {
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/25">
                   <Check className="h-3 w-3 text-emerald-100" aria-hidden="true" />
                 </span>
-                {feature}
+                {t(`ngo.login_features.${feature.split(".").pop()}`)}
               </div>
             ))}
           </div>
 
           <div className="relative mt-6 hidden md:block">
             <p className="text-xs text-emerald-50/50">
-              Eid-ul-Adha Donation Management
+              {t("ngo.eid_donation_management")}
               <br />
-              Abbottabad, KPK
+              {t("ngo.abbottabad_kpk")}
             </p>
           </div>
         </div>
@@ -156,7 +158,7 @@ export default function NGOLogin() {
                     : "text-slate-500 hover:text-slate-700"
                 )}
               >
-                Sign In
+                {t("ngo.sign_in")}
               </button>
               <button
                 type="button"
@@ -168,40 +170,40 @@ export default function NGOLogin() {
                     : "text-slate-500 hover:text-slate-700"
                 )}
               >
-                Register NGO
+                {t("ngo.register_ngo")}
               </button>
             </div>
             <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
-              {isRegister ? "Register NGO" : "Welcome back"}
+              {isRegister ? t("ngo.register_ngo") : t("ngo.welcome_back")}
             </h2>
             <p className="mt-1 text-sm text-slate-500">
-              {isRegister ? "Create your organization account" : "Sign in to your NGO account"}
+              {isRegister ? t("ngo.create_organization_account") : t("ngo.sign_in_to_ngo_account")}
             </p>
           </div>
 
           <form onSubmit={handleLogin} className="space-y-4">
             {isRegister && (
               <Input
-                label="Your Name"
+                label={t("ngo.your_name")}
                 type="text"
                 leftIcon={User}
-                placeholder="Memona Akhtar"
+                placeholder={t("ngo.name_placeholder")}
               />
             )}
 
             <Input
-              label={isRegister ? "Organization Name" : "Email Address"}
+              label={isRegister ? t("ngo.organization_name") : t("common.email")}
               type={isRegister ? "text" : "email"}
               leftIcon={isRegister ? Building2 : Mail}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder={isRegister ? "Edhi Foundation" : "memona@edngo.org.pk"}
+              placeholder={isRegister ? t("ngo.organization_placeholder") : "memona@edngo.org.pk"}
               required
             />
 
             {isRegister && (
               <Input
-                label="Phone"
+                label={t("ngo.phone")}
                 type="text"
                 leftIcon={Smartphone}
                 placeholder="+92 300 0000000"
@@ -209,21 +211,21 @@ export default function NGOLogin() {
             )}
 
             <Input
-              label="Password"
+              label={t("common.password")}
               type="password"
               leftIcon={Lock}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter password"
+              placeholder={t("ngo.enter_password")}
               required
             />
 
             {isRegister && (
               <Input
-                label="Confirm Password"
+                label={t("ngo.confirm_password")}
                 type="password"
                 leftIcon={Lock}
-                placeholder="Confirm password"
+                placeholder={t("ngo.confirm_password_placeholder")}
               />
             )}
 
@@ -233,7 +235,7 @@ export default function NGOLogin() {
                   href="#"
                   className="text-sm font-medium text-emerald-600 transition-colors duration-150 hover:text-emerald-700"
                 >
-                  Forgot password?
+                  {t("ngo.forgot_password")}
                 </a>
               </div>
             )}
@@ -255,22 +257,22 @@ export default function NGOLogin() {
             >
               {loading
                 ? isRegister
-                  ? "Registering..."
-                  : "Signing in..."
+                  ? t("ngo.registering")
+                  : t("ngo.signing_in")
                 : isRegister
-                ? "Register NGO"
-                : "Sign In"}
+                ? t("ngo.register_ngo")
+                : t("ngo.sign_in")}
             </Button>
 
             {!isRegister && (
               <p className="pt-1 text-center text-xs text-slate-400">
-                New NGO?{" "}
+                {t("ngo.new_ngo")}{" "}
                 <button
                   type="button"
                   onClick={() => setIsRegister(true)}
                   className="font-medium text-emerald-600 transition-colors duration-150 hover:text-emerald-700"
                 >
-                  Register here
+                  {t("ngo.register_here")}
                 </button>
               </p>
             )}

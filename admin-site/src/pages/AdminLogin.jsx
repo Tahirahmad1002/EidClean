@@ -1,6 +1,7 @@
 // src/pages/AdminLogin.jsx
 
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../firebase";
 import { useNavigate } from "react-router-dom";
@@ -19,13 +20,14 @@ import {
 import { Button, Input } from "../components/ui";
 
 const features = [
-  "Real-time pickup tracking",
-  "AI-powered resource planning",
-  "Driver performance monitoring",
-  "Area-wise analytics & reports",
+  "login.features.pickup_tracking",
+  "login.features.resource_planning",
+  "login.features.driver_monitoring",
+  "login.features.area_analytics",
 ];
 
 export default function AdminLogin() {
+  const { t } = useTranslation();
   const [email, setEmail] = useState("admin@eidclean.com");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -63,7 +65,7 @@ export default function AdminLogin() {
       setLoginSuccess(true);
     } catch (err) {
       console.error("Login error:", err);
-      setError("Invalid email or password. Please try again.");
+      setError(t("login.invalid_credentials"));
       setLoading(false);
     }
   }
@@ -114,14 +116,13 @@ export default function AdminLogin() {
               </span>
             </div>
             <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-              Municipal Portal
+              {t("sidebar.municipal_portal")}
             </h2>
             <h3 className="mt-1.5 text-base font-medium text-emerald-50/90 sm:text-lg">
-              Abbottabad Waste Management
+              {t("login.organization")}
             </h3>
             <p className="mt-3 text-sm leading-relaxed text-emerald-50/75">
-              Khyber Pakhtunkhwa's smart Qurbani waste management system — keeping
-              Abbottabad clean during Eid ul Adha.
+              {t("login.description")}
             </p>
           </div>
 
@@ -134,16 +135,16 @@ export default function AdminLogin() {
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/25">
                   <Check className="h-3 w-3 text-emerald-100" aria-hidden="true" />
                 </span>
-                {feature}
+                {t(feature)}
               </div>
             ))}
           </div>
 
           <div className="relative mt-6 hidden md:block">
             <p className="text-xs text-emerald-50/50">
-              Eid-ul-Adha Waste Management System
+              {t("login.system_name")}
               <br />
-              Abbottabad Municipal Corporation
+              {t("login.organization")}
             </p>
           </div>
         </div>
@@ -152,27 +153,27 @@ export default function AdminLogin() {
         <div className="flex flex-col justify-center p-5 sm:p-8 lg:p-12">
           <div className="mb-6 sm:mb-8">
             <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
-              Welcome back
+              {t("login.welcome_back")}
             </h2>
             <p className="mt-1 text-sm text-slate-500">
-              Sign in to your admin account
+              {t("login.account_subtitle")}
             </p>
           </div>
 
           <form onSubmit={handleLogin} className="space-y-4 sm:space-y-5">
             <Input
-              label="Email Address"
+              label={t("common.email")}
               type="email"
               leftIcon={Mail}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@abbottabad.gov.pk"
+              placeholder={t("login.email_placeholder")}
               required
             />
 
             <div className="relative">
               <Input
-                label="Password"
+                label={t("common.password")}
                 type={showPassword ? "text" : "password"}
                 leftIcon={Lock}
                 value={password}
@@ -184,7 +185,7 @@ export default function AdminLogin() {
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
                 className="absolute right-3 top-[38px] rounded-md p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
-                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-label={showPassword ? t("login.hide_password") : t("login.show_password")}
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -199,7 +200,7 @@ export default function AdminLogin() {
                 href="#"
                 className="text-sm font-medium text-emerald-600 transition-colors duration-150 hover:text-emerald-700"
               >
-                Forgot password?
+                {t("login.forgot_password")}
               </a>
             </div>
 
@@ -221,12 +222,12 @@ export default function AdminLogin() {
               rightIcon={ArrowRight}
               className="shadow-lg shadow-emerald-500/20"
             >
-              {loading ? "Signing in..." : "Sign In"}
+              {loading ? t("login.signing_in") : t("login.sign_in")}
             </Button>
 
             <p className="pt-1 text-center text-xs text-slate-400">
-              For admin access, contact{" "}
-              <span className="font-medium text-emerald-600">IT Support</span>
+              {t("login.admin_access_help")}{" "}
+              <span className="font-medium text-emerald-600">{t("login.it_support")}</span>
             </p>
           </form>
         </div>

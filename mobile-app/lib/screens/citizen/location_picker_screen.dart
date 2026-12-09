@@ -7,6 +7,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 
+import '../../l10n/app_localizations.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
@@ -158,7 +159,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
           permission == LocationPermission.deniedForever) {
         if (!mounted) return;
         setState(() => _loading = false);
-        _showSnack('Location permission denied');
+        _showSnack(AppLocalizations.of(context)!.locationPermissionDenied);
         return;
       }
 
@@ -185,7 +186,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _loading = false);
-      _showSnack('Error getting location: $e');
+      _showSnack(AppLocalizations.of(context)!.errorGettingLocation(e.toString()));
     }
   }
 
@@ -193,7 +194,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
   Future<void> _onMapTap(LatLng latLng) async {
     setState(() {
       _selectedLocation = latLng;
-      _selectedAddress = 'Loading address...';
+      _selectedAddress = AppLocalizations.of(context)!.loadingAddress;
     });
     final address = await _reverseGeocode(latLng);
     if (!mounted) return;
@@ -217,7 +218,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
       setState(() {
         _center = latLng;
         _selectedLocation = latLng;
-        _selectedAddress = 'Loading address...';
+        _selectedAddress = AppLocalizations.of(context)!.loadingAddress;
         _searching = false;
       });
       _mapController.move(latLng, 15);
@@ -226,7 +227,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
       setState(() => _selectedAddress = address);
     } else {
       setState(() => _searching = false);
-      _showSnack('Location not found. Try "Mandian Abbottabad"');
+      _showSnack(AppLocalizations.of(context)!.locationNotFoundExample);
     }
   }
 
@@ -243,7 +244,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
 
   void _confirmLocation() {
     if (_selectedLocation == null) {
-      _showSnack('Please tap on the map to select a location');
+      _showSnack(AppLocalizations.of(context)!.pleaseTapMapToSelect);
       return;
     }
 
@@ -258,6 +259,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     return AuthSystemUi(
       child: Scaffold(
         backgroundColor: AppColors.primaryBg,
@@ -369,7 +371,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                           ),
                           const SizedBox(width: 14),
                           Text(
-                            'Finding your location...',
+                            localizations.findingYourLocation,
                             style: AppTextStyles.label.copyWith(
                               fontWeight: FontWeight.w800,
                               color: _Tones.emerald.fg,
@@ -390,6 +392,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
   // ─── HERO ─────────────────────────────────────
 
   Widget _buildHero() {
+    final localizations = AppLocalizations.of(context)!;
     final top = MediaQuery.of(context).padding.top;
 
     return Container(
@@ -480,15 +483,15 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                   children: [
                     _buildBackButton(),
                     const SizedBox(width: 12),
-                    const AuthHeroChip(
+                    AuthHeroChip(
                       icon: Icons.location_on_rounded,
-                      label: 'PICKUP POINT',
+                      label: localizations.pickupPoint,
                     ),
                   ],
                 ),
                 const SizedBox(height: 14),
                 Text(
-                  'Select Pickup Location',
+                  localizations.selectPickupLocation,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.h1.copyWith(
@@ -500,7 +503,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Tap the map or search an area',
+                  localizations.tapMapOrSearch,
                   style: AppTextStyles.body.copyWith(
                     color: AuthColors.emerald200.withValues(alpha: 0.85),
                   ),
@@ -537,6 +540,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
   }
 
   Widget _buildSearchBar() {
+    final localizations = AppLocalizations.of(context)!;
     return Container(
       height: 52,
       padding: const EdgeInsets.only(left: AppSpacing.lg, right: 6),
@@ -561,7 +565,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
               cursorColor: _Tones.amber200,
               style: AppTextStyles.body.copyWith(color: Colors.white),
               decoration: InputDecoration(
-                hintText: 'e.g., Mandian Abbottabad',
+                hintText: localizations.locationSearchHint,
                 hintStyle: AppTextStyles.body.copyWith(
                   color: Colors.white.withValues(alpha: 0.65),
                 ),
@@ -645,6 +649,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
   // ─── CONFIRM CARD ─────────────────────────────
 
   Widget _buildConfirmCard() {
+    final localizations = AppLocalizations.of(context)!;
     final bottom = MediaQuery.of(context).padding.bottom;
     final hasSelection = _selectedLocation != null;
     final tone = hasSelection ? _Tones.rose : _Tones.amber;
@@ -694,7 +699,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
               ),
               const SizedBox(width: 8),
               Text(
-                'Selected Location',
+                localizations.selectedLocation,
                 style: AppTextStyles.label.copyWith(
                   fontWeight: FontWeight.w800,
                   color: AppColors.slate900,
@@ -756,7 +761,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                 Expanded(
                   child: Text(
                     _selectedAddress.isEmpty
-                        ? 'Tap on map to select'
+                        ? localizations.tapOnMapToSelect
                         : _selectedAddress,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
@@ -772,7 +777,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
           ),
           const SizedBox(height: 14),
           _GradientCta(
-            label: 'Confirm Location',
+            label: localizations.confirmLocation,
             icon: Icons.check_rounded,
             loading: _loading,
             onPressed: _loading ? null : _confirmLocation,

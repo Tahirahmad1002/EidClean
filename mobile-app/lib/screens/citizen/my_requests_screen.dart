@@ -3,6 +3,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../l10n/app_localizations.dart';
 import '../../providers/auth_provider.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
@@ -99,18 +100,18 @@ IconData _iconFor(String status) {
   }
 }
 
-String _statusLabel(String status) {
+String _statusLabel(AppLocalizations localizations, String status) {
   switch (status) {
     case 'assigned':
-      return 'ASSIGNED';
+      return localizations.assigned;
     case 'on_the_way':
-      return 'ON THE WAY';
+      return localizations.status;
     case 'arrived':
-      return 'ARRIVED';
+      return localizations.status;
     case 'completed':
-      return 'COMPLETED';
+      return localizations.completed;
     default:
-      return 'PENDING';
+      return localizations.pending;
   }
 }
 
@@ -201,6 +202,7 @@ class MyRequestsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     final auth = context.watch<AuthProvider>();
 
     return AuthSystemUi(
@@ -217,8 +219,8 @@ class MyRequestsScreen extends StatelessWidget {
                 counts: null,
                 body: _messageBody(
                   icon: Icons.lock_outline_rounded,
-                  title: 'Sign in required',
-                  message: 'Please sign in to view your requests.',
+                  title: localizations.status,
+                  message: localizations.status,
                   tone: _Tones.blue,
                 ),
               )
@@ -235,9 +237,8 @@ class MyRequestsScreen extends StatelessWidget {
                       counts: null,
                       body: _messageBody(
                         icon: Icons.error_outline_rounded,
-                        title: 'Something went wrong',
-                        message:
-                            'Unable to load your requests right now.\n${snapshot.error}',
+                        title: localizations.status,
+                        message: '${localizations.status}\n${snapshot.error}',
                         tone: _Tones.rose,
                       ),
                     );
@@ -282,9 +283,8 @@ class MyRequestsScreen extends StatelessWidget {
                       counts: counts,
                       body: _messageBody(
                         icon: Icons.inbox_rounded,
-                        title: 'No pickup requests yet',
-                        message:
-                            'Your booked pickups will show up here once you schedule one.',
+                        title: localizations.noActiveRequests,
+                        message: localizations.noActiveRequests,
                         tone: _Tones.emerald,
                       ),
                     );
@@ -387,7 +387,8 @@ class _RequestsHero extends StatelessWidget {
         color: Colors.white.withValues(alpha: 0.15),
       );
 
-  Widget _buildStrip() {
+  Widget _buildStrip(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     String v(int? n) => n == null ? '–' : '$n';
 
     return Container(
@@ -400,19 +401,19 @@ class _RequestsHero extends StatelessWidget {
         children: [
           _stripItem(
             Icons.hourglass_top_rounded,
-            'Pending',
+            localizations.pending,
             v(counts?.pending),
           ),
           _stripDivider(),
           _stripItem(
             Icons.local_shipping_rounded,
-            'Active',
+            localizations.activeRequests,
             v(counts?.active),
           ),
           _stripDivider(),
           _stripItem(
             Icons.check_circle_rounded,
-            'Completed',
+            localizations.completed,
             v(counts?.done),
           ),
         ],
@@ -422,6 +423,7 @@ class _RequestsHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     final top = MediaQuery.of(context).padding.top;
     final canPop = Navigator.of(context).canPop();
 
@@ -533,13 +535,13 @@ class _RequestsHero extends StatelessWidget {
                   const SizedBox(height: 18),
                 ] else
                   const SizedBox(height: 4),
-                const AuthHeroChip(
+                AuthHeroChip(
                   icon: Icons.receipt_long_rounded,
-                  label: 'PICKUP HISTORY',
+                  label: localizations.myRequests,
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'My Requests',
+                  localizations.myRequests,
                   style: AppTextStyles.h1.copyWith(
                     color: Colors.white,
                     fontSize: 30,
@@ -551,14 +553,14 @@ class _RequestsHero extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(right: 56),
                   child: Text(
-                    'Track every pickup you have booked',
+                    localizations.activeRequests,
                     style: AppTextStyles.body.copyWith(
                       color: AuthColors.emerald200.withValues(alpha: 0.85),
                     ),
                   ),
                 ),
                 const SizedBox(height: 18),
-                _buildStrip(),
+                _buildStrip(context),
               ],
             ),
           ),
@@ -576,6 +578,7 @@ class _ListHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     final tone = _Tones.emerald;
 
     return Padding(
@@ -590,7 +593,7 @@ class _ListHeader extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'All Requests',
+              localizations.myRequests,
               style: AppTextStyles.titleLarge.copyWith(
                 fontWeight: FontWeight.w800,
                 color: AppColors.slate900,
@@ -605,7 +608,7 @@ class _ListHeader extends StatelessWidget {
               border: Border.all(color: tone.border),
             ),
             child: Text(
-              '$count total',
+              '${localizations.myRequests}: $count',
               style: AppTextStyles.labelSmall.copyWith(
                 fontWeight: FontWeight.w700,
                 color: tone.fg,
@@ -668,9 +671,12 @@ class _RequestCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     final String status = (item['status'] ?? 'pending').toString();
-    final String timeSlot = (item['timeSlot'] ?? 'Not set').toString();
-    final String location = (item['location'] ?? 'No location').toString();
+    final String timeSlot =
+        (item['timeSlot'] ?? localizations.status).toString();
+    final String location =
+        (item['location'] ?? localizations.status).toString();
     final String wasteType = (item['wasteType'] ?? 'mixed').toString();
     final String driverName = (item['driverName'] ?? '').toString();
     final String notes = (item['notes'] ?? '').toString();
@@ -757,7 +763,9 @@ class _RequestCard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 6),
-                          _StatusBadge(label: _statusLabel(status), tone: tone),
+                          _StatusBadge(
+                              label: _statusLabel(localizations, status),
+                              tone: tone),
                         ],
                       ),
                     ),
@@ -776,14 +784,14 @@ class _RequestCard extends StatelessWidget {
                     children: [
                       _infoItem(
                         Icons.delete_outline_rounded,
-                        'WASTE TYPE',
+                        localizations.status,
                         _formatWasteType(wasteType),
                         tone,
                       ),
                       Container(width: 1, height: 34, color: tone.border),
                       _infoItem(
                         Icons.schedule_rounded,
-                        'TIME SLOT',
+                        localizations.schedulePickup,
                         timeSlot,
                         tone,
                       ),
@@ -814,7 +822,7 @@ class _RequestCard extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'DRIVER',
+                                localizations.profile,
                                 style: AppTextStyles.overline.copyWith(
                                   color: emerald.fg.withValues(alpha: 0.75),
                                   fontSize: 10,
@@ -858,7 +866,7 @@ class _RequestCard extends StatelessWidget {
                                 ),
                                 const SizedBox(width: 5),
                                 Text(
-                                  'LIVE',
+                                  localizations.status,
                                   style: AppTextStyles.overline.copyWith(
                                     color: emerald.fg,
                                     fontSize: 10.5,
@@ -888,7 +896,7 @@ class _RequestCard extends StatelessWidget {
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
-                          'Notes: $notes',
+                          '${localizations.recentActivity}: $notes',
                           style: AppTextStyles.bodySmall.copyWith(
                             color: AppColors.slate600,
                           ),
@@ -944,7 +952,7 @@ class _RequestCard extends StatelessWidget {
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            'Track Driver',
+                            localizations.requestPickup,
                             style: AppTextStyles.titleMedium.copyWith(
                               color: Colors.white,
                               fontWeight: FontWeight.w700,
@@ -971,6 +979,7 @@ class _StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
@@ -1014,6 +1023,7 @@ class _StateCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     return Container(
       width: double.infinity,
       clipBehavior: Clip.antiAlias,
@@ -1080,6 +1090,7 @@ class _LoadingSliver extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     return SliverPadding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -1103,7 +1114,7 @@ class _LoadingSliver extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 Text(
-                  'Loading your requests…',
+                  localizations.activeRequests,
                   style: AppTextStyles.bodySmall.copyWith(
                     fontWeight: FontWeight.w600,
                     color: AppColors.slate600,
@@ -1154,6 +1165,7 @@ class _SkeletonCardState extends State<_SkeletonCard>
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     return FadeTransition(
       opacity: Tween<double>(begin: 0.45, end: 1).animate(
         CurvedAnimation(parent: _c, curve: Curves.easeInOut),
@@ -1209,6 +1221,7 @@ class _Backdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     return Stack(
       children: [
         const Positioned.fill(
@@ -1260,6 +1273,7 @@ class _GradientTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     return Container(
       width: size,
       height: size,
@@ -1315,6 +1329,7 @@ class _MaskedLattice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     return IgnorePointer(
       child: ShaderMask(
         blendMode: BlendMode.dstIn,
@@ -1350,6 +1365,7 @@ class _PressScaleState extends State<_PressScale> {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTapDown: (_) => _set(true),
@@ -1374,6 +1390,7 @@ class _Reveal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: 1),
       duration: Duration(milliseconds: 380 + index * 110),

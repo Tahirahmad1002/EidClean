@@ -1,6 +1,7 @@
 // src/pages/Profile.jsx
 
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../context/AuthContext";
 import { doc, getDoc, collection, getCountFromServer } from "firebase/firestore";
 import { db } from "../firebase";
@@ -64,51 +65,53 @@ const achievements = [
   {
     icon: ClipboardList,
     tone: "emerald",
-    title: "First 100 Pickups",
-    description: "Managed first 100 waste pickups",
-    note: "100% completion rate for 7 days",
+    title: "profile.achievements.first_100.title",
+    description: "profile.achievements.first_100.description",
+    note: "profile.achievements.first_100.note",
   },
   {
     icon: Zap,
     tone: "blue",
-    title: "Fast Response",
-    description: "Average response time under 30 min",
+    title: "profile.achievements.fast_response.title",
+    description: "profile.achievements.fast_response.description",
   },
   {
     icon: Users,
     tone: "teal",
-    title: "Team Builder",
-    description: "Onboarded 10+ workers",
+    title: "profile.achievements.team_builder.title",
+    description: "profile.achievements.team_builder.description",
   },
 ];
 
 const activities = [
-  { text: "Assigned Worker #5 to Gulberg pickup", time: "2026-04-22 14:30" },
-  { text: "Generated weekly performance report", time: "2026-04-22 12:15" },
-  { text: "Updated system settings", time: "2026-04-22 10:45" },
-  { text: "Added new worker: Farhan Yousuf", time: "2026-04-21 16:20" },
-  { text: "Approved 12 pickup requests", time: "2026-04-21 14:00" },
+  { text: "profile.activities.assigned_worker", time: "2026-04-22 14:30" },
+  { text: "profile.activities.generated_report", time: "2026-04-22 12:15" },
+  { text: "profile.activities.updated_settings", time: "2026-04-22 10:45" },
+  { text: "profile.activities.added_worker", time: "2026-04-21 16:20" },
+  { text: "profile.activities.approved_requests", time: "2026-04-21 14:00" },
 ];
 
 const securityItems = [
   {
-    title: "Change Password",
-    description: "Update your account password",
-    action: "Update",
+    title: "profile.security.change_password.title",
+    description: "profile.security.change_password.description",
+    action: "profile.security.update",
   },
   {
-    title: "Two-Factor Authentication",
-    description: "Add an extra layer of security",
-    action: "Enable",
+    title: "profile.security.two_factor.title",
+    description: "profile.security.two_factor.description",
+    action: "profile.security.enable",
   },
   {
-    title: "Login History",
-    description: "View recent login activity",
-    action: "View",
+    title: "profile.security.login_history.title",
+    description: "profile.security.login_history.description",
+    action: "profile.security.view",
   },
 ];
 
 export default function Profile() {
+  const { t, i18n } = useTranslation();
+  const translate = t;
   const { user, userRole } = useAuth();
   const [userData, setUserData] = useState(null);
   const [stats, setStats] = useState({
@@ -166,17 +169,21 @@ export default function Profile() {
     return name.split(' ').map(word => word[0]).join('').toUpperCase().slice(0, 2);
   };
 
-  const displayName = userData?.name || user?.displayName || "Admin";
+  const displayName = userData?.name || user?.displayName || translate("dashboard.admin");
   const userEmail = user?.email || "admin@eidclean.com";
   const userPhone = userData?.phone || "+92 300 1234567";
-  const userCity = userData?.city || "Abbottabad, Pakistan";
+  const userCity = userData?.city || translate("profile.default_location");
   const joinedDate = user?.metadata?.creationTime
-    ? new Date(user.metadata.creationTime).toLocaleDateString("en-US", {
+    ? new Date(user.metadata.creationTime).toLocaleDateString(i18n.resolvedLanguage, {
         year: "numeric",
         month: "long",
         day: "numeric",
       })
-    : "January 15, 2024";
+    : new Date("2024-01-15").toLocaleDateString(i18n.resolvedLanguage, {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      });
 
   if (loading) {
     return (
@@ -187,7 +194,7 @@ export default function Profile() {
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
               <LoaderCircle className="h-6 w-6 animate-spin text-emerald-500" aria-hidden="true" />
             </div>
-            <p className="text-sm font-medium text-slate-500">Loading profile</p>
+            <p className="text-sm font-medium text-slate-500">{translate("profile.loading")}</p>
           </div>
         </main>
       </div>
@@ -195,11 +202,11 @@ export default function Profile() {
   }
 
   const details = [
-    { icon: Mail, tone: "blue", label: "Email", value: userEmail },
-    { icon: Smartphone, tone: "teal", label: "Phone", value: userPhone },
-    { icon: MapPin, tone: "amber", label: "Location", value: userCity },
-    { icon: Calendar, tone: "emerald", label: "Joined", value: joinedDate },
-    { icon: Building2, tone: "slate", label: "Department", value: "Operations" },
+    { icon: Mail, tone: "blue", label: translate("common.email"), value: userEmail },
+    { icon: Smartphone, tone: "teal", label: translate("profile.phone"), value: userPhone },
+    { icon: MapPin, tone: "amber", label: translate("profile.location"), value: userCity },
+    { icon: Calendar, tone: "emerald", label: translate("profile.joined"), value: joinedDate },
+    { icon: Building2, tone: "slate", label: translate("profile.department"), value: translate("profile.operations") },
   ];
 
   return (
@@ -241,11 +248,11 @@ export default function Profile() {
                       dot
                       className="bg-white/15 capitalize text-emerald-50 ring-white/25"
                     >
-                      {userRole || "Administrator"}
+                      {userRole ? translate(`sidebar.roles.${userRole}`, { defaultValue: userRole }) : translate("sidebar.administrator")}
                     </Badge>
                   </div>
                   <p className="mt-1 text-sm text-emerald-50/80">
-                    Manage your account information and preferences
+                    {translate("profile.subtitle")}
                   </p>
                 </div>
               </div>
@@ -255,7 +262,7 @@ export default function Profile() {
                 leftIcon={Pencil}
                 className="border-white/25 bg-white/10 text-white backdrop-blur hover:border-white/30 hover:bg-white/20 active:bg-white/25"
               >
-                Edit Profile
+                {translate("profile.edit_profile")}
               </Button>
             </div>
           </div>
@@ -263,28 +270,28 @@ export default function Profile() {
           {/* Stats */}
           <div className="mb-5 grid grid-cols-2 gap-3 sm:mb-6 sm:gap-4 lg:mb-8 lg:grid-cols-4 lg:gap-6">
             <StatCard
-              label="Pickups Managed"
+              label={translate("profile.pickups_managed")}
               value={stats.pickupsManaged}
               icon={ClipboardList}
               variant="blue"
               className="p-4 transition-all duration-200 hover:-translate-y-0.5 sm:p-5"
             />
             <StatCard
-              label="Workers Supervised"
+              label={translate("profile.workers_supervised")}
               value={stats.workersSupervised}
               icon={Users}
               variant="teal"
               className="p-4 transition-all duration-200 hover:-translate-y-0.5 sm:p-5"
             />
             <StatCard
-              label="Reports Generated"
+              label={translate("profile.reports_generated")}
               value={stats.reportsGenerated}
               icon={FileText}
               variant="yellow"
               className="p-4 transition-all duration-200 hover:-translate-y-0.5 sm:p-5"
             />
             <StatCard
-              label="Days Active"
+              label={translate("profile.days_active")}
               value={stats.daysActive}
               icon={Calendar}
               variant="green"
@@ -303,9 +310,9 @@ export default function Profile() {
                   </div>
                   <div>
                     <h3 className="text-base font-semibold tracking-tight text-slate-900">
-                      Contact Details
+                      {translate("profile.contact_details")}
                     </h3>
-                    <p className="text-xs text-slate-500">How to reach you</p>
+                    <p className="text-xs text-slate-500">{translate("profile.contact_description")}</p>
                   </div>
                 </CardHeader>
                 <CardBody className="p-4 sm:p-5 lg:p-6">
@@ -350,9 +357,9 @@ export default function Profile() {
                   </div>
                   <div>
                     <h3 className="text-base font-semibold tracking-tight text-slate-900">
-                      Achievements
+                      {translate("profile.achievements.title")}
                     </h3>
-                    <p className="text-xs text-slate-500">Milestones you have reached</p>
+                    <p className="text-xs text-slate-500">{translate("profile.achievements.description")}</p>
                   </div>
                 </CardHeader>
                 <CardBody className="p-4 sm:p-5 lg:p-6">
@@ -376,10 +383,10 @@ export default function Profile() {
                             <item.icon className="h-4 w-4" aria-hidden="true" />
                           </div>
                           <div className="min-w-0">
-                            <p className="text-sm font-semibold text-slate-900">{item.title}</p>
-                            <p className="mt-0.5 text-sm text-slate-500">{item.description}</p>
+                            <p className="text-sm font-semibold text-slate-900">{translate(item.title)}</p>
+                            <p className="mt-0.5 text-sm text-slate-500">{translate(item.description)}</p>
                             {item.note && (
-                              <p className={cn("mt-1 text-xs font-medium", t.label)}>{item.note}</p>
+                              <p className={cn("mt-1 text-xs font-medium", t.label)}>{translate(item.note)}</p>
                             )}
                           </div>
                         </div>
@@ -400,9 +407,9 @@ export default function Profile() {
                   </div>
                   <div>
                     <h3 className="text-base font-semibold tracking-tight text-slate-900">
-                      Recent Activity
+                      {translate("profile.recent_activity")}
                     </h3>
-                    <p className="text-xs text-slate-500">Your latest actions</p>
+                    <p className="text-xs text-slate-500">{translate("profile.recent_activity_description")}</p>
                   </div>
                 </CardHeader>
                 <CardBody className="p-4 sm:p-5 lg:p-6">
@@ -417,7 +424,7 @@ export default function Profile() {
                           aria-hidden="true"
                         />
                         <div className="min-w-0">
-                          <p className="text-sm font-medium text-slate-800">{item.text}</p>
+                          <p className="text-sm font-medium text-slate-800">{translate(item.text)}</p>
                           <p className="mt-0.5 text-xs tabular-nums text-slate-400">{item.time}</p>
                         </div>
                       </div>
@@ -434,9 +441,9 @@ export default function Profile() {
                   </div>
                   <div>
                     <h3 className="text-base font-semibold tracking-tight text-slate-900">
-                      Security Settings
+                      {translate("profile.security.title")}
                     </h3>
-                    <p className="text-xs text-slate-500">Protect your account</p>
+                    <p className="text-xs text-slate-500">{translate("profile.security.description")}</p>
                   </div>
                 </CardHeader>
                 <CardBody className="p-4 sm:p-5 lg:p-6">
@@ -447,11 +454,11 @@ export default function Profile() {
                         className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200/70 transition-colors duration-150 hover:bg-slate-100"
                       >
                         <div className="min-w-0">
-                          <p className="text-sm font-semibold text-slate-900">{item.title}</p>
-                          <p className="mt-0.5 text-xs text-slate-500">{item.description}</p>
+                          <p className="text-sm font-semibold text-slate-900">{translate(item.title)}</p>
+                          <p className="mt-0.5 text-xs text-slate-500">{translate(item.description)}</p>
                         </div>
                         <Button variant="outline" size="sm" className="shrink-0">
-                          {item.action}
+                          {translate(item.action)}
                         </Button>
                       </div>
                     ))}

@@ -1,6 +1,7 @@
 // src/pages/Drivers.jsx
 
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { collection, getDocs, addDoc, setDoc, updateDoc, doc, serverTimestamp } from "firebase/firestore";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { db, secondaryAuth } from "../firebase";
@@ -53,6 +54,7 @@ const statTones = {
 };
 
 export default function Drivers() {
+  const { t } = useTranslation();
   const [drivers, setDrivers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -152,9 +154,9 @@ const cred = await createUserWithEmailAndPassword(
                   <Truck className="h-5 w-5 2xl:h-6 2xl:w-6" aria-hidden="true" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">Driver Management</h2>
+                  <h2 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">{t("drivers.title")}</h2>
                   <p className="mt-0.5 max-w-xl text-sm text-emerald-50/75">
-                    Monitor drivers — view completed pickups, uploaded photos & user feedback
+                    {t("drivers.subtitle")}
                   </p>
                 </div>
               </div>
@@ -165,12 +167,12 @@ const cred = await createUserWithEmailAndPassword(
                 {showForm ? (
                   <>
                     <X className="h-4 w-4" aria-hidden="true" />
-                    Cancel
+                    {t("common.cancel")}
                   </>
                 ) : (
                   <>
                     <Plus className="h-4 w-4" aria-hidden="true" />
-                    Add Driver
+                    {t("drivers.add_driver")}
                   </>
                 )}
               </Button>
@@ -180,10 +182,10 @@ const cred = await createUserWithEmailAndPassword(
           {/* Stats Cards */}
           <div className={cn("grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-4 2xl:gap-6", sectionGap)}>
             {[
-              { label: "Active Drivers", value: drivers.filter(d => d.status === "available" || d.status === "Active").length, icon: Truck, variant: "green", description: "Available right now" },
-              { label: "Assigned", value: 19, icon: UserCheck, variant: "blue", description: "Currently on a pickup" },
-              { label: "Completed Today", value: 51, icon: CircleCheck, variant: "teal", description: "Finished pickups" },
-              { label: "Avg. Rating", value: 4.7, icon: Star, variant: "yellow", description: "across all drivers" },
+              { label: t("drivers.active_drivers"), value: drivers.filter(d => d.status === "available" || d.status === "Active").length, icon: Truck, variant: "green", description: t("drivers.available_now") },
+              { label: t("drivers.assigned"), value: 19, icon: UserCheck, variant: "blue", description: t("drivers.currently_on_pickup") },
+              { label: t("drivers.completed_today"), value: 51, icon: CircleCheck, variant: "teal", description: t("drivers.finished_pickups") },
+              { label: t("drivers.average_rating"), value: 4.7, icon: Star, variant: "yellow", description: t("drivers.across_all_drivers") },
             ].map((card) => (
               <StatCard
                 key={card.label}
@@ -206,41 +208,41 @@ const cred = await createUserWithEmailAndPassword(
                   <UserPlus className="h-4 w-4 2xl:h-[18px] 2xl:w-[18px]" aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="text-[15px] font-semibold tracking-tight text-slate-900 2xl:text-base">Add New Driver</h3>
-                  <p className="text-xs text-slate-500">Creates a login and a driver profile</p>
+                  <h3 className="text-[15px] font-semibold tracking-tight text-slate-900 2xl:text-base">{t("drivers.add_new_driver")}</h3>
+                  <p className="text-xs text-slate-500">{t("drivers.create_profile_description")}</p>
                 </div>
               </CardHeader>
               <CardBody className={cardBodyPad}>
                 <form onSubmit={handleAddDriver} className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:gap-5">
                   <Input
-                    label="Full Name"
+                    label={t("drivers.full_name")}
                     leftIcon={User}
                     type="text"
                     required
-                    placeholder="Ahmad Ali"
+                    placeholder={t("drivers.name_placeholder")}
                     value={form.name}
                     onChange={e => setForm({...form, name: e.target.value})}
                   />
                   <Input
-                    label="Email"
+                    label={t("common.email")}
                     leftIcon={Mail}
                     type="email"
                     required
-                    placeholder="driver@eidclean.com"
+                    placeholder={t("drivers.email_placeholder")}
                     value={form.email}
                     onChange={e => setForm({...form, email: e.target.value})}
                   />
                   <Input
-                    label="Password"
+                    label={t("common.password")}
                     leftIcon={Lock}
                     type="password"
                     required
-                    placeholder="minimum 6 characters"
+                    placeholder={t("drivers.password_placeholder")}
                     value={form.password}
                     onChange={e => setForm({...form, password: e.target.value})}
                   />
                   <Input
-                    label="Phone"
+                    label={t("drivers.phone")}
                     leftIcon={Phone}
                     type="text"
                     required
@@ -249,11 +251,11 @@ const cred = await createUserWithEmailAndPassword(
                     onChange={e => setForm({...form, phone: e.target.value})}
                   />
                   <Input
-                    label="Vehicle Number"
+                    label={t("drivers.vehicle_number")}
                     leftIcon={Truck}
                     type="text"
                     required
-                    placeholder="ABC-123"
+                    placeholder={t("drivers.vehicle_placeholder")}
                     value={form.vehicleNumber}
                     onChange={e => setForm({...form, vehicleNumber: e.target.value})}
                   />
@@ -265,7 +267,7 @@ const cred = await createUserWithEmailAndPassword(
                       leftIcon={UserPlus}
                       className="w-full bg-emerald-600 shadow-sm shadow-emerald-600/20 hover:bg-emerald-700"
                     >
-                      {formLoading ? "Adding..." : "Add Driver"}
+                      {formLoading ? t("drivers.adding") : t("drivers.add_driver")}
                     </Button>
                   </div>
                 </form>
@@ -282,8 +284,8 @@ const cred = await createUserWithEmailAndPassword(
             <EmptyState
               icon={Truck}
               variant="green"
-              title="No drivers added yet"
-              description="Add your first driver to start assigning pickups"
+              title={t("drivers.no_drivers")}
+              description={t("drivers.empty_description")}
               className="bg-white py-12 shadow-sm 2xl:py-16"
             />
           ) : (
@@ -311,7 +313,7 @@ const cred = await createUserWithEmailAndPassword(
                           />
                         </div>
                         <div className="min-w-0">
-                          <p className="truncate font-semibold text-slate-900">{driver.name || "Unknown"}</p>
+                          <p className="truncate font-semibold text-slate-900">{driver.name || t("drivers.unknown_driver")}</p>
                           <p className="text-xs font-medium tabular-nums text-slate-400">
                             WK-{driver.id?.slice(0, 4).toUpperCase() || "001"}
                           </p>
@@ -322,22 +324,24 @@ const cred = await createUserWithEmailAndPassword(
                         </div>
                       </div>
                       <Badge variant={getStatusColor(driver.status)} dot className="shrink-0 capitalize">
-                        {driver.status === "available" ? "Active" : driver.status || "Active"}
+                        {driver.status === "available"
+                          ? t("drivers.status.active")
+                          : t(`drivers.status.${driver.status?.toLowerCase()}`, { defaultValue: driver.status || t("drivers.status.active") })}
                       </Badge>
                     </div>
 
                     <div className="grid grid-cols-3 divide-x divide-slate-200 rounded-xl bg-slate-50 py-2.5 ring-1 ring-slate-200/70">
                       <div className="px-3 sm:px-4">
-                        <p className="text-xs text-slate-500">Area</p>
+                        <p className="text-xs text-slate-500">{t("drivers.area")}</p>
                         <p className="mt-0.5 truncate text-sm font-semibold text-slate-900">Jinnahabad</p>
                       </div>
                       <div className="px-3 sm:px-4">
-                        <p className="text-xs text-slate-500">Pickups</p>
+                        <p className="text-xs text-slate-500">{t("drivers.pickups")}</p>
                         <p className="mt-0.5 text-sm font-semibold tabular-nums text-slate-900">5</p>
                       </div>
                       <div className="px-3 sm:px-4">
-                        <p className="text-xs text-slate-500">Status</p>
-                        <p className="mt-0.5 text-sm font-semibold text-emerald-600">Assigned</p>
+                        <p className="text-xs text-slate-500">{t("common.status")}</p>
+                        <p className="mt-0.5 text-sm font-semibold text-emerald-600">{t("drivers.assigned")}</p>
                       </div>
                     </div>
                   </div>
@@ -345,15 +349,15 @@ const cred = await createUserWithEmailAndPassword(
                   <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 bg-slate-50/60 px-4 py-2.5 sm:px-5">
                     <Button variant="outline" className="h-8 gap-1.5 px-3 text-xs hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700">
                       <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-                      Track
+                      {t("drivers.track")}
                     </Button>
                     <Button className="h-8 gap-1.5 bg-emerald-600 px-3 text-xs shadow-sm shadow-emerald-600/20 hover:bg-emerald-700">
                       <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
-                      Assign
+                      {t("drivers.assign")}
                     </Button>
                     <Button variant="ghost" className="h-8 gap-1.5 px-3 text-xs">
                       <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                      View Work
+                      {t("drivers.view_work")}
                     </Button>
                     <Button
                       variant="outline"
@@ -366,7 +370,7 @@ const cred = await createUserWithEmailAndPassword(
                       )}
                     >
                       <Power className="h-3.5 w-3.5" aria-hidden="true" />
-                      {driver.status === "available" ? "Set Busy" : "Set Active"}
+                      {driver.status === "available" ? t("drivers.set_busy") : t("drivers.set_active")}
                     </Button>
                   </div>
                 </Card>

@@ -1,6 +1,7 @@
 // lib/screens/citizen/qurbani_calculator_screen.dart
 
 import 'package:flutter/material.dart';
+import '../../l10n/app_localizations.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
@@ -31,7 +32,7 @@ QurbaniDistribution calculateQurbaniDistribution({required double weightKg}) {
       householdShareKg: 0,
       relativesShareKg: 0,
       needyShareKg: 0,
-      guidance: 'Please enter a valid animal weight to calculate the shares.',
+      guidance: 'invalidWeight',
     );
   }
 
@@ -41,8 +42,7 @@ QurbaniDistribution calculateQurbaniDistribution({required double weightKg}) {
     householdShareKg: share,
     relativesShareKg: share,
     needyShareKg: share,
-    guidance:
-        'A common Islamic guidance is to divide the meat into three equal shares: one-third for your household, one-third for relatives/friends, and one-third for the needy.',
+    guidance: 'threeShareGuidance',
   );
 }
 
@@ -163,6 +163,7 @@ class _QurbaniCalculatorScreenState extends State<QurbaniCalculatorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     return AuthSystemUi(
       child: Scaffold(
         backgroundColor: AppColors.primaryBg,
@@ -185,7 +186,7 @@ class _QurbaniCalculatorScreenState extends State<QurbaniCalculatorScreen> {
                         _Reveal(
                           index: 1,
                           child: _sectionTitle(
-                            'Animal Weight',
+                            localizations.animalWeight,
                             Icons.scale_rounded,
                             _Tones.emerald,
                           ),
@@ -196,7 +197,7 @@ class _QurbaniCalculatorScreenState extends State<QurbaniCalculatorScreen> {
                         _Reveal(
                           index: 3,
                           child: _GradientCta(
-                            label: 'Calculate Shares',
+                            label: localizations.calculateShares,
                             icon: Icons.calculate_rounded,
                             onPressed: _calculate,
                           ),
@@ -264,6 +265,7 @@ class _QurbaniCalculatorScreenState extends State<QurbaniCalculatorScreen> {
   // ─── HERO ──────────────────────────────────
 
   Widget _buildHero() {
+    final localizations = AppLocalizations.of(context)!;
     final top = MediaQuery.of(context).padding.top;
     final canPop = Navigator.of(context).canPop();
 
@@ -356,13 +358,13 @@ class _QurbaniCalculatorScreenState extends State<QurbaniCalculatorScreen> {
                   const SizedBox(height: 18),
                 ] else
                   const SizedBox(height: 8),
-                const AuthHeroChip(
+                AuthHeroChip(
                   icon: Icons.calculate_rounded,
-                  label: 'MEAT CALCULATOR',
+                  label: localizations.meatCalculator,
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Qurbani Meat Guide',
+                  localizations.qurbaniMeatGuide,
                   style: AppTextStyles.h1.copyWith(
                     color: Colors.white,
                     fontSize: 30,
@@ -374,7 +376,7 @@ class _QurbaniCalculatorScreenState extends State<QurbaniCalculatorScreen> {
                 Padding(
                   padding: const EdgeInsets.only(right: 56),
                   child: Text(
-                    'Divide your Qurbani meat into three equal shares',
+                    localizations.divideQurbaniMeat,
                     style: AppTextStyles.body.copyWith(
                       color: AuthColors.emerald200.withValues(alpha: 0.85),
                     ),
@@ -412,6 +414,7 @@ class _QurbaniCalculatorScreenState extends State<QurbaniCalculatorScreen> {
   }
 
   Widget _buildHeroStrip() {
+    final localizations = AppLocalizations.of(context)!;
     final r = _result;
     final ok = _hasValidResult;
 
@@ -473,17 +476,17 @@ class _QurbaniCalculatorScreenState extends State<QurbaniCalculatorScreen> {
         children: [
           item(
             Icons.scale_rounded,
-            'Total',
+            localizations.total,
             ok ? '${r!.totalWeightKg.toStringAsFixed(1)} kg' : '—',
           ),
           divider(),
           item(
             Icons.pie_chart_rounded,
-            'Per share',
+            localizations.perShare,
             ok ? '${r!.householdShareKg.toStringAsFixed(1)} kg' : '—',
           ),
           divider(),
-          item(Icons.groups_rounded, 'Shares', '3'),
+          item(Icons.groups_rounded, localizations.shares, '3'),
         ],
       ),
     );
@@ -492,6 +495,7 @@ class _QurbaniCalculatorScreenState extends State<QurbaniCalculatorScreen> {
   // ─── INFO + INPUT ──────────────────────────
 
   Widget _buildInfoCard() {
+    final localizations = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
@@ -516,7 +520,7 @@ class _QurbaniCalculatorScreenState extends State<QurbaniCalculatorScreen> {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'Estimate how the meat can be divided into three equal shares for household, relatives, and the needy.',
+              localizations.estimateMeatDistribution,
               style: AppTextStyles.bodySmall.copyWith(
                 color: AuthColors.emerald900,
                 fontWeight: FontWeight.w600,
@@ -530,6 +534,7 @@ class _QurbaniCalculatorScreenState extends State<QurbaniCalculatorScreen> {
   }
 
   Widget _buildWeightCard() {
+    final localizations = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: _tintedCardDecoration(_Tones.emerald, 24),
@@ -559,7 +564,7 @@ class _QurbaniCalculatorScreenState extends State<QurbaniCalculatorScreen> {
                   color: AppColors.slate900,
                 ),
                 decoration: InputDecoration(
-                  hintText: 'Example: 60',
+                  hintText: localizations.weightExample,
                   hintStyle: AppTextStyles.body.copyWith(
                     color: AppColors.slate400,
                   ),
@@ -567,7 +572,7 @@ class _QurbaniCalculatorScreenState extends State<QurbaniCalculatorScreen> {
                     Icons.scale_rounded,
                     color: AppColors.primaryDark,
                   ),
-                  suffixText: 'kg',
+                  suffixText: localizations.kilograms,
                   suffixStyle: AppTextStyles.titleMedium.copyWith(
                     color: AuthColors.emerald700,
                     fontWeight: FontWeight.w800,
@@ -603,7 +608,7 @@ class _QurbaniCalculatorScreenState extends State<QurbaniCalculatorScreen> {
               ),
               const SizedBox(height: 14),
               Text(
-                'Quick pick',
+                localizations.quickPick,
                 style: AppTextStyles.labelSmall.copyWith(
                   color: _Tones.emerald.fg,
                   fontWeight: FontWeight.w700,
@@ -666,10 +671,11 @@ class _QurbaniCalculatorScreenState extends State<QurbaniCalculatorScreen> {
   // ─── RESULTS ───────────────────────────────
 
   Widget _buildResults() {
+    final localizations = AppLocalizations.of(context)!;
     final r = _result!;
 
     if (r.totalWeightKg <= 0) {
-      return _Reveal(index: 0, child: _buildWarningCard(r.guidance));
+      return _Reveal(index: 0, child: _buildWarningCard(r.guidance == 'invalidWeight' ? localizations.invalidWeight : r.guidance));
     }
 
     return Column(
@@ -678,7 +684,7 @@ class _QurbaniCalculatorScreenState extends State<QurbaniCalculatorScreen> {
         _Reveal(
           index: 0,
           child: _sectionTitle(
-            'Meat Distribution',
+            localizations.meatDistribution,
             Icons.pie_chart_rounded,
             _Tones.amber,
           ),
@@ -694,7 +700,7 @@ class _QurbaniCalculatorScreenState extends State<QurbaniCalculatorScreen> {
               children: [
                 Expanded(
                   child: _shareCard(
-                    'Household',
+                    localizations.household,
                     Icons.home_rounded,
                     _Tones.emerald,
                     r.householdShareKg,
@@ -703,7 +709,7 @@ class _QurbaniCalculatorScreenState extends State<QurbaniCalculatorScreen> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: _shareCard(
-                    'Relatives',
+                    localizations.relatives,
                     Icons.diversity_3_rounded,
                     _Tones.blue,
                     r.relativesShareKg,
@@ -712,7 +718,7 @@ class _QurbaniCalculatorScreenState extends State<QurbaniCalculatorScreen> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: _shareCard(
-                    'Needy',
+                    localizations.needy,
                     Icons.volunteer_activism_rounded,
                     _Tones.rose,
                     r.needyShareKg,
@@ -752,6 +758,7 @@ class _QurbaniCalculatorScreenState extends State<QurbaniCalculatorScreen> {
   }
 
   Widget _buildTotalCard(QurbaniDistribution r) {
+    final localizations = AppLocalizations.of(context)!;
     return Container(
       width: double.infinity,
       clipBehavior: Clip.antiAlias,
@@ -834,14 +841,14 @@ class _QurbaniCalculatorScreenState extends State<QurbaniCalculatorScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Total meat weight',
+                            localizations.totalMeatWeight,
                             style: AppTextStyles.titleLarge.copyWith(
                               color: Colors.white,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
                           Text(
-                            'Split equally three ways',
+                            localizations.splitThreeWays,
                             style: AppTextStyles.caption.copyWith(
                               color:
                                   AuthColors.emerald200.withValues(alpha: 0.6),
@@ -908,7 +915,7 @@ class _QurbaniCalculatorScreenState extends State<QurbaniCalculatorScreen> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          r.guidance,
+                          r.guidance == 'threeShareGuidance' ? localizations.threeShareGuidance : r.guidance,
                           style: AppTextStyles.caption.copyWith(
                             color: AuthColors.emerald200.withValues(alpha: 0.9),
                             height: 1.45,
@@ -927,6 +934,7 @@ class _QurbaniCalculatorScreenState extends State<QurbaniCalculatorScreen> {
   }
 
   Widget _shareCard(String label, IconData icon, _Tone tone, double kg) {
+    final localizations = AppLocalizations.of(context)!;
     return Container(
       clipBehavior: Clip.antiAlias,
       padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
@@ -966,7 +974,7 @@ class _QurbaniCalculatorScreenState extends State<QurbaniCalculatorScreen> {
                 },
               ),
               Text(
-                'kg',
+                localizations.kilograms,
                 style: AppTextStyles.caption.copyWith(
                   color: tone.fg.withValues(alpha: 0.75),
                   fontWeight: FontWeight.w700,
@@ -990,14 +998,13 @@ class _QurbaniCalculatorScreenState extends State<QurbaniCalculatorScreen> {
   }
 
   Widget _buildCharityCard() {
+    final localizations = AppLocalizations.of(context)!;
     final tone = _Tones.rose;
     return _PressScale(
       onTap: () {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'NGO donation coordination will be added in the next module step.',
-            ),
+          SnackBar(
+            content: Text(localizations.ngoDonationComingSoon),
           ),
         );
       },
@@ -1034,7 +1041,7 @@ class _QurbaniCalculatorScreenState extends State<QurbaniCalculatorScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Request charity support',
+                            localizations.requestCharitySupport,
                             style: AppTextStyles.titleLarge.copyWith(
                               fontWeight: FontWeight.w800,
                               color: AppColors.slate900,
@@ -1042,7 +1049,7 @@ class _QurbaniCalculatorScreenState extends State<QurbaniCalculatorScreen> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'Share the needy portion with an NGO',
+                            localizations.shareNeedyPortion,
                             style: AppTextStyles.caption.copyWith(
                               color: tone.fg,
                               fontWeight: FontWeight.w600,

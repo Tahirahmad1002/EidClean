@@ -4,11 +4,11 @@ import '../../providers/auth_provider.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
+import '../../l10n/app_localizations.dart';
 import 'auth_widgets.dart';
 import '../driver/driver_home.dart';
 
 class DriverLoginScreen extends StatefulWidget {
-  /// Called by the hero toggle (true = driver). Provided by LoginScreen.
   final ValueChanged<bool>? onRoleChanged;
 
   const DriverLoginScreen({super.key, this.onRoleChanged});
@@ -76,6 +76,7 @@ class _DriverLoginScreenState extends State<DriverLoginScreen> {
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
     final heroHeight = media.padding.top + 306;
+    final localizations = AppLocalizations.of(context)!;
 
     return AuthSystemUi(
       child: Scaffold(
@@ -93,7 +94,7 @@ class _DriverLoginScreenState extends State<DriverLoginScreen> {
                             isRight: true,
                             onChanged: widget.onRoleChanged!,
                           ),
-                    child: _buildHeroContent(),
+                    child: _buildHeroContent(localizations),
                   ),
                   Padding(
                     padding: EdgeInsets.only(top: heroHeight - 56),
@@ -104,7 +105,7 @@ class _DriverLoginScreenState extends State<DriverLoginScreen> {
                           padding: const EdgeInsets.symmetric(
                             horizontal: AppSpacing.lg,
                           ),
-                          child: _buildFormCard(),
+                          child: _buildFormCard(localizations),
                         ),
                       ),
                     ),
@@ -119,7 +120,7 @@ class _DriverLoginScreenState extends State<DriverLoginScreen> {
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.lg,
                     ),
-                    child: _buildInfoBox(),
+                    child: _buildInfoBox(localizations),
                   ),
                 ),
               ),
@@ -131,19 +132,19 @@ class _DriverLoginScreenState extends State<DriverLoginScreen> {
     );
   }
 
-  Widget _buildHeroContent() {
+  Widget _buildHeroContent(AppLocalizations localizations) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         const AuthLogoTile(icon: Icons.local_shipping_outlined),
         const SizedBox(height: 12),
-        const AuthHeroChip(
+        AuthHeroChip(
           icon: Icons.shield_outlined,
-          label: 'DRIVER PORTAL',
+          label: localizations.driverPortal,
         ),
         const SizedBox(height: 10),
         Text(
-          'Driver Login',
+          localizations.driverLogin,
           textAlign: TextAlign.center,
           style: AppTextStyles.h1.copyWith(
             color: Colors.white,
@@ -154,7 +155,7 @@ class _DriverLoginScreenState extends State<DriverLoginScreen> {
         ),
         const SizedBox(height: 4),
         Text(
-          'Login credentials provided by admin',
+          localizations.driverCreds,
           textAlign: TextAlign.center,
           style: AppTextStyles.body.copyWith(
             color: AppColors.primaryLight.withValues(alpha: 0.85),
@@ -164,7 +165,7 @@ class _DriverLoginScreenState extends State<DriverLoginScreen> {
     );
   }
 
-  Widget _buildFormCard() {
+  Widget _buildFormCard(AppLocalizations localizations) {
     return AuthFormCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -172,14 +173,14 @@ class _DriverLoginScreenState extends State<DriverLoginScreen> {
           if (_error != null) AuthErrorBox(message: _error!),
           AuthField(
             controller: _idController,
-            label: 'Employee ID',
-            hint: 'Enter your ID',
+            label: localizations.employeeId,
+            hint: localizations.enterId,
             icon: Icons.badge_outlined,
           ),
           const SizedBox(height: AppSpacing.lg),
           AuthField(
             controller: _passwordController,
-            label: 'Password',
+            label: localizations.password,
             hint: 'Enter password',
             icon: Icons.lock_outline_rounded,
             obscure: _obscurePassword,
@@ -189,7 +190,7 @@ class _DriverLoginScreenState extends State<DriverLoginScreen> {
           ),
           const SizedBox(height: AppSpacing.xl),
           AuthPrimaryButton(
-            label: 'Login to Start',
+            label: localizations.loginToStart,
             loading: _loading,
             onPressed: _loading ? null : _login,
           ),
@@ -198,7 +199,7 @@ class _DriverLoginScreenState extends State<DriverLoginScreen> {
     );
   }
 
-  Widget _buildInfoBox() {
+  Widget _buildInfoBox(AppLocalizations localizations) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
@@ -235,7 +236,7 @@ class _DriverLoginScreenState extends State<DriverLoginScreen> {
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Text(
-              'Your login credentials are provided by the EidClean administrator. Contact your supervisor if you need help.',
+              localizations.driverInfo,
               style: AppTextStyles.bodySmall.copyWith(
                 color: AppColors.accentDark,
                 fontWeight: FontWeight.w500,

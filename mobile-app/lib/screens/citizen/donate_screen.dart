@@ -1,6 +1,7 @@
 // lib/screens/citizen/donate_screen.dart
 
 import 'package:flutter/material.dart';
+import '../../l10n/app_localizations.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
@@ -108,7 +109,7 @@ class _FilterDef {
 const List<_FilterDef> _filters = [
   _FilterDef('All', Icons.apps_rounded),
   _FilterDef('Verified', Icons.verified_rounded),
-  _FilterDef('Near Me', Icons.near_me_rounded),
+  _FilterDef('NearMe', Icons.near_me_rounded),
   _FilterDef('Urgent', Icons.local_fire_department_rounded),
 ];
 
@@ -139,7 +140,7 @@ class _DonateScreenState extends State<DonateScreen> {
       switch (_filters[_filterIndex].label) {
         case 'Verified':
           return n.verified;
-        case 'Near Me':
+        case 'NearMe':
           return n.distanceKm <= 3;
         case 'Urgent':
           return n.urgent;
@@ -151,12 +152,13 @@ class _DonateScreenState extends State<DonateScreen> {
 
   void _donate(_Ngo ngo) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Donation request noted for ${ngo.name}.')),
+      SnackBar(content: Text(AppLocalizations.of(context)!.donationRequestNoted(ngo.name))),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     final items = _filtered;
 
     return AuthSystemUi(
@@ -183,10 +185,10 @@ class _DonateScreenState extends State<DonateScreen> {
                         _Reveal(
                           index: 2,
                           child: _sectionTitle(
-                            'Featured NGOs',
+                            localizations.featuredNGOs,
                             Icons.volunteer_activism_rounded,
                             _Tones.rose,
-                            badge: '${items.length} found',
+                            badge: localizations.foundResults(items.length),
                           ),
                         ),
                         const SizedBox(height: 14),
@@ -257,6 +259,7 @@ class _DonateScreenState extends State<DonateScreen> {
   // ─── HERO ──────────────────────────────────
 
   Widget _buildHero() {
+    final localizations = AppLocalizations.of(context)!;
     final top = MediaQuery.of(context).padding.top;
 
     return Container(
@@ -345,13 +348,13 @@ class _DonateScreenState extends State<DonateScreen> {
               children: [
                 _buildBackButton(),
                 const SizedBox(height: 18),
-                const AuthHeroChip(
+                AuthHeroChip(
                   icon: Icons.favorite_rounded,
-                  label: 'GIVE THIS EID',
+                  label: localizations.giveThisEid,
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Donate to NGOs',
+                  localizations.donateToNGOs,
                   style: AppTextStyles.h1.copyWith(
                     color: Colors.white,
                     fontSize: 30,
@@ -363,7 +366,7 @@ class _DonateScreenState extends State<DonateScreen> {
                 Padding(
                   padding: const EdgeInsets.only(right: 56),
                   child: Text(
-                    'Share your Qurbani meat with verified organizations',
+                    localizations.shareQurbaniMeat,
                     style: AppTextStyles.body.copyWith(
                       color: AuthColors.emerald200.withValues(alpha: 0.85),
                     ),
@@ -403,6 +406,7 @@ class _DonateScreenState extends State<DonateScreen> {
   }
 
   Widget _buildHeroStrip() {
+    final localizations = AppLocalizations.of(context)!;
     final urgent = _ngos.where((n) => n.urgent).length;
     final needed = _ngos.fold<int>(0, (sum, n) => sum + n.meatNeededKg);
 
@@ -462,17 +466,18 @@ class _DonateScreenState extends State<DonateScreen> {
       ),
       child: Row(
         children: [
-          item(Icons.verified_rounded, 'NGOs', '${_ngos.length}'),
+          item(Icons.verified_rounded, localizations.ngos, '${_ngos.length}'),
           divider(),
-          item(Icons.local_fire_department_rounded, 'Urgent', '$urgent'),
+          item(Icons.local_fire_department_rounded, localizations.urgent, '$urgent'),
           divider(),
-          item(Icons.scale_rounded, 'Needed', '$needed kg'),
+          item(Icons.scale_rounded, localizations.needed, '$needed kg'),
         ],
       ),
     );
   }
 
   Widget _buildSearchBar() {
+    final localizations = AppLocalizations.of(context)!;
     return Container(
       height: 50,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
@@ -496,7 +501,7 @@ class _DonateScreenState extends State<DonateScreen> {
               cursorColor: _Tones.amber200,
               style: AppTextStyles.body.copyWith(color: Colors.white),
               decoration: InputDecoration(
-                hintText: 'Search NGOs...',
+                hintText: localizations.searchNGOs,
                 hintStyle: AppTextStyles.body.copyWith(
                   color: Colors.white.withValues(alpha: 0.65),
                 ),
@@ -550,6 +555,7 @@ class _DonateScreenState extends State<DonateScreen> {
   }
 
   Widget _filterChip(int i) {
+    final localizations = AppLocalizations.of(context)!;
     final f = _filters[i];
     final selected = _filterIndex == i;
     final tone = _Tones.emerald;
@@ -584,7 +590,12 @@ class _DonateScreenState extends State<DonateScreen> {
             Icon(f.icon, size: 16, color: selected ? Colors.white : tone.to),
             const SizedBox(width: 6),
             Text(
-              f.label,
+              switch (f.label) {
+                'Verified' => localizations.verified,
+                'NearMe' => localizations.nearMe,
+                'Urgent' => localizations.urgent,
+                _ => localizations.all,
+              },
               style: AppTextStyles.label.copyWith(
                 fontWeight: FontWeight.w800,
                 color: selected ? Colors.white : tone.fg,
@@ -599,6 +610,7 @@ class _DonateScreenState extends State<DonateScreen> {
   // ─── IMPACT CARD ───────────────────────────
 
   Widget _buildImpactCard() {
+    final localizations = AppLocalizations.of(context)!;
     return Container(
       width: double.infinity,
       clipBehavior: Clip.antiAlias,
@@ -678,7 +690,7 @@ class _DonateScreenState extends State<DonateScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Total Impact This Eid',
+                        localizations.totalImpactThisEid,
                         style: AppTextStyles.caption.copyWith(
                           color: AuthColors.emerald200.withValues(alpha: 0.75),
                           fontWeight: FontWeight.w600,
@@ -703,7 +715,7 @@ class _DonateScreenState extends State<DonateScreen> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Meat donated to families in need',
+                        localizations.meatDonatedFamilies,
                         style: AppTextStyles.caption.copyWith(
                           color: AuthColors.emerald200.withValues(alpha: 0.7),
                         ),
@@ -732,6 +744,7 @@ class _DonateScreenState extends State<DonateScreen> {
   // ─── NGO CARD ──────────────────────────────
 
   Widget _buildNgoCard(_Ngo ngo) {
+    final localizations = AppLocalizations.of(context)!;
     final tone = ngo.urgent ? _Tones.rose : _Tones.emerald;
 
     return Container(
@@ -822,7 +835,7 @@ class _DonateScreenState extends State<DonateScreen> {
                               if (ngo.urgent)
                                 _infoPill(
                                   Icons.local_fire_department_rounded,
-                                  'Urgent',
+                                  localizations.urgent,
                                   _Tones.rose,
                                 ),
                             ],
@@ -847,7 +860,7 @@ class _DonateScreenState extends State<DonateScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Meat Needed',
+                              localizations.meatNeeded,
                               style: AppTextStyles.caption.copyWith(
                                 color: tone.fg.withValues(alpha: 0.8),
                                 fontWeight: FontWeight.w600,
@@ -903,6 +916,7 @@ class _DonateScreenState extends State<DonateScreen> {
   }
 
   Widget _buildEmptyState() {
+    final localizations = AppLocalizations.of(context)!;
     final tone = _Tones.amber;
     return Container(
       width: double.infinity,
@@ -917,7 +931,7 @@ class _DonateScreenState extends State<DonateScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'No NGOs found',
+                  localizations.noNGOsFound,
                   style: AppTextStyles.titleLarge.copyWith(
                     fontWeight: FontWeight.w800,
                     color: AppColors.slate900,
@@ -925,7 +939,7 @@ class _DonateScreenState extends State<DonateScreen> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Try another filter or keyword.',
+                  localizations.tryAnotherFilter,
                   style: AppTextStyles.caption.copyWith(
                     color: tone.fg,
                     fontWeight: FontWeight.w600,
@@ -1109,6 +1123,7 @@ class _DonateButtonState extends State<_DonateButton> {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTapDown: (_) => _set(true),
@@ -1171,7 +1186,7 @@ class _DonateButtonState extends State<_DonateButton> {
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    'Donate Now',
+                    localizations.donateNow,
                     style: AppTextStyles.button.copyWith(
                       color: Colors.white,
                       fontSize: 13.5,

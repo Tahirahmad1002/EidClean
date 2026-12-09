@@ -4,6 +4,7 @@ import '../../providers/auth_provider.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
+import '../../l10n/app_localizations.dart';
 import 'auth_widgets.dart';
 import '../citizen/citizen_home.dart';
 
@@ -24,11 +25,13 @@ class _SignupScreenState extends State<SignupScreen> {
   String? _error;
 
   Future<void> _signup() async {
+    final localizations = AppLocalizations.of(context)!;
+    
     if (_nameCtrl.text.trim().isEmpty ||
         _emailCtrl.text.trim().isEmpty ||
         _phoneCtrl.text.trim().isEmpty ||
         _passwordCtrl.text.trim().isEmpty) {
-      setState(() => _error = 'Please fill all fields');
+      setState(() => _error = localizations.fillAllFields);
       return;
     }
     setState(() {
@@ -102,7 +105,7 @@ class _SignupScreenState extends State<SignupScreen> {
     );
   }
 
-  Widget _buildHero(double height) {
+  Widget _buildHero(double height, AppLocalizations localizations) {
     return AuthHero(
       height: height,
       childBottom: 62,
@@ -125,7 +128,7 @@ class _SignupScreenState extends State<SignupScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Create Account',
+              localizations.createAccount,
               style: AppTextStyles.h1.copyWith(
                 color: Colors.white,
                 fontSize: 28,
@@ -135,7 +138,7 @@ class _SignupScreenState extends State<SignupScreen> {
             ),
             const SizedBox(height: 4),
             Text(
-              'Join EidClean today',
+              localizations.joinToday,
               style: AppTextStyles.body.copyWith(
                 color: AppColors.primaryLight.withValues(alpha: 0.85),
               ),
@@ -150,6 +153,7 @@ class _SignupScreenState extends State<SignupScreen> {
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
     final heroHeight = media.padding.top + 210;
+    final localizations = AppLocalizations.of(context)!;
 
     return AuthSystemUi(
       child: Scaffold(
@@ -159,7 +163,7 @@ class _SignupScreenState extends State<SignupScreen> {
             children: [
               Stack(
                 children: [
-                  _buildHero(heroHeight),
+                  _buildHero(heroHeight, localizations),
                   Padding(
                     padding: EdgeInsets.only(top: heroHeight - 46),
                     child: Center(
@@ -175,24 +179,24 @@ class _SignupScreenState extends State<SignupScreen> {
                               children: [
                                 _field(
                                     ctrl: _nameCtrl,
-                                    label: 'Full Name',
+                                    label: localizations.fullName,
                                     hint: 'Ahmad Ali',
                                     icon: Icons.person_outline_rounded),
                                 _field(
                                     ctrl: _emailCtrl,
-                                    label: 'Email',
+                                    label: localizations.email,
                                     hint: 'you@example.com',
                                     icon: Icons.mail_outline_rounded,
                                     keyboard: TextInputType.emailAddress),
                                 _field(
                                     ctrl: _phoneCtrl,
-                                    label: 'Phone Number',
+                                    label: localizations.phoneNumber,
                                     hint: '03001234567',
                                     icon: Icons.phone_outlined,
                                     keyboard: TextInputType.phone),
                                 _field(
                                     ctrl: _passwordCtrl,
-                                    label: 'Password',
+                                    label: localizations.password,
                                     hint: 'minimum 6 characters',
                                     icon: Icons.lock_outline_rounded,
                                     obscure: _obscure,
@@ -202,7 +206,7 @@ class _SignupScreenState extends State<SignupScreen> {
                                 if (_error != null)
                                   AuthErrorBox(message: _error!),
                                 AuthPrimaryButton(
-                                  label: 'Create Account',
+                                  label: localizations.createAccount,
                                   loading: _loading,
                                   onPressed: _loading ? null : _signup,
                                 ),
@@ -220,11 +224,11 @@ class _SignupScreenState extends State<SignupScreen> {
                 onPressed: () => Navigator.pop(context),
                 child: Text.rich(
                   TextSpan(
-                    text: 'Already have an account? ',
+                    text: localizations.alreadyHaveAccount,
                     style: AppTextStyles.bodyMuted,
                     children: [
                       TextSpan(
-                        text: 'Sign In',
+                        text: localizations.signIn,
                         style: AppTextStyles.titleMedium.copyWith(
                           color: AppColors.primaryDark,
                           fontWeight: FontWeight.w700,

@@ -8,6 +8,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/routing_service.dart';
 import '../../services/route_optimizer.dart';
@@ -174,7 +175,7 @@ class _ActiveRouteScreenState extends State<ActiveRouteScreen> {
     final uid = auth.user?.uid;
     if (uid == null) {
       setState(() {
-        _error = 'Not signed in';
+        _error = 'notSignedIn';
         _loading = false;
       });
       return;
@@ -440,20 +441,21 @@ class _ActiveRouteScreenState extends State<ActiveRouteScreen> {
 
   // ─── SESSION DURATION ─────────────────────────
 
-  String get _sessionDurationLabel {
+  String _sessionDurationLabel(AppLocalizations l) {
     if (_sessionStartTime == null) return '—';
     final diff = DateTime.now().difference(_sessionStartTime!);
-    if (diff.inMinutes < 1) return 'just now';
-    if (diff.inMinutes < 60) return '${diff.inMinutes} min';
+    if (diff.inMinutes < 1) return l.justNow;
+    if (diff.inMinutes < 60) return '${diff.inMinutes} ${l.minutesAbbreviation}';
     final h = diff.inHours;
     final m = diff.inMinutes % 60;
-    return '${h}h ${m}m';
+    return '$h${l.hoursAbbreviation} $m${l.minutesAbbreviation}';
   }
 
   // ─── BUILD ────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     if (_loading) {
       return Scaffold(
         backgroundColor: AppColors.background,
@@ -472,7 +474,7 @@ class _ActiveRouteScreenState extends State<ActiveRouteScreen> {
                         color: AppColors.primary),
                     const SizedBox(height: 14),
                     Text(
-                      'Loading your route...',
+                      localizations.loadingYourRoute,
                       style: AppTextStyles.label.copyWith(
                         color: _Tones.emerald.fg,
                         fontWeight: FontWeight.w700,
@@ -498,9 +500,9 @@ class _ActiveRouteScreenState extends State<ActiveRouteScreen> {
                 children: [
                   _buildSimpleHero(
                     chipIcon: Icons.route_rounded,
-                    chipLabel: 'ACTIVE ROUTE',
-                    title: 'Something went wrong',
-                    subtitle: 'We could not load your route',
+                    chipLabel: localizations.activeRoute,
+                    title: localizations.somethingWentWrong,
+                    subtitle: localizations.couldNotLoadRoute,
                   ),
                   Padding(
                     padding: const EdgeInsets.all(AppSpacing.lg),
@@ -515,7 +517,7 @@ class _ActiveRouteScreenState extends State<ActiveRouteScreen> {
                               size: 56),
                           const SizedBox(height: 14),
                           Text(
-                            _error!,
+                            _error == 'notSignedIn' ? localizations.notSignedIn : _error!,
                             textAlign: TextAlign.center,
                             style: AppTextStyles.titleLarge.copyWith(
                               fontWeight: FontWeight.w800,
@@ -524,7 +526,7 @@ class _ActiveRouteScreenState extends State<ActiveRouteScreen> {
                           ),
                           const SizedBox(height: 18),
                           _ToneButton(
-                            label: 'Retry',
+                            label: localizations.retry,
                             icon: Icons.refresh_rounded,
                             tone: _Tones.rose,
                             onTap: _bootstrap,
@@ -732,6 +734,7 @@ class _ActiveRouteScreenState extends State<ActiveRouteScreen> {
   // ─── EMPTY / SHIFT COMPLETE STATE ─────────────
 
   Widget _buildEmptyState() {
+    final localizations = AppLocalizations.of(context)!;
     final tone = _Tones.emerald;
 
     return Scaffold(
@@ -746,9 +749,9 @@ class _ActiveRouteScreenState extends State<ActiveRouteScreen> {
                 children: [
                   _buildSimpleHero(
                     chipIcon: Icons.emoji_events_rounded,
-                    chipLabel: 'SHIFT COMPLETE',
-                    title: 'Shift Complete!',
-                    subtitle: 'Eid Mubarak — great work today',
+                    chipLabel: localizations.shiftComplete,
+                    title: localizations.shiftCompleteTitle,
+                    subtitle: localizations.eidMubarakGreatWork,
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(
@@ -792,7 +795,7 @@ class _ActiveRouteScreenState extends State<ActiveRouteScreen> {
                         ),
                         const SizedBox(height: 22),
                         Text(
-                          "You've completed all your pickups for today.",
+                          localizations.completedAllPickupsToday,
                           textAlign: TextAlign.center,
                           style: AppTextStyles.body.copyWith(
                             color: AppColors.slate600,
@@ -816,7 +819,7 @@ class _ActiveRouteScreenState extends State<ActiveRouteScreen> {
                                 children: [
                                   _statItem(
                                     icon: Icons.local_shipping_rounded,
-                                    label: 'Completed',
+                                    label: localizations.completed,
                                     value: '$_completedCount',
                                     tone: _Tones.emerald,
                                   ),
@@ -828,8 +831,8 @@ class _ActiveRouteScreenState extends State<ActiveRouteScreen> {
                                   ),
                                   _statItem(
                                     icon: Icons.access_time_rounded,
-                                    label: 'Duration',
-                                    value: _sessionDurationLabel,
+                                    label: localizations.duration,
+                                    value: _sessionDurationLabel(localizations),
                                     tone: _Tones.indigo,
                                   ),
                                 ],
@@ -841,7 +844,7 @@ class _ActiveRouteScreenState extends State<ActiveRouteScreen> {
                         _Reveal(
                           index: 2,
                           child: _ToneButton(
-                            label: 'Back to Dashboard',
+                            label: localizations.backToDashboard,
                             icon: Icons.dashboard_rounded,
                             tone: _Tones.emerald,
                             height: 54,
@@ -902,6 +905,7 @@ class _ActiveRouteScreenState extends State<ActiveRouteScreen> {
   // ─── MAP SECTION ──────────────────────────────
 
   Widget _buildMapSection() {
+    final localizations = AppLocalizations.of(context)!;
     final top = MediaQuery.of(context).padding.top;
 
     return Stack(
@@ -939,9 +943,9 @@ class _ActiveRouteScreenState extends State<ActiveRouteScreen> {
             children: [
               _heroCircleButton(Icons.arrow_back_rounded, _safeExit),
               const SizedBox(width: 10),
-              const AuthHeroChip(
+              AuthHeroChip(
                 icon: Icons.route_rounded,
-                label: 'ACTIVE ROUTE',
+                label: localizations.activeRoute,
               ),
               const Spacer(),
               _ExitPill(onTap: _safeExit),
@@ -997,6 +1001,7 @@ class _ActiveRouteScreenState extends State<ActiveRouteScreen> {
   }
 
   Widget _buildRouteInfoCard() {
+    final localizations = AppLocalizations.of(context)!;
     final tone = _Tones.blue;
     final route = _activeRoute!;
 
@@ -1023,7 +1028,7 @@ class _ActiveRouteScreenState extends State<ActiveRouteScreen> {
           _gradientTile(Icons.route_rounded, tone, size: 32),
           const SizedBox(width: 10),
           Text(
-            '${route.distanceKm.toStringAsFixed(1)} km',
+            '${route.distanceKm.toStringAsFixed(1)} ${localizations.kilometers}',
             style: AppTextStyles.titleMedium.copyWith(
               fontWeight: FontWeight.w800,
               color: tone.fg,
@@ -1035,7 +1040,7 @@ class _ActiveRouteScreenState extends State<ActiveRouteScreen> {
           Icon(Icons.timer_rounded, color: _Tones.amber.to, size: 18),
           const SizedBox(width: 4),
           Text(
-            '${route.durationMinutes.toStringAsFixed(0)} min',
+            '${route.durationMinutes.toStringAsFixed(0)} ${localizations.minutesAbbreviation}',
             style: AppTextStyles.titleMedium.copyWith(
               fontWeight: FontWeight.w800,
               color: _Tones.amber.fg,
@@ -1236,6 +1241,7 @@ class _ActiveRouteScreenState extends State<ActiveRouteScreen> {
   // ─── PROGRESS HEADER ──────────────────────────
 
   Widget _buildProgressHeader() {
+    final localizations = AppLocalizations.of(context)!;
     final total = _sequence.length + _completedCount;
     final current = _completedCount + 1;
     final progress = total == 0 ? 0.0 : current / total;
@@ -1263,7 +1269,7 @@ class _ActiveRouteScreenState extends State<ActiveRouteScreen> {
               ),
               const SizedBox(width: 8),
               Text(
-                'Pickup $current of $total',
+                localizations.pickupOf(current, total),
                 style: AppTextStyles.titleMedium.copyWith(
                   fontWeight: FontWeight.w800,
                   color: AppColors.slate900,
@@ -1322,14 +1328,37 @@ class _ActiveRouteScreenState extends State<ActiveRouteScreen> {
 
   // ─── ACTIVE CARD ──────────────────────────────
 
+  String _localizedTimeSlot(String timeSlot, AppLocalizations localizations) {
+    if (timeSlot.startsWith('Morning')) return localizations.morning;
+    if (timeSlot.startsWith('Afternoon')) return localizations.afternoon;
+    if (timeSlot.startsWith('Evening')) return localizations.evening;
+    return timeSlot;
+  }
+
+  String _localizedWasteType(String wasteType, AppLocalizations localizations) {
+    switch (wasteType) {
+      case 'mixed':
+        return localizations.mixedWaste;
+      case 'bones':
+        return localizations.bonesAndSkin;
+      case 'blood':
+        return localizations.bloodAndFluid;
+      case 'other':
+        return localizations.otherWaste;
+      default:
+        return wasteType;
+    }
+  }
+
   Widget _buildActiveCard() {
+    final localizations = AppLocalizations.of(context)!;
     final active = _activeStop;
     if (active == null) return const SizedBox();
 
     final data = active.rawData;
-    final userName = data['userName'] ?? 'Customer';
+    final userName = data['userName'] ?? localizations.customer;
     final userPhone = data['userPhone'] ?? '';
-    final location = data['location'] ?? 'No location';
+    final location = data['location'] ?? localizations.noLocation;
     final animals = data['animals'] ?? 1;
     final wasteType = (data['wasteType'] ?? 'mixed').toString();
     final timeSlot = data['timeSlot'] ?? '';
@@ -1420,7 +1449,7 @@ class _ActiveRouteScreenState extends State<ActiveRouteScreen> {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            'ACTIVE',
+                            localizations.active,
                             style: AppTextStyles.labelSmall.copyWith(
                               color: Colors.white,
                               fontWeight: FontWeight.w800,
@@ -1446,7 +1475,7 @@ class _ActiveRouteScreenState extends State<ActiveRouteScreen> {
                                 size: 12, color: Colors.white),
                             const SizedBox(width: 4),
                             Text(
-                              timeSlot.toString().split(' ').first,
+                              _localizedTimeSlot(timeSlot.toString(), localizations),
                               style: AppTextStyles.labelSmall.copyWith(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w800,
@@ -1483,15 +1512,15 @@ class _ActiveRouteScreenState extends State<ActiveRouteScreen> {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     _glassPill(
-                      '$animals Animal${animals > 1 ? 's' : ''}',
+                      '$animals ${animals > 1 ? localizations.animals : localizations.animal}',
                       Icons.pets_rounded,
                     ),
-                    _glassPill(wasteType, Icons.recycling_rounded),
+                    _glassPill(_localizedWasteType(wasteType, localizations), Icons.recycling_rounded),
                   ],
                 ),
                 const SizedBox(height: 16),
                 _GoldButton(
-                  label: 'Start Navigation',
+                  label: localizations.startNavigation,
                   icon: Icons.navigation_rounded,
                   onTap: _openFocusedNavigation,
                 ),
@@ -1557,6 +1586,7 @@ class _ActiveRouteScreenState extends State<ActiveRouteScreen> {
   // ─── LOCKED SECTION ───────────────────────────
 
   Widget _buildLockedSection() {
+    final localizations = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1579,11 +1609,11 @@ class _ActiveRouteScreenState extends State<ActiveRouteScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Upcoming (${_lockedStops.length})',
+                  localizations.upcoming(_lockedStops.length),
                   style:
                       AppTextStyles.h3.copyWith(fontWeight: FontWeight.w800),
                 ),
-                Text('Unlocks after the active pickup',
+                Text(localizations.unlocksAfterActivePickup,
                     style: AppTextStyles.caption),
               ],
             ),
@@ -1600,9 +1630,10 @@ class _ActiveRouteScreenState extends State<ActiveRouteScreen> {
   }
 
   Widget _buildLockedCard(int position, OptimizableStop stop) {
+    final localizations = AppLocalizations.of(context)!;
     final data = stop.rawData;
-    final userName = data['userName'] ?? 'Customer';
-    final location = data['location'] ?? 'No location';
+    final userName = data['userName'] ?? localizations.customer;
+    final location = data['location'] ?? localizations.noLocation;
     final tone = _Tones.slate;
 
     return Container(
@@ -1791,6 +1822,7 @@ class _ExitPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     return _PressScale(
       onTap: onTap,
       child: Container(
@@ -1808,7 +1840,7 @@ class _ExitPill extends StatelessWidget {
             const Icon(Icons.logout_rounded, size: 16, color: Colors.white),
             const SizedBox(width: 6),
             Text(
-              'Exit',
+              localizations.exit,
               style: AppTextStyles.labelSmall.copyWith(
                 color: Colors.white,
                 fontWeight: FontWeight.w800,

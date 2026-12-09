@@ -7,6 +7,8 @@ import '../../providers/auth_provider.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
+import '../../l10n/app_localizations.dart';
+import '../../../main.dart'; // Import main to access setLocale
 import '../auth/auth_widgets.dart';
 import '../auth/login_screen.dart';
 import 'my_requests_screen.dart';
@@ -97,18 +99,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   static const double _statsHeight = 118;
 
   static const List<String> _months = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
   ];
 
   String? _userName;
@@ -121,7 +113,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _loadData();
   }
 
-  // Same reads as the citizen home screen (users doc + pickupRequests counts).
   Future<void> _loadData() async {
     final auth = context.read<AuthProvider>();
     final user = auth.user;
@@ -180,6 +171,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     final auth = context.watch<AuthProvider>();
     final user = auth.user;
     final top = MediaQuery.of(context).padding.top;
@@ -202,6 +194,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               slivers: [
                 SliverToBoxAdapter(
                   child: _buildHeader(
+                    localizations: localizations,
                     top: top,
                     displayName: displayName,
                     email: email,
@@ -217,7 +210,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     AppSpacing.xxl,
                   ),
                   sliver: SliverToBoxAdapter(
-                    child: _Reveal(index: 3, child: _buildMenu()),
+                    child: _Reveal(index: 3, child: _buildMenu(localizations)),
                   ),
                 ),
               ],
@@ -231,6 +224,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   // ─── HEADER ──────────────────────────────────
 
   Widget _buildHeader({
+    required AppLocalizations localizations,
     required double top,
     required String displayName,
     required String email,
@@ -243,6 +237,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           clipBehavior: Clip.none,
           children: [
             _buildHero(
+              localizations: localizations,
               top: top,
               displayName: displayName,
               email: email,
@@ -253,7 +248,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               left: AppSpacing.lg,
               right: AppSpacing.lg,
               bottom: -_statsOverlap,
-              child: _buildStatsRow(),
+              child: _buildStatsRow(localizations),
             ),
           ],
         ),
@@ -263,6 +258,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildHero({
+    required AppLocalizations localizations,
     required double top,
     required String displayName,
     required String email,
@@ -317,7 +313,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
               color: const Color(0xFF5EEAD4).withValues(alpha: 0.22),
             ),
           ),
-          // crescent watermark
           Positioned(
             top: top + 58,
             right: -34,
@@ -327,7 +322,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
               color: Colors.white.withValues(alpha: 0.10),
             ),
           ),
-          // glowing amber crescent
           Positioned(
             top: top + 76,
             right: 30,
@@ -364,15 +358,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
               color: Colors.white.withValues(alpha: 0.6),
             ),
           ),
-          // content
           Padding(
             padding: EdgeInsets.fromLTRB(20, top + 14, 20, _statsOverlap + 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const AuthHeroChip(
+                AuthHeroChip(
                   icon: Icons.person_rounded,
-                  label: 'MY ACCOUNT',
+                  label: localizations.myAccount,
                 ),
                 const SizedBox(height: 20),
                 Row(
@@ -415,8 +408,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   if (created != null)
                                     _InfoPill(
                                       icon: Icons.verified_rounded,
-                                      label:
-                                          'Since ${_months[created.month - 1]} ${created.year}',
+                                      label: '${localizations.since} ${_months[created.month - 1]} ${created.year}',
                                     ),
                                   if (phone.isNotEmpty)
                                     _InfoPill(
@@ -484,7 +476,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildStatsRow() {
+  Widget _buildStatsRow(AppLocalizations localizations) {
     return SizedBox(
       height: _statsHeight,
       child: Row(
@@ -493,7 +485,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: _Reveal(
               index: 0,
               child: _StatCard(
-                label: 'Pending',
+                label: localizations.pending,
                 value: _stats['pending'] ?? 0,
                 icon: Icons.hourglass_top_rounded,
                 tone: _Tones.amber,
@@ -505,7 +497,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: _Reveal(
               index: 1,
               child: _StatCard(
-                label: 'Assigned',
+                label: localizations.assigned,
                 value: _stats['assigned'] ?? 0,
                 icon: Icons.local_shipping_rounded,
                 tone: _Tones.blue,
@@ -517,7 +509,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: _Reveal(
               index: 2,
               child: _StatCard(
-                label: 'Completed',
+                label: localizations.completed,
                 value: _stats['completed'] ?? 0,
                 icon: Icons.check_circle_rounded,
                 tone: _Tones.emerald,
@@ -531,25 +523,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   // ─── MENU ────────────────────────────────────
 
-  // Rows with `onTap: () {}` keep the same no-op placeholder taps as before.
-  Widget _buildMenu() {
+  Widget _buildMenu(AppLocalizations localizations) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+       _LanguageRow(localizations: localizations),
         _MenuGroup(
-          title: 'Account',
+          title: localizations.account,
           icon: Icons.manage_accounts_rounded,
           tone: _Tones.emerald,
           rows: [
             _MenuRow(
               icon: Icons.edit_rounded,
-              title: 'Edit Profile',
+              title: localizations.editProfile,
               tone: _Tones.emerald,
               onTap: () {},
             ),
             _MenuRow(
               icon: Icons.receipt_long_rounded,
-              title: 'My Requests',
+              title: localizations.myRequests,
               tone: _Tones.blue,
               onTap: () {
                 Navigator.push(
@@ -560,7 +552,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             _MenuRow(
               icon: Icons.favorite_rounded,
-              title: 'Donation History',
+              title: localizations.donationHistory,
               tone: _Tones.rose,
               onTap: () {},
             ),
@@ -568,19 +560,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         const SizedBox(height: 22),
         _MenuGroup(
-          title: 'Preferences',
+          title: localizations.preferences,
           icon: Icons.tune_rounded,
           tone: _Tones.indigo,
           rows: [
+            // ─── LANGUAGE SELECTOR ADDED HERE ───
             _MenuRow(
               icon: Icons.bookmark_rounded,
-              title: 'Saved Guides',
+              title: localizations.savedGuides,
               tone: _Tones.amber,
               onTap: () {},
             ),
             _MenuRow(
               icon: Icons.settings_rounded,
-              title: 'Settings',
+              title: localizations.settings,
               tone: _Tones.indigo,
               onTap: () {},
             ),
@@ -588,31 +581,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         const SizedBox(height: 22),
         _MenuGroup(
-          title: 'Support',
+          title: localizations.support,
           icon: Icons.support_agent_rounded,
           tone: _Tones.blue,
           rows: [
             _MenuRow(
               icon: Icons.help_rounded,
-              title: 'Help & Support',
+              title: localizations.helpSupport,
               tone: _Tones.blue,
               onTap: () {},
             ),
             _MenuRow(
               icon: Icons.star_rounded,
-              title: 'Rate App',
+              title: localizations.rateApp,
               tone: _Tones.amber,
               onTap: () {},
             ),
           ],
         ),
         const SizedBox(height: 26),
-        _buildLogoutButton(),
+        _buildLogoutButton(localizations),
       ],
     );
   }
 
-  Widget _buildLogoutButton() {
+  Widget _buildLogoutButton(AppLocalizations localizations) {
     final tone = _Tones.rose;
 
     return _PressScale(
@@ -654,7 +647,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Icon(Icons.logout_rounded, size: 20, color: tone.fg),
                 const SizedBox(width: 10),
                 Text(
-                  'Logout',
+                  localizations.logout,
                   style: AppTextStyles.titleLarge.copyWith(
                     color: tone.fg,
                     fontWeight: FontWeight.w800,
@@ -664,6 +657,64 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+// ─── LANGUAGE ROW (Custom Widget) ─────────────────
+
+class _LanguageRow extends StatelessWidget {
+  final AppLocalizations localizations;
+  const _LanguageRow({required this.localizations});
+
+  @override
+  Widget build(BuildContext context) {
+    final currentLang = Localizations.localeOf(context).languageCode;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Row(
+        children: [
+          _GradientTile(icon: Icons.language, tone: _Tones.indigo, size: 36),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Text(
+              localizations.language,
+              style: AppTextStyles.titleMedium.copyWith(
+                fontWeight: FontWeight.w700,
+                color: AppColors.slate900,
+              ),
+            ),
+          ),
+          // Language Toggle Dropdown
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: _Tones.indigo.bg2,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: _Tones.indigo.border),
+            ),
+            child: DropdownButton<String>(
+              value: currentLang,
+              underline: const SizedBox(),
+              icon: Icon(Icons.arrow_drop_down, color: _Tones.indigo.fg),
+              style: AppTextStyles.titleMedium.copyWith(
+                color: _Tones.indigo.fg,
+                fontWeight: FontWeight.w700,
+              ),
+              onChanged: (String? newValue) {
+                if (newValue != null) {
+                  EidCleanApp.setLocale(context, Locale(newValue));
+                }
+              },
+              items: [
+                DropdownMenuItem(value: 'en', child: Text(localizations.english)),
+                DropdownMenuItem(value: 'ur', child: Text(localizations.urdu)),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1045,7 +1096,6 @@ class _GradientTile extends StatelessWidget {
   }
 }
 
-/// Star lattice that fades out toward the left (mirrors the React hero mask).
 class _MaskedLattice extends StatelessWidget {
   final double alpha;
   const _MaskedLattice({this.alpha = 0.13});
@@ -1103,7 +1153,6 @@ class _PressScaleState extends State<_PressScale> {
   }
 }
 
-/// Fade + slide-up entrance, staggered by [index].
 class _Reveal extends StatelessWidget {
   final int index;
   final Widget child;

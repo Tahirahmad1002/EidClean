@@ -9,6 +9,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/location_service.dart';
 import '../../services/routing_service.dart';
@@ -266,7 +267,7 @@ class _DriverTaskDetailState extends State<DriverTaskDetail> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _routeError = 'Route unavailable';
+          _routeError = 'routeUnavailable';
           _loadingRoute = false;
         });
       }
@@ -279,7 +280,7 @@ class _DriverTaskDetailState extends State<DriverTaskDetail> {
     final auth = context.read<AuthProvider>();
     final uid = auth.user?.uid;
     if (uid == null) {
-      _showSnack('Not signed in', isError: true);
+      _showSnack(AppLocalizations.of(context)!.notSignedIn, isError: true);
       return;
     }
 
@@ -290,7 +291,7 @@ class _DriverTaskDetailState extends State<DriverTaskDetail> {
     );
 
     if (!ok) {
-      _showSnack('Location permission required', isError: true);
+      _showSnack(AppLocalizations.of(context)!.locationPermissionRequired, isError: true);
       return;
     }
 
@@ -299,7 +300,7 @@ class _DriverTaskDetailState extends State<DriverTaskDetail> {
 
     if (mounted) {
       setState(() => _isTripActive = true);
-      _showSnack('Trip started — broadcasting live location');
+      _showSnack(AppLocalizations.of(context)!.tripStartedBroadcasting);
     }
   }
 
@@ -355,7 +356,7 @@ class _DriverTaskDetailState extends State<DriverTaskDetail> {
   Future<void> _callCustomer() async {
     final phone = widget.taskData['userPhone'] ?? '';
     if (phone.isEmpty) {
-      _showSnack('Customer phone not available', isError: true);
+      _showSnack(AppLocalizations.of(context)!.customerPhoneUnavailable, isError: true);
       return;
     }
     final url = 'tel:$phone';
@@ -404,17 +405,17 @@ class _DriverTaskDetailState extends State<DriverTaskDetail> {
 
   double? get _distanceKm => _route?.distanceKm;
 
-  String get _etaText {
+  String _etaText(AppLocalizations l) {
     if (_route == null) return '—';
     final min = _route!.durationMinutes;
-    if (min < 1) return '< 1 min';
-    return '${min.toStringAsFixed(0)} min';
+    if (min < 1) return l.lessThanOneMinute;
+    return '${min.toStringAsFixed(0)} ${l.minutesAbbreviation}';
   }
 
-  String get _distanceText {
-    if (_distanceKm == null) return 'Calculating...';
-    if (_distanceKm! < 0.1) return 'Less than 100m';
-    return '${_distanceKm!.toStringAsFixed(1)} km away';
+  String _distanceText(AppLocalizations l) {
+    if (_distanceKm == null) return l.calculating;
+    if (_distanceKm! < 0.1) return l.lessThan100Meters;
+    return '${_distanceKm!.toStringAsFixed(1)} ${l.kilometers} ${l.away}';
   }
 
   _Tone get _statusTone {
@@ -430,16 +431,16 @@ class _DriverTaskDetailState extends State<DriverTaskDetail> {
     }
   }
 
-  String get _statusLabel {
+  String _statusLabel(AppLocalizations l) {
     switch (_status) {
       case 'on_the_way':
-        return 'On the way';
+        return l.onTheWay;
       case 'arrived':
-        return 'Arrived';
+        return l.arrived;
       case 'completed':
-        return 'Completed';
+        return l.completed;
       default:
-        return 'Assigned';
+        return l.assigned;
     }
   }
 
@@ -447,9 +448,10 @@ class _DriverTaskDetailState extends State<DriverTaskDetail> {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     final data = widget.taskData;
-    final location = data['location'] ?? 'No location';
-    final userName = data['userName'] ?? 'Customer';
+    final location = data['location'] ?? localizations.noLocation;
+    final userName = data['userName'] ?? localizations.customer;
     final userPhone = data['userPhone'] ?? '';
     final animals = data['animals'] ?? 1;
     final wasteType = data['wasteType'] ?? 'mixed';
@@ -525,7 +527,7 @@ class _DriverTaskDetailState extends State<DriverTaskDetail> {
                               foregroundColor: AppColors.slate600,
                             ),
                             child: Text(
-                              'Back to Dashboard',
+                              localizations.backToDashboard,
                               style: AppTextStyles.label.copyWith(
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.slate600,
@@ -587,6 +589,7 @@ class _DriverTaskDetailState extends State<DriverTaskDetail> {
   // ─── HERO ─────────────────────────────────────
 
   Widget _buildHero() {
+    final localizations = AppLocalizations.of(context)!;
     final top = MediaQuery.of(context).padding.top;
 
     return Container(
@@ -660,7 +663,7 @@ class _DriverTaskDetailState extends State<DriverTaskDetail> {
                     _heroCircleButton(
                       Icons.arrow_back_rounded,
                       () => Navigator.pop(context),
-                      tooltip: 'Back',
+                      tooltip: localizations.back,
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -668,7 +671,7 @@ class _DriverTaskDetailState extends State<DriverTaskDetail> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Navigation',
+                            localizations.navigation,
                             style: AppTextStyles.h2.copyWith(
                               color: Colors.white,
                               fontWeight: FontWeight.w800,
@@ -676,7 +679,7 @@ class _DriverTaskDetailState extends State<DriverTaskDetail> {
                             ),
                           ),
                           Text(
-                            'Head to the pickup location',
+                            localizations.headToPickupLocation,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTextStyles.caption.copyWith(
@@ -691,7 +694,7 @@ class _DriverTaskDetailState extends State<DriverTaskDetail> {
                     _heroCircleButton(
                       Icons.refresh_rounded,
                       _loadingRoute ? null : _refreshRoute,
-                      tooltip: 'Refresh route',
+                      tooltip: localizations.refreshRoute,
                     ),
                   ],
                 ),
@@ -703,16 +706,16 @@ class _DriverTaskDetailState extends State<DriverTaskDetail> {
                     AuthHeroChip(
                       icon: Icons.straighten_rounded,
                       label: _distanceKm != null
-                          ? '${_distanceKm!.toStringAsFixed(1)} KM'
-                          : '... KM',
+                          ? '${_distanceKm!.toStringAsFixed(1)} ${localizations.kilometers.toUpperCase()}'
+                          : '... ${localizations.kilometers.toUpperCase()}',
                     ),
                     AuthHeroChip(
                       icon: Icons.schedule_rounded,
-                      label: 'ETA ${_etaText.toUpperCase()}',
+                      label: '${localizations.eta} ${_etaText(localizations).toUpperCase()}',
                     ),
                     AuthHeroChip(
                       icon: Icons.flag_rounded,
-                      label: _statusLabel.toUpperCase(),
+                      label: _statusLabel(localizations).toUpperCase(),
                     ),
                   ],
                 ),
@@ -937,6 +940,7 @@ class _DriverTaskDetailState extends State<DriverTaskDetail> {
   // ─── ROUTE BANNER ─────────────────────────────
 
   Widget _buildRouteBanner() {
+    final localizations = AppLocalizations.of(context)!;
     if (_routeError != null) {
       final tone = _Tones.amber;
       return Container(
@@ -948,7 +952,7 @@ class _DriverTaskDetailState extends State<DriverTaskDetail> {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                _routeError!,
+                _routeError == 'routeUnavailable' ? localizations.routeUnavailable : _routeError!,
                 style: AppTextStyles.label.copyWith(
                   color: tone.fg,
                   fontWeight: FontWeight.w800,
@@ -984,8 +988,8 @@ class _DriverTaskDetailState extends State<DriverTaskDetail> {
               children: [
                 Text(
                   isFallback
-                      ? 'Approximate route (offline)'
-                      : 'Road route ready',
+                      ? localizations.approximateRouteOffline
+                      : localizations.roadRouteReady,
                   style: AppTextStyles.label.copyWith(
                     fontWeight: FontWeight.w800,
                     color: tone.fg,
@@ -993,7 +997,7 @@ class _DriverTaskDetailState extends State<DriverTaskDetail> {
                 ),
                 const SizedBox(height: 1),
                 Text(
-                  '$_distanceText • ETA $_etaText',
+                  '${_distanceText(localizations)} • ${localizations.eta} ${_etaText(localizations)}',
                   style: AppTextStyles.caption.copyWith(
                     color: tone.fg.withValues(alpha: 0.85),
                     fontWeight: FontWeight.w600,
@@ -1010,10 +1014,11 @@ class _DriverTaskDetailState extends State<DriverTaskDetail> {
   // ─── TRIP BUTTON ──────────────────────────────
 
   Widget _buildTripButton() {
+    final localizations = AppLocalizations.of(context)!;
     return _ToneButton(
       label: _loadingGps
-          ? 'Getting GPS...'
-          : (_isTripActive ? 'Stop Trip' : 'Start Trip (Go Live)'),
+          ? localizations.gettingGps
+          : (_isTripActive ? localizations.stopTrip : localizations.startTripGoLive),
       icon:
           _isTripActive ? Icons.stop_circle_rounded : Icons.play_circle_rounded,
       tone: _isTripActive ? _Tones.rose : _Tones.blue,
@@ -1025,6 +1030,7 @@ class _DriverTaskDetailState extends State<DriverTaskDetail> {
   // ─── LIVE STATUS BANNER ───────────────────────
 
   Widget _buildLiveStatusBanner() {
+    final localizations = AppLocalizations.of(context)!;
     final tone = _Tones.emerald;
 
     return Container(
@@ -1040,7 +1046,7 @@ class _DriverTaskDetailState extends State<DriverTaskDetail> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Live now',
+                  localizations.liveNow,
                   style: AppTextStyles.caption.copyWith(
                     color: tone.fg.withValues(alpha: 0.8),
                     fontWeight: FontWeight.w800,
@@ -1048,7 +1054,7 @@ class _DriverTaskDetailState extends State<DriverTaskDetail> {
                   ),
                 ),
                 Text(
-                  'Broadcasting live location to citizen',
+                  localizations.broadcastingLiveLocation,
                   style: AppTextStyles.label.copyWith(
                     fontWeight: FontWeight.w800,
                     color: tone.fg,
@@ -1080,11 +1086,12 @@ class _DriverTaskDetailState extends State<DriverTaskDetail> {
   // ─── NAVIGATE + CALL ──────────────────────────
 
   Widget _buildActionRow() {
+    final localizations = AppLocalizations.of(context)!;
     return Row(
       children: [
         Expanded(
           child: _ToneButton(
-            label: 'Refresh Route',
+            label: localizations.refreshRouteLabel,
             icon: Icons.navigation_rounded,
             tone: _Tones.indigo,
             height: 50,
@@ -1117,6 +1124,7 @@ class _DriverTaskDetailState extends State<DriverTaskDetail> {
     required String wasteType,
     required String timeSlot,
   }) {
+    final localizations = AppLocalizations.of(context)!;
     final tone = _statusTone;
 
     return Container(
@@ -1156,7 +1164,7 @@ class _DriverTaskDetailState extends State<DriverTaskDetail> {
                 Row(
                   children: [
                     Text(
-                      'PICKUP DETAILS',
+                      localizations.pickupDetails,
                       style: AppTextStyles.overline.copyWith(
                         color: tone.fg.withValues(alpha: 0.8),
                         fontWeight: FontWeight.w800,
@@ -1173,7 +1181,7 @@ class _DriverTaskDetailState extends State<DriverTaskDetail> {
                     ),
                     const SizedBox(width: 5),
                     Text(
-                      _statusLabel,
+                      _statusLabel(localizations),
                       style: AppTextStyles.caption.copyWith(
                         color: tone.fg,
                         fontWeight: FontWeight.w700,
@@ -1258,14 +1266,14 @@ class _DriverTaskDetailState extends State<DriverTaskDetail> {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     _pill(
-                      '$animals Animal${animals > 1 ? 's' : ''}',
+                      '$animals ${animals > 1 ? localizations.animals : localizations.animal}',
                       _Tones.amber,
                       icon: Icons.pets_rounded,
                     ),
                     ..._getWasteChips(wasteType),
                     if (timeSlot.isNotEmpty)
                       _pill(
-                        timeSlot,
+                        _localizedTimeSlot(timeSlot, localizations),
                         _Tones.emerald,
                         icon: Icons.schedule_rounded,
                       ),
@@ -1282,8 +1290,9 @@ class _DriverTaskDetailState extends State<DriverTaskDetail> {
   // ─── ARRIVED BUTTON ───────────────────────────
 
   Widget _buildArrivedButton() {
+    final localizations = AppLocalizations.of(context)!;
     return _ToneButton(
-      label: "I've Arrived at Location",
+      label: localizations.iHaveArrived,
       icon: Icons.location_on_rounded,
       tone: _Tones.emerald,
       height: 56,
@@ -1302,7 +1311,7 @@ class _DriverTaskDetailState extends State<DriverTaskDetail> {
                 taskId: widget.taskId,
                 taskData: widget.taskData,
                 distanceKm: _distanceKm,
-                etaText: _etaText,
+                etaText: _etaText(localizations),
               ),
             ),
           );
@@ -1313,6 +1322,13 @@ class _DriverTaskDetailState extends State<DriverTaskDetail> {
 
   // ─── WASTE CHIPS ──────────────────────────────
 
+  String _localizedTimeSlot(String timeSlot, AppLocalizations localizations) {
+    if (timeSlot.startsWith('Morning')) return localizations.morning;
+    if (timeSlot.startsWith('Afternoon')) return localizations.afternoon;
+    if (timeSlot.startsWith('Evening')) return localizations.evening;
+    return timeSlot;
+  }
+
   List<Widget> _getWasteChips(String wasteType) {
     final types = wasteType.split(',').map((e) => e.trim()).toList();
     if (types.isEmpty || (types.length == 1 && types.first.isEmpty)) {
@@ -1322,6 +1338,7 @@ class _DriverTaskDetailState extends State<DriverTaskDetail> {
   }
 
   Widget _buildWasteChip(String type) {
+    final localizations = AppLocalizations.of(context)!;
     final tones = <String, _Tone>{
       'skin': _Tones.amber,
       'bones': _Tones.blue,
@@ -1329,7 +1346,15 @@ class _DriverTaskDetailState extends State<DriverTaskDetail> {
       'blood': _Tones.rose,
       'mixed': _Tones.emerald,
     };
-    return _pill(type, tones[type] ?? _Tones.slate);
+    final label = switch (type) {
+      'skin' => localizations.bonesAndSkin,
+      'bones' => localizations.bonesAndSkin,
+      'offal' => localizations.otherWaste,
+      'blood' => localizations.bloodAndFluid,
+      'mixed' => localizations.mixedWaste,
+      _ => type,
+    };
+    return _pill(label, tones[type] ?? _Tones.slate);
   }
 
   // ─── SHARED HELPERS ───────────────────────────

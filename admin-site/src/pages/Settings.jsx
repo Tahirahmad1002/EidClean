@@ -1,6 +1,7 @@
 // src/pages/Settings.jsx
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { updatePassword } from "firebase/auth";
 import { auth } from "../firebase";
 import { useAuth } from "../context/AuthContext";
@@ -79,6 +80,7 @@ function SectionHeader({ icon: Icon, title, description, tone }) {
 }
 
 export default function Settings() {
+  const { t } = useTranslation();
   const { user, userRole } = useAuth();
   const [newPassword, setNewPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -105,11 +107,11 @@ export default function Settings() {
   async function handleChangePassword(e) {
     e.preventDefault();
     if (newPassword !== confirm) {
-      setError("Passwords do not match");
+      setError(t("settings.passwords_do_not_match"));
       return;
     }
     if (newPassword.length < 6) {
-      setError("Password must be at least 6 characters");
+      setError(t("settings.password_minimum"));
       return;
     }
     setLoading(true);
@@ -117,11 +119,11 @@ export default function Settings() {
     setMsg("");
     try {
       await updatePassword(auth.currentUser, newPassword);
-      setMsg("Password updated successfully");
+      setMsg(t("settings.password_updated"));
       setNewPassword("");
       setConfirm("");
     } catch (err) {
-      setError("Failed to update password. Please log out and log in again first.");
+      setError(t("settings.password_update_failed"));
     }
     setLoading(false);
   }
@@ -131,15 +133,15 @@ export default function Settings() {
   };
 
   const notificationItems = [
-    { key: "emailNotifications", title: "Email Notifications", desc: "Receive updates via email" },
-    { key: "smsNotifications", title: "SMS Notifications", desc: "Receive updates via SMS" },
-    { key: "pushNotifications", title: "Push Notifications", desc: "Receive browser notifications" },
-    { key: "weeklyReports", title: "Weekly Reports", desc: "Receive weekly summary emails" },
+    { key: "emailNotifications", title: "email_notifications", desc: "email_notifications_description" },
+    { key: "smsNotifications", title: "sms_notifications", desc: "sms_notifications_description" },
+    { key: "pushNotifications", title: "push_notifications", desc: "push_notifications_description" },
+    { key: "weeklyReports", title: "weekly_reports", desc: "weekly_reports_description" },
   ];
 
   const driverToggles = [
-    { key: "autoAssignment", title: "Auto Assignment", desc: "Automatically assign pickups to drivers" },
-    { key: "requireConfirmation", title: "Require Confirmation", desc: "Drivers must confirm assignments" },
+    { key: "autoAssignment", title: "auto_assignment", desc: "auto_assignment_description" },
+    { key: "requireConfirmation", title: "require_confirmation", desc: "require_confirmation_description" },
   ];
 
   return (
@@ -163,15 +165,15 @@ export default function Settings() {
                   <SettingsIcon className="h-5 w-5 2xl:h-6 2xl:w-6" aria-hidden="true" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">System Settings</h2>
+                  <h2 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">{t("settings.title")}</h2>
                   <p className="mt-0.5 text-sm text-emerald-50/75">
-                    Configure admin panel preferences — Abbottabad Municipal Corporation
+                    {t("settings.subtitle")}
                   </p>
                 </div>
               </div>
               <Button className="h-9 shrink-0 bg-white px-3.5 text-emerald-900 shadow-lg shadow-emerald-950/20 hover:bg-emerald-50 active:bg-emerald-100 2xl:h-10 2xl:px-4">
                 <Save className="h-4 w-4" aria-hidden="true" />
-                Save Settings
+                {t("settings.save_settings")}
               </Button>
             </div>
           </div>
@@ -182,20 +184,20 @@ export default function Settings() {
             <Card padding="none" className="overflow-hidden">
               <SectionHeader
                 icon={Bell}
-                title="Notifications"
-                description="Choose how you want to be updated"
+                title={t("settings.notifications")}
+                description={t("settings.notifications_description")}
                 tone="from-blue-50 to-blue-100 text-blue-600 ring-blue-200"
               />
               <CardBody className={cn("grid grid-cols-1 gap-2.5 md:grid-cols-2 2xl:gap-3", cardBodyPad)}>
                 {notificationItems.map((item) => (
                   <div key={item.key} className={rowClass}>
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-slate-900">{item.title}</p>
-                      <p className="text-xs text-slate-500">{item.desc}</p>
+                      <p className="text-sm font-medium text-slate-900">{t(`settings.${item.title}`)}</p>
+                      <p className="text-xs text-slate-500">{t(`settings.${item.desc}`)}</p>
                     </div>
                     <Toggle
                       checked={settings[item.key]}
-                      label={item.title}
+                      label={t(`settings.${item.title}`)}
                       onClick={() => toggleSetting(item.key)}
                     />
                   </div>
@@ -207,20 +209,20 @@ export default function Settings() {
             <Card padding="none" className="overflow-hidden">
               <SectionHeader
                 icon={Truck}
-                title="Driver Management"
-                description="Assignment rules and working limits"
+                title={t("settings.driver_management")}
+                description={t("settings.driver_management_description")}
                 tone="from-emerald-50 to-emerald-100 text-emerald-600 ring-emerald-200"
               />
               <CardBody className={cn("space-y-2.5 2xl:space-y-3", cardBodyPad)}>
                 {driverToggles.map((item) => (
                   <div key={item.key} className={rowClass}>
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-slate-900">{item.title}</p>
-                      <p className="text-xs text-slate-500">{item.desc}</p>
+                      <p className="text-sm font-medium text-slate-900">{t(`settings.${item.title}`)}</p>
+                      <p className="text-xs text-slate-500">{t(`settings.${item.desc}`)}</p>
                     </div>
                     <Toggle
                       checked={settings[item.key]}
-                      label={item.title}
+                      label={t(`settings.${item.title}`)}
                       onClick={() => toggleSetting(item.key)}
                     />
                   </div>
@@ -228,17 +230,17 @@ export default function Settings() {
 
                 <div className="grid grid-cols-1 gap-4 pt-1.5 sm:grid-cols-2 2xl:gap-5 2xl:pt-2">
                   <Input
-                    label="Max Pickups Per Driver / Day"
+                    label={t("settings.max_pickups_per_driver")}
                     type="number"
                     value={settings.maxPickups}
                     onChange={(e) => setSettings({ ...settings, maxPickups: parseInt(e.target.value) })}
                   />
                   <Input
-                    label="Working Hours (Abbottabad PKT)"
+                    label={t("settings.working_hours")}
                     type="text"
                     value={settings.workingHours}
                     onChange={(e) => setSettings({ ...settings, workingHours: e.target.value })}
-                    placeholder="6-18 (6 AM to 6 PM)"
+                    placeholder={t("settings.working_hours_placeholder")}
                   />
                 </div>
               </CardBody>
@@ -248,42 +250,42 @@ export default function Settings() {
             <Card padding="none" className="overflow-hidden">
               <SectionHeader
                 icon={SettingsIcon}
-                title="System & Data"
-                description="Retention, sessions and security"
+                title={t("settings.system_data")}
+                description={t("settings.system_data_description")}
                 tone="from-amber-50 to-amber-100 text-amber-600 ring-amber-200"
               />
               <CardBody className={cn("grid grid-cols-1 gap-4 md:grid-cols-2 2xl:gap-5", cardBodyPad)}>
                 <Input
-                  label="Data Retention (days)"
-                  hint="How long to keep completed pickup records"
+                  label={t("settings.data_retention")}
+                  hint={t("settings.data_retention_hint")}
                   type="number"
                   value={settings.dataRetention}
                   onChange={(e) => setSettings({ ...settings, dataRetention: parseInt(e.target.value) })}
                 />
                 <Input
-                  label="Session Timeout (minutes)"
+                  label={t("settings.session_timeout")}
                   type="number"
                   value={settings.sessionTimeout}
                   onChange={(e) => setSettings({ ...settings, sessionTimeout: parseInt(e.target.value) })}
                 />
                 <Select
-                  label="Backup Frequency"
+                  label={t("settings.backup_frequency")}
                   value={settings.backupFrequency}
                   onChange={(e) => setSettings({ ...settings, backupFrequency: e.target.value })}
                 >
-                  <option>Daily</option>
-                  <option>Weekly</option>
-                  <option>Monthly</option>
+                  <option value="Daily">{t("settings.daily")}</option>
+                  <option value="Weekly">{t("settings.weekly")}</option>
+                  <option value="Monthly">{t("settings.monthly")}</option>
                 </Select>
                 <div className="flex flex-col justify-end">
                   <div className={rowClass}>
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-slate-900">Two-Factor Authentication</p>
-                      <p className="text-xs text-slate-500">Extra security for admin login</p>
+                      <p className="text-sm font-medium text-slate-900">{t("settings.two_factor_authentication")}</p>
+                      <p className="text-xs text-slate-500">{t("settings.two_factor_description")}</p>
                     </div>
                     <Toggle
                       checked={settings.twoFactorAuth}
-                      label="Two-Factor Authentication"
+                      label={t("settings.two_factor_authentication")}
                       onClick={() => toggleSetting("twoFactorAuth")}
                     />
                   </div>
@@ -295,29 +297,29 @@ export default function Settings() {
             <Card padding="none" className="overflow-hidden">
               <SectionHeader
                 icon={Lock}
-                title="Change Admin Password"
-                description="Use at least 6 characters"
+                title={t("settings.change_password")}
+                description={t("settings.password_minimum")}
                 tone="from-teal-50 to-teal-100 text-teal-600 ring-teal-200"
               />
               <CardBody className={cardBodyPad}>
                 <form onSubmit={handleChangePassword} className="space-y-4 2xl:space-y-5">
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:gap-5">
                     <Input
-                      label="New Password"
+                      label={t("settings.new_password")}
                       leftIcon={Lock}
                       type="password"
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
-                      placeholder="minimum 6 characters"
+                      placeholder={t("settings.minimum_six_characters")}
                       required
                     />
                     <Input
-                      label="Confirm Password"
+                      label={t("settings.confirm_password")}
                       leftIcon={Lock}
                       type="password"
                       value={confirm}
                       onChange={(e) => setConfirm(e.target.value)}
-                      placeholder="repeat new password"
+                      placeholder={t("settings.repeat_new_password")}
                       required
                     />
                   </div>
@@ -339,7 +341,7 @@ export default function Settings() {
                     leftIcon={Lock}
                     className="bg-emerald-600 px-5 shadow-sm shadow-emerald-600/20 hover:bg-emerald-700 2xl:px-6"
                   >
-                    {loading ? "Updating..." : "Update Password"}
+                    {loading ? t("settings.updating") : t("settings.update_password")}
                   </Button>
                 </form>
               </CardBody>
@@ -352,16 +354,16 @@ export default function Settings() {
                   <TriangleAlert className="h-4 w-4 2xl:h-[18px] 2xl:w-[18px]" aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="text-[15px] font-semibold tracking-tight text-red-700 2xl:text-base">Danger Zone</h3>
-                  <p className="text-sm text-red-600/90">These actions are irreversible. Please be careful.</p>
+                  <h3 className="text-[15px] font-semibold tracking-tight text-red-700 2xl:text-base">{t("settings.danger_zone")}</h3>
+                  <p className="text-sm text-red-600/90">{t("settings.irreversible_warning")}</p>
                 </div>
               </div>
               <div className="flex flex-wrap gap-2.5 px-4 pb-4 pt-4 sm:px-5 sm:pb-5 2xl:gap-3 2xl:px-6 2xl:pb-6 2xl:pt-5">
                 <Button variant="danger" leftIcon={Trash2} className="px-5 shadow-sm shadow-red-600/20 2xl:px-6">
-                  Clear All Data
+                  {t("settings.clear_all_data")}
                 </Button>
                 <Button variant="outline" leftIcon={HardDrive} className="px-5 2xl:px-6">
-                  Run Manual Backup
+                  {t("settings.run_manual_backup")}
                 </Button>
               </div>
             </Card>

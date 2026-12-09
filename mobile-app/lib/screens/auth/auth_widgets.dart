@@ -852,10 +852,15 @@ class _AuthSecondaryButtonState extends State<AuthSecondaryButton> {
             children: [
               widget.leading,
               const SizedBox(width: 8),
-              Text(
-                widget.label,
-                style: AppTextStyles.titleMedium.copyWith(
-                  color: AppColors.slate800,
+              Flexible(
+                child: Text(
+                  widget.label,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.titleMedium.copyWith(
+                    color: AppColors.slate800,
+                  ),
                 ),
               ),
             ],

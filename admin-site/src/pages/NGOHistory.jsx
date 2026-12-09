@@ -1,6 +1,7 @@
 // src/pages/NGOHistory.jsx
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import NGOSidebar from "../components/NGOSidebar";
 import {
   CalendarDays,
@@ -68,17 +69,17 @@ const statusVariant = { Completed: "green", Declined: "red", Cancelled: "gray" }
 
 // Static dummy data (Firebase later). Dates are ISO yyyy-mm-dd.
 const history = [
-  { id: "DN-1031", date: "2026-05-29", citizen: "Sana Iqbal", phone: "+92 304 2217765", area: "Jinnahabad", meat: "Goat", kg: 18, status: "Completed", note: "Collected and distributed to 6 families." },
-  { id: "DN-1030", date: "2026-05-29", citizen: "Hamza Raza", phone: "+92 315 7743320", area: "Nawanshehr", meat: "Beef", kg: 45, status: "Completed", note: "Collected and distributed to 14 families." },
-  { id: "DN-1027", date: "2026-05-28", citizen: "Maryam Noor", phone: "+92 302 1198456", area: "Mirpur", meat: "Mutton", kg: 22, status: "Completed", note: "Collected and distributed to 7 families." },
-  { id: "DN-1025", date: "2026-05-28", citizen: "Imran Shah", phone: "+92 336 5502981", area: "Supply Bazar", meat: "Beef", kg: 60, status: "Declined", note: "Declined: storage capacity reached for the day." },
-  { id: "DN-1022", date: "2026-05-27", citizen: "Khadija Rauf", phone: "+92 311 6674409", area: "Mandian", meat: "Beef", kg: 38, status: "Completed", note: "Collected and distributed to 11 families." },
-  { id: "DN-1019", date: "2026-05-27", citizen: "Tariq Mehmood", phone: "+92 340 8815273", area: "Habibullah Colony", meat: "Goat", kg: 12, status: "Cancelled", note: "Cancelled by the citizen before pickup." },
-  { id: "DN-1015", date: "2026-05-26", citizen: "Rabia Aslam", phone: "+92 323 4476018", area: "Kakul Road", meat: "Mutton", kg: 28, status: "Completed", note: "Collected and distributed to 9 families." },
+  { id: "DN-1031", date: "2026-05-29", citizen: "Sana Iqbal", phone: "+92 304 2217765", area: "Jinnahabad", meat: "Goat", kg: 18, status: "Completed", note: "ngo.history_notes.completed_6" },
+  { id: "DN-1030", date: "2026-05-29", citizen: "Hamza Raza", phone: "+92 315 7743320", area: "Nawanshehr", meat: "Beef", kg: 45, status: "Completed", note: "ngo.history_notes.completed_14" },
+  { id: "DN-1027", date: "2026-05-28", citizen: "Maryam Noor", phone: "+92 302 1198456", area: "Mirpur", meat: "Mutton", kg: 22, status: "Completed", note: "ngo.history_notes.completed_7" },
+  { id: "DN-1025", date: "2026-05-28", citizen: "Imran Shah", phone: "+92 336 5502981", area: "Supply Bazar", meat: "Beef", kg: 60, status: "Declined", note: "ngo.history_notes.declined_capacity" },
+  { id: "DN-1022", date: "2026-05-27", citizen: "Khadija Rauf", phone: "+92 311 6674409", area: "Mandian", meat: "Beef", kg: 38, status: "Completed", note: "ngo.history_notes.completed_11" },
+  { id: "DN-1019", date: "2026-05-27", citizen: "Tariq Mehmood", phone: "+92 340 8815273", area: "Habibullah Colony", meat: "Goat", kg: 12, status: "Cancelled", note: "ngo.history_notes.cancelled_by_citizen" },
+  { id: "DN-1015", date: "2026-05-26", citizen: "Rabia Aslam", phone: "+92 323 4476018", area: "Kakul Road", meat: "Mutton", kg: 28, status: "Completed", note: "ngo.history_notes.completed_9" },
 ];
 
-function formatDate(iso) {
-  return new Date(`${iso}T00:00:00`).toLocaleDateString("en-US", {
+function formatDate(iso, locale) {
+  return new Date(`${iso}T00:00:00`).toLocaleDateString(locale, {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -100,6 +101,7 @@ function DetailRow({ icon: Icon, label, children }) {
 }
 
 export default function NGOHistory() {
+  const { t, i18n } = useTranslation();
   const [search, setSearch] = useState("");
   const [date, setDate] = useState("");
   const [selected, setSelected] = useState(null);
@@ -108,9 +110,9 @@ export default function NGOHistory() {
   const totalKg = completed.reduce((sum, h) => sum + h.kg, 0);
 
   const stats = [
-    { label: "Total Handled", value: history.length, icon: HeartHandshake, variant: "blue", description: "All past requests" },
-    { label: "Completed", value: completed.length, icon: CircleCheck, variant: "green", description: "Successfully distributed" },
-    { label: "Meat Collected", value: `${totalKg} kg`, icon: Scale, variant: "teal", description: "From completed pickups" },
+    { label: t("ngo.total_handled"), value: history.length, icon: HeartHandshake, variant: "blue", description: t("ngo.all_past_requests") },
+    { label: t("ngo.status.completed"), value: completed.length, icon: CircleCheck, variant: "green", description: t("ngo.successfully_distributed") },
+    { label: t("ngo.meat_collected"), value: t("ngo.kilograms", { count: totalKg }), icon: Scale, variant: "teal", description: t("ngo.from_completed_pickups") },
   ];
 
   const query = search.trim().toLowerCase();
@@ -146,9 +148,9 @@ export default function NGOHistory() {
                 <History className="h-5 w-5 2xl:h-6 2xl:w-6" aria-hidden="true" />
               </div>
               <div>
-                <h2 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">Donation History</h2>
+                <h2 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">{t("ngo.donation_history")}</h2>
                 <p className="mt-0.5 text-sm text-emerald-50/75">
-                  Review every donation your NGO has handled
+                  {t("ngo.review_donation_history")}
                 </p>
               </div>
             </div>
@@ -176,8 +178,8 @@ export default function NGOHistory() {
               <Input
                 leftIcon={Search}
                 type="text"
-                placeholder="Search by citizen, area or ID..."
-                aria-label="Search history"
+                placeholder={t("ngo.search_history_placeholder")}
+                aria-label={t("ngo.search_history")}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="shadow-card"
@@ -187,7 +189,7 @@ export default function NGOHistory() {
               <Input
                 leftIcon={CalendarDays}
                 type="date"
-                aria-label="Filter by date"
+                aria-label={t("ngo.filter_by_date")}
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 className="shadow-card"
@@ -203,7 +205,7 @@ export default function NGOHistory() {
                 className="h-10 gap-1.5 px-3 text-xs"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
-                Clear filters
+                {t("predictions.clear_filters")}
               </Button>
             )}
           </div>
@@ -216,23 +218,22 @@ export default function NGOHistory() {
               </div>
               <div>
                 <h3 className="text-[15px] font-semibold tracking-tight text-slate-900 2xl:text-base">
-                  Past Donations
+                  {t("ngo.past_donations")}
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Showing <span className="tabular-nums">{filtered.length}</span> of{" "}
-                  <span className="tabular-nums">{history.length}</span> records
+                  {t("ngo.showing_records", { shown: filtered.length, total: history.length })}
                 </p>
               </div>
             </CardHeader>
             <Table className="min-w-[820px]" wrapperClassName="rounded-none border-0 border-t shadow-none">
               <TableHeader className="bg-slate-50/80">
                 <TableRow>
-                  <TableHead className={headCell}>Date</TableHead>
-                  <TableHead className={headCell}>Citizen</TableHead>
-                  <TableHead className={headCell}>Area</TableHead>
-                  <TableHead className={headCell}>Meat</TableHead>
-                  <TableHead className={headCell}>Status</TableHead>
-                  <TableHead align="right" className={headCell}>Details</TableHead>
+                  <TableHead className={headCell}>{t("ngo.date")}</TableHead>
+                  <TableHead className={headCell}>{t("ngo.citizen")}</TableHead>
+                  <TableHead className={headCell}>{t("dashboard.area")}</TableHead>
+                  <TableHead className={headCell}>{t("ngo.meat")}</TableHead>
+                  <TableHead className={headCell}>{t("common.status")}</TableHead>
+                  <TableHead align="right" className={headCell}>{t("ngo.details")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -240,15 +241,15 @@ export default function NGOHistory() {
                   <TableEmpty
                     colSpan={6}
                     icon={History}
-                    title="No records found"
-                    description="Try a different search or date"
+                    title={t("ngo.no_records_found")}
+                    description={t("ngo.try_different_search_or_date")}
                   />
                 ) : (
                   filtered.map((h) => (
                     <TableRow key={h.id} className="group hover:bg-slate-50/80">
                       <TableCell className={cellPad}>
                         <span className="whitespace-nowrap font-medium tabular-nums text-slate-900">
-                          {formatDate(h.date)}
+                          {formatDate(h.date, i18n.language)}
                         </span>
                       </TableCell>
                       <TableCell className={cellPad}>
@@ -264,12 +265,14 @@ export default function NGOHistory() {
                         </span>
                       </TableCell>
                       <TableCell className={cellPad}>
-                        <p className="whitespace-nowrap font-semibold tabular-nums text-slate-900">{h.kg} kg</p>
-                        <p className="text-xs text-slate-500">{h.meat}</p>
+                        <p className="whitespace-nowrap font-semibold tabular-nums text-slate-900">
+                          {t("ngo.kilograms", { count: h.kg })}
+                        </p>
+                        <p className="text-xs text-slate-500">{t(`ngo.meat_types.${h.meat.toLowerCase()}`)}</p>
                       </TableCell>
                       <TableCell className={cellPad}>
                         <Badge variant={statusVariant[h.status] || "gray"} dot>
-                          {h.status}
+                          {t(`ngo.status.${h.status.toLowerCase()}`)}
                         </Badge>
                       </TableCell>
                       <TableCell align="right" className={cellPad}>
@@ -277,11 +280,11 @@ export default function NGOHistory() {
                           size="sm"
                           variant="outline"
                           onClick={() => setSelected(h)}
-                          aria-label={`View details for ${h.citizen}`}
+                          aria-label={t("ngo.view_details_for", { name: h.citizen })}
                           className="gap-1.5 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
                         >
                           <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                          Details
+                          {t("ngo.details")}
                         </Button>
                       </TableCell>
                     </TableRow>
@@ -297,8 +300,13 @@ export default function NGOHistory() {
       <Modal
         open={Boolean(selected)}
         onClose={() => setSelected(null)}
-        title="Donation details"
-        description={selected ? `${selected.id} — ${formatDate(selected.date)}` : undefined}
+        title={t("ngo.donation_details")}
+        description={selected
+          ? t("ngo.donation_details_description", {
+              id: selected.id,
+              date: formatDate(selected.date, i18n.language),
+            })
+          : undefined}
         size="md"
       >
         {selected && (
@@ -309,35 +317,35 @@ export default function NGOHistory() {
                 <div className="min-w-0">
                   <p className="truncate text-base font-semibold text-slate-900">{selected.citizen}</p>
                   <Badge variant={statusVariant[selected.status] || "gray"} dot className="mt-1">
-                    {selected.status}
+                    {t(`ngo.status.${selected.status.toLowerCase()}`)}
                   </Badge>
                 </div>
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <DetailRow icon={Phone} label="Phone">
+                <DetailRow icon={Phone} label={t("ngo.phone")}>
                   <span className="tabular-nums">{selected.phone}</span>
                 </DetailRow>
-                <DetailRow icon={MapPin} label="Area">
+                <DetailRow icon={MapPin} label={t("dashboard.area")}>
                   {selected.area}
                 </DetailRow>
-                <DetailRow icon={Scale} label="Meat">
-                  <span className="tabular-nums">{selected.kg} kg</span> — {selected.meat}
+                <DetailRow icon={Scale} label={t("ngo.meat")}>
+                  <span className="tabular-nums">{t("ngo.kilograms", { count: selected.kg })}</span> — {t(`ngo.meat_types.${selected.meat.toLowerCase()}`)}
                 </DetailRow>
-                <DetailRow icon={CalendarDays} label="Date">
-                  <span className="tabular-nums">{formatDate(selected.date)}</span>
+                <DetailRow icon={CalendarDays} label={t("ngo.date")}>
+                  <span className="tabular-nums">{formatDate(selected.date, i18n.language)}</span>
                 </DetailRow>
               </div>
               <div className="mt-5 rounded-xl bg-slate-50 p-3.5 ring-1 ring-slate-200">
                 <p className="flex items-center gap-1.5 text-xs font-medium text-slate-400">
                   <StickyNote className="h-3.5 w-3.5" aria-hidden="true" />
-                  Note
+                  {t("ngo.note")}
                 </p>
-                <p className="mt-1 text-sm leading-relaxed text-slate-700">{selected.note}</p>
+                <p className="mt-1 text-sm leading-relaxed text-slate-700">{t(selected.note)}</p>
               </div>
             </ModalBody>
             <ModalFooter>
               <Button variant="outline" onClick={() => setSelected(null)}>
-                Close
+                {t("common.close")}
               </Button>
             </ModalFooter>
           </>

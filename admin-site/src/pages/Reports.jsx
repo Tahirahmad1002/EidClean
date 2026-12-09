@@ -1,6 +1,7 @@
 // src/pages/Reports.jsx
 
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { collection, getDocs, doc, updateDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "../firebase";
 import Sidebar from "../components/Sidebar";
@@ -64,6 +65,7 @@ const statusIcons = {
 };
 
 export default function Reports() {
+  const { t } = useTranslation();
   const [requests, setRequests] = useState([]);
   const [drivers, setDrivers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -138,9 +140,9 @@ export default function Reports() {
                   <ClipboardList className="h-5 w-5 2xl:h-6 2xl:w-6" aria-hidden="true" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">Pickup Management</h2>
+                  <h2 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">{t("reports.title")}</h2>
                   <p className="mt-0.5 text-sm text-emerald-50/75">
-                    Manage all waste pickup requests and assignments
+                    {t("reports.subtitle")}
                   </p>
                 </div>
               </div>
@@ -149,7 +151,7 @@ export default function Reports() {
                 className="h-9 shrink-0 bg-white px-3.5 text-emerald-900 shadow-lg shadow-emerald-950/20 hover:bg-emerald-50 active:bg-emerald-100 2xl:h-10 2xl:px-4"
               >
                 <RefreshCw className="h-4 w-4" aria-hidden="true" />
-                Refresh
+                {t("reports.refresh")}
               </Button>
             </div>
           </div>
@@ -157,10 +159,10 @@ export default function Reports() {
           {/* Stats */}
           <div className={cn("grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-4 2xl:gap-6", sectionGap)}>
             {[
-              { label: "Total", value: requests.length, icon: ClipboardList, variant: "gray", description: "All requests" },
-              { label: "Pending", value: getStatusCount("pending"), icon: Clock, variant: "yellow", description: "Waiting for a driver" },
-              { label: "Assigned", value: getStatusCount("assigned"), icon: Truck, variant: "blue", description: "On the way" },
-              { label: "Completed", value: getStatusCount("completed"), icon: CircleCheck, variant: "green", description: "Collected" },
+              { label: t("reports.total"), value: requests.length, icon: ClipboardList, variant: "gray", description: t("reports.all_requests") },
+              { label: t("dashboard.status.pending"), value: getStatusCount("pending"), icon: Clock, variant: "yellow", description: t("reports.waiting_for_driver") },
+              { label: t("dashboard.status.assigned"), value: getStatusCount("assigned"), icon: Truck, variant: "blue", description: t("reports.on_the_way") },
+              { label: t("dashboard.status.completed"), value: getStatusCount("completed"), icon: CircleCheck, variant: "green", description: t("reports.collected") },
             ].map((card) => (
               <StatCard
                 key={card.label}
@@ -181,7 +183,7 @@ export default function Reports() {
               <Input
                 leftIcon={Search}
                 type="text"
-                placeholder="Search requests..."
+                placeholder={t("reports.search_placeholder")}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="shadow-card"
@@ -199,7 +201,7 @@ export default function Reports() {
                       : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                   )}
                 >
-                  {f === "all" ? "All Status" : f}
+                  {f === "all" ? t("reports.all_status") : t(`dashboard.status.${f}`)}
                 </button>
               ))}
             </div>
@@ -214,8 +216,8 @@ export default function Reports() {
             <EmptyState
               icon={Inbox}
               variant="green"
-              title="No requests found"
-              description="Try a different search or status filter"
+              title={t("reports.no_requests")}
+              description={t("reports.try_different_filter")}
               className="bg-white py-12 shadow-sm 2xl:py-16"
             />
           ) : (
@@ -237,7 +239,7 @@ export default function Reports() {
                           </span>
                           <Badge variant={statusColors[req.status] || "gray"} className="capitalize">
                             {StatusIcon && <StatusIcon className="h-3.5 w-3.5" aria-hidden="true" />}
-                            {req.status || "Pending"}
+                            {t(`dashboard.status.${req.status || "pending"}`, { defaultValue: req.status || t("dashboard.status.pending") })}
                           </Badge>
                         </div>
                         {req.status === "assigned" && req.driverName && (
@@ -257,10 +259,10 @@ export default function Reports() {
                             <User className="h-4 w-4" aria-hidden="true" />
                           </span>
                           <div className="min-w-0">
-                            <p className="text-xs font-medium text-slate-400">Customer</p>
-                            <p className="font-semibold text-slate-900">{req.userName || "Unknown"}</p>
-                            <p className="text-sm text-slate-500">{req.userPhone || "No phone"}</p>
-                            <p className="text-sm text-slate-500">Animals: {req.animals || 1}</p>
+                            <p className="text-xs font-medium text-slate-400">{t("reports.customer")}</p>
+                            <p className="font-semibold text-slate-900">{req.userName || t("reports.unknown")}</p>
+                            <p className="text-sm text-slate-500">{req.userPhone || t("reports.no_phone")}</p>
+                            <p className="text-sm text-slate-500">{t("reports.animals", { count: req.animals || 1 })}</p>
                           </div>
                         </div>
 
@@ -270,12 +272,12 @@ export default function Reports() {
                             <MapPin className="h-4 w-4" aria-hidden="true" />
                           </span>
                           <div className="min-w-0">
-                            <p className="text-xs font-medium text-slate-400">Location</p>
+                            <p className="text-xs font-medium text-slate-400">{t("reports.location")}</p>
                             <p className="font-semibold text-slate-900">{req.area || "Jinnahabad"}</p>
-                            <p className="text-sm text-slate-500">{req.location || "No address"}</p>
+                            <p className="text-sm text-slate-500">{req.location || t("reports.no_address")}</p>
                             <p className="flex items-center gap-1.5 text-sm text-slate-500">
                               <Trash2 className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                              Waste: {req.wasteType || "Mixed"}
+                              {t("reports.waste")}: {req.wasteType === "Mixed" ? t("reports.mixed_waste") : req.wasteType || t("reports.mixed_waste")}
                             </p>
                           </div>
                         </div>
@@ -286,11 +288,11 @@ export default function Reports() {
                             <CalendarDays className="h-4 w-4" aria-hidden="true" />
                           </span>
                           <div className="min-w-0">
-                            <p className="text-xs font-medium text-slate-400">Schedule</p>
+                            <p className="text-xs font-medium text-slate-400">{t("reports.schedule")}</p>
                             <p className="font-semibold tabular-nums text-slate-900">
-                              {req.createdAt?.toDate?.().toLocaleDateString() || "2026-04-22"}
+                              {req.createdAt?.toDate?.().toLocaleDateString() || t("reports.date_unavailable")}
                             </p>
-                            <p className="text-sm text-slate-500">{req.timeSlot || "9-12 AM"}</p>
+                            <p className="text-sm text-slate-500">{req.timeSlot || t("reports.default_time_slot")}</p>
                           </div>
                         </div>
                       </div>
@@ -300,28 +302,28 @@ export default function Reports() {
                         <div className="mt-4 border-t border-slate-100 pt-4">
                           <p className="mb-2.5 flex items-center gap-2 text-sm font-semibold text-slate-900">
                             <Camera className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-                            Pickup Photo Evidence
+                            {t("reports.photo_evidence")}
                           </p>
                           <div className="flex items-center gap-3 sm:gap-4">
                             <img
                               src={req.photoBase64}
-                              alt="Pickup evidence"
+                              alt={t("reports.pickup_evidence_alt")}
                               className="h-16 w-16 cursor-pointer rounded-xl border-2 border-emerald-500 object-cover shadow-md shadow-emerald-900/10 transition-all duration-150 hover:scale-105 hover:opacity-90 sm:h-20 sm:w-20"
                               onClick={() => setSelectedPhoto(req.photoBase64)}
                             />
                             <div className="text-xs text-slate-500">
                               <p className="flex items-center gap-1.5 font-medium text-emerald-700">
                                 <CircleCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                                Photo captured by driver
+                                {t("reports.photo_captured")}
                               </p>
                               <p className="mt-0.5 tabular-nums">
-                                Size: {req.photoSize ? `${(req.photoSize / 1024).toFixed(1)} KB` : 'N/A'}
+                                {t("reports.photo_size")}: {req.photoSize ? `${(req.photoSize / 1024).toFixed(1)} ${t("reports.kilobytes")}` : t("reports.not_available")}
                               </p>
                               <button
                                 onClick={() => setSelectedPhoto(req.photoBase64)}
                                 className="group mt-1 inline-flex items-center gap-1 font-semibold text-emerald-600 transition-colors hover:text-emerald-800"
                               >
-                                View Full Size
+                                {t("reports.view_full_size")}
                                 <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
                               </button>
                             </div>
@@ -338,7 +340,7 @@ export default function Reports() {
                             wrapperClassName="w-full sm:w-56"
                             leftIcon={UserCheck}
                             className="py-2"
-                            placeholder="Assign Driver"
+                            placeholder={t("reports.assign_driver")}
                             defaultValue=""
                             onChange={(e) => {
                               const [id, name] = e.target.value.split("|");
@@ -357,15 +359,15 @@ export default function Reports() {
                           <>
                             <Button variant="outline" className="h-8 gap-1.5 px-3 text-xs hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700">
                               <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-                              Track
+                              {t("reports.track")}
                             </Button>
                             <Button variant="outline" className="h-8 gap-1.5 px-3 text-xs hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700">
                               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                              Reassign
+                              {t("reports.reassign")}
                             </Button>
                             <Button variant="ghost" className="h-8 gap-1.5 px-3 text-xs">
                               <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-                              Contact
+                              {t("reports.contact")}
                             </Button>
                           </>
                         )}
@@ -376,14 +378,14 @@ export default function Reports() {
                             className="ml-auto h-8 gap-1.5 bg-emerald-600 px-3.5 text-xs shadow-sm shadow-emerald-600/20 hover:bg-emerald-700"
                           >
                             <CircleCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                            Complete
+                            {t("reports.complete")}
                           </Button>
                         )}
 
                         {req.status === "completed" && (
                           <span className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-600">
                             <CircleCheck className="h-4 w-4" aria-hidden="true" />
-                            Done
+                            {t("reports.done")}
                           </span>
                         )}
                       </div>
@@ -406,17 +408,17 @@ export default function Reports() {
                   className="absolute -top-12 right-0 inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 text-sm font-medium text-white ring-1 ring-white/20 transition-colors hover:bg-white/20"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
-                  Close
+                  {t("reports.close")}
                 </button>
                 <img
                   src={selectedPhoto}
-                  alt="Full size pickup"
+                  alt={t("reports.full_size_pickup_alt")}
                   className="max-h-[75vh] max-w-full rounded-2xl shadow-2xl ring-1 ring-white/20"
                   onClick={(e) => e.stopPropagation()}
                 />
                 <p className="mt-4 flex items-center justify-center gap-2 text-center text-sm text-white/70">
                   <Camera className="h-4 w-4" aria-hidden="true" />
-                  Driver Photo Evidence — Click outside to close
+                  {t("reports.photo_modal_hint")}
                 </p>
               </div>
             </div>

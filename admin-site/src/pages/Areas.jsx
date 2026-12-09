@@ -1,6 +1,7 @@
 // src/pages/Areas.jsx
 
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { collection, getDocs, addDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "../firebase";
 import Sidebar from "../components/Sidebar";
@@ -60,6 +61,7 @@ const priorityColors = {
 };
 
 export default function Areas() {
+  const { t } = useTranslation();
   const [areas, setAreas]       = useState([]);
   const [loading, setLoading]   = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -117,9 +119,9 @@ export default function Areas() {
                   <MapIcon className="h-5 w-5 2xl:h-6 2xl:w-6" aria-hidden="true" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">Areas</h2>
+                  <h2 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">{t("areas.title")}</h2>
                   <p className="mt-0.5 text-sm text-emerald-50/75">
-                    Manage municipal zones and priorities
+                    {t("areas.subtitle")}
                   </p>
                 </div>
               </div>
@@ -130,12 +132,12 @@ export default function Areas() {
                 {showForm ? (
                   <>
                     <X className="h-4 w-4" aria-hidden="true" />
-                    Cancel
+                    {t("common.cancel")}
                   </>
                 ) : (
                   <>
                     <Plus className="h-4 w-4" aria-hidden="true" />
-                    Add Area
+                    {t("areas.add_area")}
                   </>
                 )}
               </Button>
@@ -145,9 +147,9 @@ export default function Areas() {
           {/* Stats */}
           <div className={cn("grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5 2xl:gap-6", sectionGap)}>
             {[
-              { label: "Service Zones", value: areas.length, icon: MapPin, variant: "green", description: "Registered areas" },
-              { label: "Total Population", value: areas.reduce((sum, a) => sum + (a.population || 0), 0).toLocaleString(), icon: Users, variant: "blue", description: "Across all zones" },
-              { label: "High Priority", value: areas.filter(a => a.priority === "high").length, icon: TriangleAlert, variant: "red", description: "Need extra resources" },
+              { label: t("areas.service_zones"), value: areas.length, icon: MapPin, variant: "green", description: t("areas.registered_areas") },
+              { label: t("areas.total_population"), value: areas.reduce((sum, a) => sum + (a.population || 0), 0).toLocaleString(), icon: Users, variant: "blue", description: t("areas.across_all_zones") },
+              { label: t("areas.high_priority"), value: areas.filter(a => a.priority === "high").length, icon: TriangleAlert, variant: "red", description: t("areas.need_extra_resources") },
             ].map((card) => (
               <StatCard
                 key={card.label}
@@ -170,18 +172,18 @@ export default function Areas() {
                   <MapPin className="h-4 w-4 2xl:h-[18px] 2xl:w-[18px]" aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="text-[15px] font-semibold tracking-tight text-slate-900 2xl:text-base">Add New Area</h3>
-                  <p className="text-xs text-slate-500">Define a zone and its priority level</p>
+                  <h3 className="text-[15px] font-semibold tracking-tight text-slate-900 2xl:text-base">{t("areas.add_new_area")}</h3>
+                  <p className="text-xs text-slate-500">{t("areas.define_zone")}</p>
                 </div>
               </CardHeader>
               <CardBody className={cardBodyPad}>
                 <form onSubmit={handleAddArea} className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:gap-5">
                   {[
-                    { label:"Area Name",  key:"areaName",   placeholder:"Abbottabad City" },
-                    { label:"District",   key:"district",   placeholder:"Abbottabad" },
-                    { label:"Population", key:"population", placeholder:"50000" },
-                    { label:"Houses",     key:"houses",     placeholder:"8000" },
-                    { label:"Density",    key:"density",    placeholder:"1200" },
+                    { label: t("areas.area_name"), key:"areaName", placeholder: t("areas.area_name_placeholder") },
+                    { label: t("areas.district"), key:"district", placeholder: t("areas.district_placeholder") },
+                    { label: t("areas.population"), key:"population", placeholder:"50000" },
+                    { label: t("areas.houses"), key:"houses", placeholder:"8000" },
+                    { label: t("areas.density"), key:"density", placeholder:"1200" },
                   ].map(field => (
                     <Input
                       key={field.key}
@@ -194,14 +196,14 @@ export default function Areas() {
                     />
                   ))}
                   <Select
-                    label="Priority"
+                    label={t("areas.priority")}
                     leftIcon={Flag}
                     value={form.priority}
                     onChange={e => setForm({...form, priority: e.target.value})}
                   >
-                    <option value="high">High</option>
-                    <option value="medium">Medium</option>
-                    <option value="low">Low</option>
+                    <option value="high">{t("areas.priority_levels.high")}</option>
+                    <option value="medium">{t("areas.priority_levels.medium")}</option>
+                    <option value="low">{t("areas.priority_levels.low")}</option>
                   </Select>
                   <div className="flex items-end sm:col-span-2 lg:col-span-3">
                     <Button
@@ -210,7 +212,7 @@ export default function Areas() {
                       leftIcon={Save}
                       className="bg-emerald-600 px-6 shadow-sm shadow-emerald-600/20 hover:bg-emerald-700 2xl:px-8"
                     >
-                      {saving ? "Saving..." : "Save Area"}
+                      {saving ? t("areas.saving") : t("areas.save_area")}
                     </Button>
                   </div>
                 </form>
@@ -227,8 +229,8 @@ export default function Areas() {
             <EmptyState
               icon={MapIcon}
               variant="green"
-              title="No areas added yet"
-              description='Click "Add Area" to add your first zone'
+              title={t("areas.no_areas")}
+              description={t("areas.empty_description")}
               className="bg-white py-12 shadow-sm 2xl:py-16"
             />
           ) : (
@@ -239,18 +241,25 @@ export default function Areas() {
                     <MapIcon className="h-4 w-4 2xl:h-[18px] 2xl:w-[18px]" aria-hidden="true" />
                   </div>
                   <div>
-                    <h3 className="text-[15px] font-semibold tracking-tight text-slate-900 2xl:text-base">Service Zones</h3>
-                    <p className="text-xs text-slate-500">Population, housing and priority by area</p>
+                    <h3 className="text-[15px] font-semibold tracking-tight text-slate-900 2xl:text-base">{t("areas.service_zones")}</h3>
+                    <p className="text-xs text-slate-500">{t("areas.table_description")}</p>
                   </div>
                 </div>
-                <Badge variant="gray">{areas.length} zones</Badge>
+                <Badge variant="gray">{t("areas.zone_count", { count: areas.length })}</Badge>
               </CardHeader>
               <Table wrapperClassName="rounded-none border-0 border-t shadow-none">
                 <TableHeader className="bg-slate-50/80">
                   <TableRow>
-                    {["Area Name","District","Population","Houses","Density","Priority"].map(h => (
+                    {[
+                      ["area_name", t("areas.area_name")],
+                      ["district", t("areas.district")],
+                      ["population", t("areas.population")],
+                      ["houses", t("areas.houses")],
+                      ["density", t("areas.density")],
+                      ["priority", t("areas.priority")],
+                    ].map(([h, label]) => (
                       <TableHead key={h} className={headPad}>
-                        {h}
+                        {label}
                       </TableHead>
                     ))}
                   </TableRow>
@@ -280,7 +289,7 @@ export default function Areas() {
                       </TableCell>
                       <TableCell className={cellPad}>
                         <Badge variant={priorityColors[area.priority] || "gray"} dot className="capitalize">
-                          {area.priority}
+                          {t(`areas.priority_levels.${area.priority}`, { defaultValue: area.priority })}
                         </Badge>
                       </TableCell>
                     </TableRow>

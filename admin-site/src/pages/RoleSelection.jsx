@@ -1,9 +1,11 @@
 // src/pages/RoleSelection.jsx
 
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { ArrowRight, Building2, Check, HeartHandshake, Moon } from "lucide-react";
 
 export default function RoleSelection() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const handleMunicipalClick = () => {
@@ -15,15 +17,15 @@ export default function RoleSelection() {
   };
 
   const municipalFeatures = [
-    "Real-time pickup tracking",
-    "AI-powered resource planning",
-    "Driver performance analytics",
+    "role_selection.municipal_features.pickup_tracking",
+    "role_selection.municipal_features.resource_planning",
+    "role_selection.municipal_features.driver_analytics",
   ];
 
   const ngoFeatures = [
-    "Meat donation tracking",
-    "Coordinated pickups",
-    "Family distribution records",
+    "role_selection.ngo_features.donation_tracking",
+    "role_selection.ngo_features.coordinated_pickups",
+    "role_selection.ngo_features.distribution_records",
   ];
 
   return (
@@ -62,7 +64,7 @@ export default function RoleSelection() {
           EidClean
         </h1>
         <p className="mb-8 mt-2 text-center text-sm text-emerald-100/60 sm:mb-10 lg:mb-12">
-          Abbottabad · Eid-ul-Adha Waste Management System
+          {t("role_selection.subtitle")}
         </p>
 
         {/* Cards */}
@@ -81,13 +83,13 @@ export default function RoleSelection() {
                 <Building2 className="h-5 w-5" aria-hidden="true" />
               </div>
               <h2 className="mb-2 text-lg font-semibold tracking-tight text-white">
-                Municipal Admin
+                {t("role_selection.municipal_admin")}
               </h2>
               <p className="mb-4 text-sm leading-relaxed text-emerald-50/60">
-                Manage waste pickups, track drivers, and plan resources for Abbottabad.
+                {t("role_selection.municipal_description")}
               </p>
               <div className="mb-5 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-300">
-                Continue as Municipal Admin
+                {t("role_selection.continue_municipal")}
                 <ArrowRight
                   className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
                   aria-hidden="true"
@@ -103,7 +105,7 @@ export default function RoleSelection() {
                       className="h-3.5 w-3.5 shrink-0 text-emerald-300"
                       aria-hidden="true"
                     />
-                    {feature}
+                    {t(feature)}
                   </div>
                 ))}
               </div>
@@ -120,20 +122,20 @@ export default function RoleSelection() {
               aria-hidden="true"
             />
             <span className="absolute right-4 top-4 rounded-full bg-amber-400/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-300 ring-1 ring-amber-300/30">
-              In Development
+              {t("role_selection.in_development")}
             </span>
             <div className="relative">
               <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-amber-400/15 text-amber-300 ring-1 ring-amber-300/20">
                 <HeartHandshake className="h-5 w-5" aria-hidden="true" />
               </div>
               <h2 className="mb-2 text-lg font-semibold tracking-tight text-white">
-                NGO Admin
+                {t("role_selection.ngo_admin")}
               </h2>
               <p className="mb-4 text-sm leading-relaxed text-emerald-50/60">
-                Manage meat donations, coordinate pickups, and distribute to families in need.
+                {t("role_selection.ngo_description")}
               </p>
               <div className="mb-5 inline-flex items-center gap-1.5 text-sm font-semibold text-amber-300">
-                Continue as NGO Admin
+                {t("role_selection.continue_ngo")}
                 <ArrowRight
                   className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
                   aria-hidden="true"
@@ -149,7 +151,7 @@ export default function RoleSelection() {
                       className="h-3.5 w-3.5 shrink-0 text-amber-300"
                       aria-hidden="true"
                     />
-                    {feature}
+                    {t(feature)}
                   </div>
                 ))}
               </div>
@@ -159,7 +161,7 @@ export default function RoleSelection() {
 
         {/* Footer */}
         <footer className="mt-8 text-center text-xs text-emerald-100/40 sm:mt-10 lg:mt-12">
-          © 2026 EidClean · Abbottabad Municipal Corporation
+          {t("role_selection.footer", { year: 2026 })}
         </footer>
       </div>
     </div>

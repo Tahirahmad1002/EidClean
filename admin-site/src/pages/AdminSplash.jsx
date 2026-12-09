@@ -2,9 +2,11 @@
 
 import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { CircleHelp, MapPin, Moon, Recycle } from "lucide-react";
 
 export default function AdminSplash() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const progressRef = useRef(null);
 
@@ -91,12 +93,12 @@ export default function AdminSplash() {
 
         <span className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-emerald-50 ring-1 ring-white/15 backdrop-blur">
           <MapPin className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
-          Abbottabad, Khyber Pakhtunkhwa
+          {t("splash.location")}
         </span>
 
         <h1 className="text-4xl font-semibold tracking-tight text-white">EidClean</h1>
         <p className="mb-8 mt-2 text-base font-medium text-emerald-50/80 sm:text-[17px]">
-          Municipal Waste Management Portal
+          {t("splash.portal_description")}
         </p>
 
         {/* Progress Bar */}
@@ -107,12 +109,12 @@ export default function AdminSplash() {
             style={{ width: "0%" }}
           ></div>
         </div>
-        <p className="text-xs font-medium text-emerald-100/70">Loading system...</p>
+        <p className="text-xs font-medium text-emerald-100/70">{t("splash.loading")}</p>
       </div>
 
       {/* Footer */}
       <footer className="absolute bottom-5 left-0 right-0 px-4 text-center text-xs text-white/35 sm:bottom-7">
-        Eid-ul-Adha Waste Management System
+        {t("splash.footer")}
       </footer>
 
       {/* Help Button */}

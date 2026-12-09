@@ -1,6 +1,7 @@
 // src/pages/Analytics.jsx
 
 import { useEffect, useState, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "../firebase";
 import Sidebar from "../components/Sidebar";
@@ -102,11 +103,11 @@ const tooltipStyle = {
 // Utility: area extraction from location string
 // --------------------------------------------------------------------
 function extractArea(location) {
-  if (!location || typeof location !== "string") return "Unknown";
+  if (!location || typeof location !== "string") return null;
   const parts = location.split(",").map((s) => s.trim()).filter(Boolean);
   const abbotIndex = parts.findIndex((p) => p.toLowerCase().includes("abbottabad"));
   if (abbotIndex > 0) return parts[abbotIndex - 1];
-  return parts.length > 1 ? parts[1] : parts[0] || "Unknown";
+  return parts.length > 1 ? parts[1] : parts[0] || null;
 }
 
 // --------------------------------------------------------------------
@@ -136,6 +137,7 @@ function minutesBetween(startTs, endTs) {
 // Main Component
 // --------------------------------------------------------------------
 export default function Analytics() {
+  const { t, i18n } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [requests, setRequests] = useState([]);
   const [mlPrediction, setMlPrediction] = useState(null);
@@ -249,7 +251,15 @@ export default function Analytics() {
 
   // --- Requests per day (last 7 days, real) ---
   const dailyData = useMemo(() => {
-    const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const days = [
+      t("analytics.weekdays.sun"),
+      t("analytics.weekdays.mon"),
+      t("analytics.weekdays.tue"),
+      t("analytics.weekdays.wed"),
+      t("analytics.weekdays.thu"),
+      t("analytics.weekdays.fri"),
+      t("analytics.weekdays.sat"),
+    ];
     const buckets = days.map((d) => ({ day: d, requests: 0, completed: 0 }));
 
     const now = new Date();
@@ -265,13 +275,13 @@ export default function Analytics() {
 
     // Reorder to start from Monday
     return [1, 2, 3, 4, 5, 6, 0].map((i) => buckets[i]);
-  }, [requests]);
+  }, [requests, t]);
 
   // --- Time slot distribution ---
   const timeSlotData = useMemo(() => {
     const slots = {};
     for (const r of requests) {
-      const slot = r.timeSlot || "Unknown";
+      const slot = r.timeSlot || t("analytics.unknown");
       slots[slot] = (slots[slot] || 0) + 1;
     }
     const colors = ["#10B981", "#3B82F6", "#F59E0B", "#8B5CF6", "#EF4444", "#EC4899"];
@@ -280,13 +290,13 @@ export default function Analytics() {
       value: count,
       color: colors[idx % colors.length],
     }));
-  }, [requests]);
+  }, [requests, t]);
 
   // --- Area aggregation with real completion rate + response times ---
   const areaPerformance = useMemo(() => {
     const map = new Map();
     for (const r of requests) {
-      const area = extractArea(r.location);
+      const area = extractArea(r.location) || t("analytics.unknown");
       if (!map.has(area)) {
         map.set(area, {
           area,
@@ -330,7 +340,7 @@ export default function Analytics() {
         };
       })
       .sort((a, b) => b.total - a.total);
-  }, [requests]);
+  }, [requests, t]);
 
   // --- Driver workload ---
   const driverWorkload = useMemo(() => {
@@ -380,7 +390,7 @@ export default function Analytics() {
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white shadow-card ring-1 ring-slate-200">
               <LoaderCircle className="h-6 w-6 animate-spin text-emerald-500" aria-hidden="true" />
             </div>
-            <p className="text-sm font-medium text-slate-500">Loading analytics</p>
+            <p className="text-sm font-medium text-slate-500">{t("analytics.loading")}</p>
           </div>
         </main>
       </div>
@@ -408,15 +418,15 @@ export default function Analytics() {
                   <TrendingUp className="h-5 w-5 2xl:h-6 2xl:w-6" aria-hidden="true" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">Reports & Analytics</h2>
+                  <h2 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">{t("analytics.title")}</h2>
                   <p className="mt-0.5 text-sm text-emerald-50/75">
-                    Live operational insights — every metric computed from Firestore
+                    {t("analytics.subtitle")}
                   </p>
                 </div>
               </div>
               <Button className="h-9 shrink-0 bg-white px-3.5 text-emerald-900 shadow-lg shadow-emerald-950/20 hover:bg-emerald-50 active:bg-emerald-100 2xl:h-10 2xl:px-4">
                 <Download className="h-4 w-4" aria-hidden="true" />
-                Export Report
+                {t("analytics.export_report")}
               </Button>
             </div>
           </div>
@@ -425,32 +435,34 @@ export default function Analytics() {
           <div className={cn("grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-4 2xl:gap-6", sectionGap)}>
             {[
               {
-                label: "Total Pickups",
+                label: t("dashboard.total_pickups"),
                 value: kpis.total,
                 icon: Truck,
                 variant: "green",
-                description: `${kpis.completed} completed · ${kpis.pending} pending`,
+                description: t("analytics.completed_and_pending", { completed: kpis.completed, pending: kpis.pending }),
               },
               {
-                label: "Completion Rate",
+                label: t("dashboard.completion_rate"),
                 value: `${kpis.completionRate.toFixed(1)}%`,
                 icon: CircleCheck,
                 variant: "blue",
-                description: kpis.total > 0 ? `${kpis.completed} of ${kpis.total} requests` : "No data yet",
+                description: kpis.total > 0
+                  ? t("analytics.requests_completed_of_total", { completed: kpis.completed, total: kpis.total })
+                  : t("analytics.no_data_yet"),
               },
               {
-                label: "Avg. Response Time",
-                value: kpis.avgResponse != null ? `${kpis.avgResponse.toFixed(1)} min` : "—",
+                label: t("analytics.average_response_time"),
+                value: kpis.avgResponse != null ? t("analytics.minutes_value", { value: kpis.avgResponse.toFixed(1) }) : "—",
                 icon: Clock,
                 variant: "teal",
-                description: "Request → Assigned",
+                description: t("analytics.request_to_assigned"),
               },
               {
-                label: "Avg. Service Time",
-                value: kpis.avgService != null ? `${kpis.avgService.toFixed(1)} min` : "—",
+                label: t("analytics.average_service_time"),
+                value: kpis.avgService != null ? t("analytics.minutes_value", { value: kpis.avgService.toFixed(1) }) : "—",
                 icon: HardHat,
                 variant: "yellow",
-                description: "Assigned → Completed",
+                description: t("analytics.assigned_to_completed"),
               },
             ].map((card) => (
               <StatCard
@@ -473,8 +485,8 @@ export default function Analytics() {
                 <ChartColumn className="h-4 w-4 2xl:h-[18px] 2xl:w-[18px]" aria-hidden="true" />
               </div>
               <div>
-                <h3 className={cardTitle}>Requests by Day (Last 7 Days)</h3>
-                <p className="text-xs text-slate-500">Total requests received vs completed</p>
+                <h3 className={cardTitle}>{t("analytics.requests_by_day")}</h3>
+                <p className="text-xs text-slate-500">{t("analytics.requests_received_vs_completed")}</p>
               </div>
             </CardHeader>
             <CardBody className="px-2 pb-3 pt-4 sm:px-4 2xl:px-6 2xl:pb-4 2xl:pt-6">
@@ -495,8 +507,8 @@ export default function Analytics() {
                   <YAxis tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} allowDecimals={false} />
                   <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "#f1f5f9" }} />
                   <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
-                  <Bar dataKey="requests" fill="url(#eidclean-bar-req)" name="Received" radius={[6, 6, 0, 0]} />
-                  <Bar dataKey="completed" fill="url(#eidclean-bar-comp)" name="Completed" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="requests" fill="url(#eidclean-bar-req)" name={t("analytics.received")} radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="completed" fill="url(#eidclean-bar-comp)" name={t("dashboard.status.completed")} radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </CardBody>
@@ -510,8 +522,8 @@ export default function Analytics() {
                   <ChartPie className="h-4 w-4 2xl:h-[18px] 2xl:w-[18px]" aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className={cardTitle}>Requests by Time Slot</h3>
-                  <p className="text-xs text-slate-500">When users are requesting pickups</p>
+                  <h3 className={cardTitle}>{t("analytics.requests_by_time_slot")}</h3>
+                  <p className="text-xs text-slate-500">{t("analytics.time_slot_description")}</p>
                 </div>
               </CardHeader>
               <CardBody className="px-3 py-4 sm:px-4 2xl:py-5">
@@ -553,16 +565,16 @@ export default function Analytics() {
                   <Layers className="h-4 w-4 2xl:h-[18px] 2xl:w-[18px]" aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className={cardTitle}>Request Status</h3>
-                  <p className="text-xs text-slate-500">Live breakdown</p>
+                  <h3 className={cardTitle}>{t("analytics.request_status")}</h3>
+                  <p className="text-xs text-slate-500">{t("analytics.live_breakdown")}</p>
                 </div>
               </CardHeader>
               <CardBody className="space-y-3 px-4 py-4 sm:px-5 2xl:py-5">
                 {[
-                  { label: "Pending", value: statusCounts.pending, color: "bg-amber-500" },
-                  { label: "Assigned", value: statusCounts.assigned, color: "bg-blue-500" },
-                  { label: "Completed", value: statusCounts.completed, color: "bg-emerald-500" },
-                  { label: "Cancelled", value: statusCounts.cancelled, color: "bg-rose-500" },
+                  { label: t("dashboard.status.pending"), value: statusCounts.pending, color: "bg-amber-500" },
+                  { label: t("dashboard.status.assigned"), value: statusCounts.assigned, color: "bg-blue-500" },
+                  { label: t("dashboard.status.completed"), value: statusCounts.completed, color: "bg-emerald-500" },
+                  { label: t("analytics.cancelled"), value: statusCounts.cancelled, color: "bg-rose-500" },
                 ].map((row) => {
                   const pct = kpis.total > 0 ? (row.value / kpis.total) * 100 : 0;
                   return (
@@ -594,14 +606,21 @@ export default function Analytics() {
                   <MapPin className="h-4 w-4 2xl:h-[18px] 2xl:w-[18px]" aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className={cardTitle}>Area Performance</h3>
-                  <p className="text-xs text-slate-500">Real completion & response metrics</p>
+                  <h3 className={cardTitle}>{t("analytics.area_performance")}</h3>
+                  <p className="text-xs text-slate-500">{t("analytics.area_metrics_description")}</p>
                 </div>
               </CardHeader>
               <Table wrapperClassName="rounded-none border-0 border-t shadow-none">
                 <TableHeader className="bg-slate-50/80">
                   <TableRow>
-                    {["Area", "Total", "Completed", "Rate", "Avg Response", "Status"].map((h) => (
+                    {[
+                      t("dashboard.area"),
+                      t("analytics.total"),
+                      t("dashboard.status.completed"),
+                      t("analytics.rate"),
+                      t("analytics.average_response"),
+                      t("common.status"),
+                    ].map((h) => (
                       <TableHead key={h} className={headPad}>{h}</TableHead>
                     ))}
                   </TableRow>
@@ -610,7 +629,7 @@ export default function Analytics() {
                   {areaPerformance.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={6} className={cn(cellPad, "text-center text-sm text-slate-500")}>
-                        No pickup requests yet
+                        {t("analytics.no_pickup_requests")}
                       </TableCell>
                     </TableRow>
                   ) : (
@@ -621,7 +640,7 @@ export default function Analytics() {
                         <TableCell className={cn(cellPad, "tabular-nums text-slate-600")}>{item.completed}</TableCell>
                         <TableCell className={cn(cellPad, "tabular-nums text-slate-600")}>{item.rate.toFixed(0)}%</TableCell>
                         <TableCell className={cn(cellPad, "tabular-nums text-slate-600")}>
-                          {item.avgResponse != null ? `${item.avgResponse.toFixed(1)} min` : "—"}
+                          {item.avgResponse != null ? t("analytics.minutes_value", { value: item.avgResponse.toFixed(1) }) : "—"}
                         </TableCell>
                         <TableCell className={cellPad}>
                           <Badge
@@ -636,7 +655,7 @@ export default function Analytics() {
                             }
                             dot
                           >
-                            {item.performance}
+                            {t(`analytics.performance.${item.performance.toLowerCase()}`)}
                           </Badge>
                         </TableCell>
                       </TableRow>
@@ -653,13 +672,13 @@ export default function Analytics() {
                   <Users className="h-4 w-4 2xl:h-[18px] 2xl:w-[18px]" aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className={cardTitle}>Driver Workload</h3>
-                  <p className="text-xs text-slate-500">Assignments per driver</p>
+                  <h3 className={cardTitle}>{t("analytics.driver_workload")}</h3>
+                  <p className="text-xs text-slate-500">{t("analytics.assignments_per_driver")}</p>
                 </div>
               </CardHeader>
               <CardBody className="space-y-3 px-4 py-4 sm:px-5 2xl:py-5">
                 {driverWorkload.length === 0 ? (
-                  <p className="text-center text-sm text-slate-500 py-4">No assigned requests yet</p>
+                  <p className="text-center text-sm text-slate-500 py-4">{t("analytics.no_assigned_requests")}</p>
                 ) : (
                   driverWorkload.map((driver) => (
                     <div key={driver.name} className="rounded-xl border border-slate-200 bg-white p-3">
@@ -670,9 +689,9 @@ export default function Analytics() {
                         </span>
                       </div>
                       <div className="mt-1.5 flex items-center justify-between text-xs text-slate-500">
-                        <span>Assigned: {driver.assigned}</span>
+                        <span>{t("analytics.assigned_count", { count: driver.assigned })}</span>
                         <span>
-                          {driver.avgService != null ? `~${driver.avgService.toFixed(1)} min avg` : "—"}
+                          {driver.avgService != null ? t("analytics.average_minutes", { value: driver.avgService.toFixed(1) }) : "—"}
                         </span>
                       </div>
                     </div>
@@ -696,48 +715,48 @@ export default function Analytics() {
                 </div>
                 <div>
                   <h3 className="text-[15px] font-semibold tracking-tight text-white 2xl:text-base">
-                    Eid Day 1 — District Forecast
+                    {t("analytics.eid_district_forecast")}
                   </h3>
-                  <p className="text-xs text-emerald-200/60">Aggregated from RandomForest model across top 20 localities</p>
+                  <p className="text-xs text-emerald-200/60">{t("analytics.forecast_description")}</p>
                 </div>
               </div>
               <Badge variant="green" dot className="bg-emerald-400/10 text-emerald-200 ring-emerald-300/30">
-                ML Powered
+                {t("analytics.ml_powered")}
               </Badge>
             </CardHeader>
             <CardBody className={cardBodyPad}>
               {mlLoading ? (
                 <div className="flex items-center justify-center py-8">
                   <LoaderCircle className="h-5 w-5 animate-spin text-emerald-300/60" aria-hidden="true" />
-                  <span className="ml-3 text-sm text-emerald-100/60">Computing district forecast...</span>
+                  <span className="ml-3 text-sm text-emerald-100/60">{t("analytics.computing_forecast")}</span>
                 </div>
               ) : mlPrediction ? (
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
                   <div className="rounded-xl bg-white/[0.04] p-3.5 ring-1 ring-white/10 2xl:p-4">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-200/60">Total Waste</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-200/60">{t("predictions.total_waste")}</p>
                     <p className="mt-1 text-2xl font-semibold text-white 2xl:text-3xl">
                       {(mlPrediction.waste / 1000).toFixed(1)} t
                     </p>
                     <p className="text-xs text-emerald-100/50">{Math.round(mlPrediction.waste).toLocaleString()} kg</p>
                   </div>
                   <div className="rounded-xl bg-white/[0.04] p-3.5 ring-1 ring-white/10 2xl:p-4">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-200/60">Trucks</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-200/60">{t("predictions.trucks")}</p>
                     <p className="mt-1 text-2xl font-semibold text-white 2xl:text-3xl">{mlPrediction.trucks}</p>
-                    <p className="text-xs text-emerald-100/50">required</p>
+                    <p className="text-xs text-emerald-100/50">{t("analytics.required")}</p>
                   </div>
                   <div className="rounded-xl bg-white/[0.04] p-3.5 ring-1 ring-white/10 2xl:p-4">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-200/60">Workers</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-200/60">{t("predictions.workers")}</p>
                     <p className="mt-1 text-2xl font-semibold text-white 2xl:text-3xl">{mlPrediction.workers}</p>
-                    <p className="text-xs text-emerald-100/50">required</p>
+                    <p className="text-xs text-emerald-100/50">{t("analytics.required")}</p>
                   </div>
                   <div className="rounded-xl bg-white/[0.04] p-3.5 ring-1 ring-white/10 2xl:p-4">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-200/60">Bins</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-200/60">{t("predictions.bins")}</p>
                     <p className="mt-1 text-2xl font-semibold text-white 2xl:text-3xl">{mlPrediction.bins}</p>
-                    <p className="text-xs text-emerald-100/50">required</p>
+                    <p className="text-xs text-emerald-100/50">{t("analytics.required")}</p>
                   </div>
                 </div>
               ) : (
-                <p className="text-sm text-emerald-100/60">Forecast unavailable — check ML API</p>
+                <p className="text-sm text-emerald-100/60">{t("analytics.forecast_unavailable")}</p>
               )}
             </CardBody>
           </Card>
@@ -749,18 +768,18 @@ export default function Analytics() {
                 <Clock className="h-4 w-4 2xl:h-[18px] 2xl:w-[18px]" aria-hidden="true" />
               </div>
               <div>
-                <h3 className={cardTitle}>Recent Activity</h3>
-                <p className="text-xs text-slate-500">Latest pickup requests</p>
+                <h3 className={cardTitle}>{t("analytics.recent_activity")}</h3>
+                <p className="text-xs text-slate-500">{t("analytics.latest_pickup_requests")}</p>
               </div>
             </CardHeader>
             <CardBody className="space-y-2 px-4 py-4 sm:px-5 2xl:py-5">
               {recentActivity.length === 0 ? (
-                <p className="text-center text-sm text-slate-500 py-4">No activity yet</p>
+                <p className="text-center text-sm text-slate-500 py-4">{t("analytics.no_activity")}</p>
               ) : (
                 recentActivity.map((r) => {
                   const d = toDate(r.createdAt);
                   const timeLabel = d
-                    ? d.toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
+                    ? d.toLocaleString(i18n.resolvedLanguage, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
                     : "—";
                   const dotColor =
                     r.status === "pending"
@@ -779,15 +798,15 @@ export default function Analytics() {
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
                           <span className="truncate text-sm font-medium text-slate-900">
-                            {extractArea(r.location)}
+                            {extractArea(r.location) || t("analytics.unknown")}
                           </span>
                           <span className="text-xs text-slate-400">·</span>
                           <span className="truncate text-xs text-slate-500">
-                            {r.userName || "Unknown"}
+                            {r.userName || t("analytics.unknown")}
                           </span>
                         </div>
                         <p className="mt-0.5 text-xs text-slate-400">
-                          {timeLabel} · {r.animals || 0} animal{r.animals === 1 ? "" : "s"}
+                          {t("analytics.activity_animals", { time: timeLabel, count: r.animals || 0 })}
                         </p>
                       </div>
                       <Badge
@@ -802,7 +821,9 @@ export default function Analytics() {
                         }
                         dot
                       >
-                        {r.status || "unknown"}
+                        {r.status === "cancelled"
+                          ? t("analytics.cancelled")
+                          : t(`dashboard.status.${r.status || "unknown"}`, { defaultValue: r.status || t("dashboard.status.unknown") })}
                       </Badge>
                     </div>
                   );

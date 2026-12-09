@@ -7,6 +7,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/route_optimizer.dart';
 import '../../services/routing_service.dart';
@@ -139,7 +140,7 @@ class _OptimizeRouteScreenState extends State<OptimizeRouteScreen> {
       final pos = await _getCurrentPosition();
       if (pos == null) {
         setState(() {
-          _error = 'GPS unavailable. Please enable location.';
+          _error = 'gpsUnavailable';
           _loading = false;
         });
         return;
@@ -150,7 +151,7 @@ class _OptimizeRouteScreenState extends State<OptimizeRouteScreen> {
       final stops = await _fetchPendingStops();
       if (stops.isEmpty) {
         setState(() {
-          _error = 'No pending pickups to optimize.';
+          _error = 'noPendingPickups';
           _loading = false;
         });
         return;
@@ -164,7 +165,7 @@ class _OptimizeRouteScreenState extends State<OptimizeRouteScreen> {
       );
       if (result == null) {
         setState(() {
-          _error = 'Could not compute optimized route.';
+          _error = 'couldNotComputeRoute';
           _loading = false;
         });
         return;
@@ -183,7 +184,7 @@ class _OptimizeRouteScreenState extends State<OptimizeRouteScreen> {
     } catch (e) {
       debugPrint('[OptimizeRoute] error: $e');
       setState(() {
-        _error = 'Error: $e';
+        _error = 'error:$e';
         _loading = false;
       });
     }
@@ -272,6 +273,20 @@ class _OptimizeRouteScreenState extends State<OptimizeRouteScreen> {
 
   // ─── ACCEPT ROUTE ─────────────────────────────
 
+  String _localizedError(String error, AppLocalizations l) {
+    switch (error) {
+      case 'gpsUnavailable':
+        return l.gpsUnavailable;
+      case 'noPendingPickups':
+        return l.noPendingPickups;
+      case 'couldNotComputeRoute':
+        return l.couldNotComputeRoute;
+      default:
+        if (error.startsWith('error:')) return '${l.error}: ${error.substring(6)}';
+        return error;
+    }
+  }
+
   Future<void> _acceptRoute() async {
     if (_optimizedRoute == null) return;
 
@@ -302,8 +317,8 @@ class _OptimizeRouteScreenState extends State<OptimizeRouteScreen> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('✅ Route accepted — follow the sequence'),
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.routeAccepted),
             backgroundColor: AppColors.primary,
             behavior: SnackBarBehavior.floating,
           ),
@@ -314,7 +329,7 @@ class _OptimizeRouteScreenState extends State<OptimizeRouteScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error: $e'),
+            content: Text('${AppLocalizations.of(context)!.error}: $e'),
             backgroundColor: AppColors.danger,
             behavior: SnackBarBehavior.floating,
           ),
@@ -359,6 +374,7 @@ class _OptimizeRouteScreenState extends State<OptimizeRouteScreen> {
   }
 
   Widget _buildLoading() {
+    final localizations = AppLocalizations.of(context)!;
     final top = MediaQuery.of(context).padding.top;
 
     return Stack(
@@ -378,7 +394,7 @@ class _OptimizeRouteScreenState extends State<OptimizeRouteScreen> {
               const CircularProgressIndicator(color: AppColors.primary),
               const SizedBox(height: 14),
               Text(
-                'Finding best route...',
+                localizations.findingBestRoute,
                 style: AppTextStyles.label.copyWith(
                   color: _Tones.emerald.fg,
                   fontWeight: FontWeight.w700,
@@ -416,6 +432,7 @@ class _OptimizeRouteScreenState extends State<OptimizeRouteScreen> {
   }
 
   Widget _buildError() {
+    final localizations = AppLocalizations.of(context)!;
     final top = MediaQuery.of(context).padding.top;
 
     return Stack(
@@ -438,7 +455,7 @@ class _OptimizeRouteScreenState extends State<OptimizeRouteScreen> {
                           size: 56),
                       const SizedBox(height: 14),
                       Text(
-                        _error!,
+                        _localizedError(_error!, localizations),
                         textAlign: TextAlign.center,
                         style: AppTextStyles.titleLarge.copyWith(
                           fontWeight: FontWeight.w800,
@@ -447,7 +464,7 @@ class _OptimizeRouteScreenState extends State<OptimizeRouteScreen> {
                       ),
                       const SizedBox(height: 18),
                       _ToneButton(
-                        label: 'Try Again',
+                        label: localizations.tryAgain,
                         icon: Icons.refresh_rounded,
                         tone: _Tones.rose,
                         onTap: _bootstrap,
@@ -466,6 +483,7 @@ class _OptimizeRouteScreenState extends State<OptimizeRouteScreen> {
   // ─── HERO (error state) ───────────────────────
 
   Widget _buildHero(double top) {
+    final localizations = AppLocalizations.of(context)!;
     return Container(
       width: double.infinity,
       clipBehavior: Clip.antiAlias,
@@ -533,7 +551,7 @@ class _OptimizeRouteScreenState extends State<OptimizeRouteScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Optimize Route',
+                        localizations.optimizeRoute,
                         style: AppTextStyles.h2.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
@@ -541,7 +559,7 @@ class _OptimizeRouteScreenState extends State<OptimizeRouteScreen> {
                         ),
                       ),
                       Text(
-                        'We could not build your route',
+                        localizations.couldNotBuildRoute,
                         style: AppTextStyles.caption.copyWith(
                           color: AuthColors.emerald200.withValues(alpha: 0.9),
                         ),
@@ -578,6 +596,7 @@ class _OptimizeRouteScreenState extends State<OptimizeRouteScreen> {
   }
 
   Widget _buildSheet() {
+    final localizations = AppLocalizations.of(context)!;
     const radius = BorderRadius.vertical(top: Radius.circular(30));
 
     return Container(
@@ -624,8 +643,8 @@ class _OptimizeRouteScreenState extends State<OptimizeRouteScreen> {
               ),
               const SizedBox(height: 14),
               _sectionHeader(
-                'Optimized Sequence',
-                'Best order for your pickups',
+                localizations.optimizedSequence,
+                localizations.bestPickupOrder,
               ),
               const SizedBox(height: 14),
               _buildSequenceList(),
@@ -645,6 +664,7 @@ class _OptimizeRouteScreenState extends State<OptimizeRouteScreen> {
   // ─── MAP SECTION ──────────────────────────────
 
   Widget _buildMapSection() {
+    final localizations = AppLocalizations.of(context)!;
     final top = MediaQuery.of(context).padding.top;
 
     return Stack(
@@ -685,13 +705,13 @@ class _OptimizeRouteScreenState extends State<OptimizeRouteScreen> {
                 () => Navigator.pop(context),
               ),
               const SizedBox(width: 10),
-              const AuthHeroChip(
+              AuthHeroChip(
                 icon: Icons.auto_awesome_rounded,
-                label: 'OPTIMIZE ROUTE',
+                label: localizations.optimizeRoute,
               ),
               const Spacer(),
               _pill(
-                '${_stops.length} pickup${_stops.length > 1 ? 's' : ''}',
+                localizations.pickupCount(_stops.length),
                 _Tones.blue,
                 icon: Icons.route_rounded,
               ),
@@ -859,6 +879,7 @@ class _OptimizeRouteScreenState extends State<OptimizeRouteScreen> {
   // ─── SEQUENCE LIST ────────────────────────────
 
   Widget _buildSequenceList() {
+    final localizations = AppLocalizations.of(context)!;
     if (_optimizedRoute == null) return const SizedBox();
 
     return Column(
@@ -866,8 +887,8 @@ class _OptimizeRouteScreenState extends State<OptimizeRouteScreen> {
         _sequenceRow(
           icon: Icons.my_location_rounded,
           tone: _Tones.emerald,
-          title: 'Start (Your location)',
-          subtitle: 'Current GPS position',
+          title: localizations.startYourLocation,
+          subtitle: localizations.currentGpsPosition,
           isLast: false,
         ),
         for (var i = 0; i < _optimizedRoute!.orderedStops.length; i++)
@@ -875,9 +896,9 @@ class _OptimizeRouteScreenState extends State<OptimizeRouteScreen> {
             icon: Icons.location_on_rounded,
             tone: _stopTone(_optimizedRoute!.orderedStops[i].priority),
             title: _optimizedRoute!.orderedStops[i].rawData['userName'] ??
-                'Pickup ${i + 1}',
+                localizations.pickupNumber(i + 1),
             subtitle:
-                'Stop ${i + 1} • P${_optimizedRoute!.orderedStops[i].priority}',
+                '${localizations.stopNumber(i + 1)} • P${_optimizedRoute!.orderedStops[i].priority}',
             isLast: i == _optimizedRoute!.orderedStops.length - 1,
           ),
       ],
@@ -954,6 +975,7 @@ class _OptimizeRouteScreenState extends State<OptimizeRouteScreen> {
   // ─── SUMMARY CARD ─────────────────────────────
 
   Widget _buildSummaryCard() {
+    final localizations = AppLocalizations.of(context)!;
     if (_optimizedRoute == null) return const SizedBox();
 
     return Container(
@@ -999,8 +1021,8 @@ class _OptimizeRouteScreenState extends State<OptimizeRouteScreen> {
                 children: [
                   _summaryStat(
                     Icons.route_rounded,
-                    '${_optimizedRoute!.totalDistanceKm.toStringAsFixed(1)} km',
-                    'Total Distance',
+                    '${_optimizedRoute!.totalDistanceKm.toStringAsFixed(1)} ${localizations.kilometers}',
+                    localizations.totalDistance,
                   ),
                   Container(
                     width: 1,
@@ -1009,8 +1031,8 @@ class _OptimizeRouteScreenState extends State<OptimizeRouteScreen> {
                   ),
                   _summaryStat(
                     Icons.timer_rounded,
-                    '${_optimizedRoute!.totalDurationMin.toStringAsFixed(0)} min',
-                    'Est. Duration',
+                    '${_optimizedRoute!.totalDurationMin.toStringAsFixed(0)} ${localizations.minutesAbbreviation}',
+                    localizations.estDuration,
                   ),
                 ],
               ),
@@ -1082,11 +1104,12 @@ class _OptimizeRouteScreenState extends State<OptimizeRouteScreen> {
   // ─── ACTION BUTTONS ───────────────────────────
 
   Widget _buildActionButtons() {
+    final localizations = AppLocalizations.of(context)!;
     return Row(
       children: [
         Expanded(
           child: _OutlineButton(
-            label: 'Recalculate',
+            label: localizations.recalculate,
             icon: Icons.refresh_rounded,
             tone: _Tones.emerald,
             height: 52,
@@ -1097,7 +1120,7 @@ class _OptimizeRouteScreenState extends State<OptimizeRouteScreen> {
         Expanded(
           flex: 2,
           child: _ToneButton(
-            label: _accepting ? 'Saving...' : 'Accept Route',
+            label: _accepting ? localizations.saving : localizations.acceptRoute,
             icon: Icons.check_circle_rounded,
             tone: _Tones.emerald,
             height: 52,

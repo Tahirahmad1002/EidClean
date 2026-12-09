@@ -1,6 +1,8 @@
 // lib/screens/citizen/citizen_home.dart
 
 import 'package:flutter/material.dart';
+import '../../l10n/app_localizations.dart';
+import '../../../main.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
@@ -102,6 +104,7 @@ class _CitizenHomeState extends State<CitizenHome> {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
       extendBody: false,
@@ -111,6 +114,7 @@ class _CitizenHomeState extends State<CitizenHome> {
   }
 
   Widget _buildBottomBar() {
+    final localizations = AppLocalizations.of(context)!;
     const radius = BorderRadius.vertical(top: Radius.circular(28));
 
     return Container(
@@ -147,32 +151,32 @@ class _CitizenHomeState extends State<CitizenHome> {
           indicatorShape: const StadiumBorder(),
           height: 70,
           labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          destinations: const [
+          destinations: [
             NavigationDestination(
               icon: Icon(Icons.home_outlined),
               selectedIcon: Icon(Icons.home_rounded),
-              label: 'Home',
+              label: localizations.home,
             ),
             NavigationDestination(
               icon: Icon(Icons.calendar_month_outlined),
               selectedIcon: Icon(Icons.calendar_month_rounded),
-              label: 'Bookings',
+              label: localizations.myRequests,
             ),
             NavigationDestination(
               icon: Icon(Icons.calculate_outlined),
               selectedIcon: Icon(Icons.calculate_rounded),
-              label: 'Calculator',
+              label: localizations.qurbaniCalculator,
             ),
             NavigationDestination(
               icon: _NavIconWithBadge(icon: Icons.notifications_none_rounded),
               selectedIcon:
                   _NavIconWithBadge(icon: Icons.notifications_rounded),
-              label: 'Notifications',
+              label: localizations.notifications,
             ),
             NavigationDestination(
               icon: Icon(Icons.person_outline_rounded),
               selectedIcon: Icon(Icons.person_rounded),
-              label: 'Profile',
+              label: localizations.profile,
             ),
           ],
         ),
@@ -187,6 +191,7 @@ class _NavIconWithBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -299,6 +304,7 @@ class _HomeContentState extends State<_HomeContent> {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     return AuthSystemUi(
       child: Stack(
         children: [
@@ -398,6 +404,7 @@ class _HomeContentState extends State<_HomeContent> {
   }
 
   Widget _buildHero(double top) {
+    final localizations = AppLocalizations.of(context)!;
     return Container(
       width: double.infinity,
       clipBehavior: Clip.antiAlias,
@@ -504,6 +511,14 @@ class _HomeContentState extends State<_HomeContent> {
                       label: _todayLabel(),
                     ),
                     const Spacer(),
+                    IconButton(
+                      icon: const Icon(Icons.language),
+                      tooltip: localizations.language,
+                      color: Colors.white,
+                      onPressed: () =>
+                          _showLanguageSheet(context, localizations),
+                    ),
+                    const SizedBox(width: 10),
                     _buildCircleIconWithBadge(
                       Icons.notifications_none_rounded,
                       showBadge: true,
@@ -527,7 +542,7 @@ class _HomeContentState extends State<_HomeContent> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Welcome, ${_userName ?? 'Hifza'}!',
+                        '${localizations.welcome}, ${_userName ?? 'Hifza'}!',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.h1.copyWith(
@@ -567,7 +582,7 @@ class _HomeContentState extends State<_HomeContent> {
                     Expanded(
                       flex: 6,
                       child: _GradientButton(
-                        label: 'Book Pickup',
+                        label: localizations.requestPickup,
                         icon: Icons.local_shipping_rounded,
                         onTap: () {
                           Navigator.push(
@@ -583,7 +598,7 @@ class _HomeContentState extends State<_HomeContent> {
                     Expanded(
                       flex: 5,
                       child: _GlassButton(
-                        label: 'Guide',
+                        label: localizations.qurbaniCalculator,
                         icon: Icons.menu_book_rounded,
                         onTap: () {
                           Navigator.push(
@@ -608,6 +623,7 @@ class _HomeContentState extends State<_HomeContent> {
   }
 
   Widget _buildSearchBar() {
+    final localizations = AppLocalizations.of(context)!;
     return Container(
       height: 50,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
@@ -626,7 +642,7 @@ class _HomeContentState extends State<_HomeContent> {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Search for pickup or guide...',
+              localizations.requestPickup,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTextStyles.body.copyWith(
@@ -647,6 +663,52 @@ class _HomeContentState extends State<_HomeContent> {
           ),
         ],
       ),
+    );
+  }
+
+  void _showLanguageSheet(
+      BuildContext context, AppLocalizations localizations) {
+    showModalBottomSheet<void>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (BuildContext sheetContext) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Text(
+                  localizations.language,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.check, color: Colors.green),
+                title: Text(localizations.english),
+                onTap: () {
+                  EidCleanApp.setLocale(context, const Locale('en'));
+                  Navigator.pop(sheetContext);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.check, color: Colors.green),
+                title: Text(localizations.urdu),
+                onTap: () {
+                  EidCleanApp.setLocale(context, const Locale('ur'));
+                  Navigator.pop(sheetContext);
+                },
+              ),
+              const SizedBox(height: 20),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -689,6 +751,7 @@ class _HomeContentState extends State<_HomeContent> {
   // ─── STAT CARDS (tinted, overlapping the hero) ────────
 
   Widget _buildStatsRow() {
+    final localizations = AppLocalizations.of(context)!;
     return SizedBox(
       height: _statsHeight,
       child: Row(
@@ -697,7 +760,7 @@ class _HomeContentState extends State<_HomeContent> {
             child: _Reveal(
               index: 0,
               child: _StatCard(
-                label: 'Pending',
+                label: localizations.pending,
                 value: _stats['pending'] ?? 0,
                 icon: Icons.hourglass_top_rounded,
                 tone: _Tones.amber,
@@ -709,7 +772,7 @@ class _HomeContentState extends State<_HomeContent> {
             child: _Reveal(
               index: 1,
               child: _StatCard(
-                label: 'Assigned',
+                label: localizations.assigned,
                 value: _stats['assigned'] ?? 0,
                 icon: Icons.local_shipping_rounded,
                 tone: _Tones.blue,
@@ -721,7 +784,7 @@ class _HomeContentState extends State<_HomeContent> {
             child: _Reveal(
               index: 2,
               child: _StatCard(
-                label: 'Completed',
+                label: localizations.completed,
                 value: _stats['completed'] ?? 0,
                 icon: Icons.check_circle_rounded,
                 tone: _Tones.emerald,
@@ -773,17 +836,18 @@ class _HomeContentState extends State<_HomeContent> {
   }
 
   Widget _buildQuickActions() {
+    final localizations = AppLocalizations.of(context)!;
     final List<Map<String, dynamic>> actions = [
       {
         'icon': Icons.calculate_rounded,
-        'label': 'Qurbani Guide',
-        'subtitle': 'Meat Calculator',
+        'label': localizations.qurbaniCalculator,
+        'subtitle': localizations.qurbaniCalculator,
         'tone': _Tones.amber,
         'screen': const QurbaniCalculatorScreen(),
       },
       {
         'icon': Icons.local_shipping_rounded,
-        'label': 'Book Pickup',
+        'label': localizations.requestPickup,
         'subtitle': 'Schedule Waste Collection',
         'screen': const BookPickupScreen(),
       },
@@ -796,7 +860,7 @@ class _HomeContentState extends State<_HomeContent> {
       },
       {
         'icon': Icons.menu_book_rounded,
-        'label': 'Educational Guide',
+        'label': localizations.qurbaniCalculator,
         'subtitle': 'Hygiene & Islamic Rules',
         'tone': _Tones.blue,
         'screen': const QurbaniGuideScreen(),
@@ -806,7 +870,8 @@ class _HomeContentState extends State<_HomeContent> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionHeader('Quick actions', 'Everything you need this Eid'),
+        _buildSectionHeader(
+            localizations.quickActions, 'Everything you need this Eid'),
         const SizedBox(height: 16),
         _Reveal(index: 1, child: _buildFeaturedAction(actions[1])),
         const SizedBox(height: 14),
@@ -1223,6 +1288,7 @@ class _HomeContentState extends State<_HomeContent> {
   // ─── TODAY'S SUMMARY (dark lattice card, like the React side card) ────
 
   Widget _buildSummaryCard() {
+    final localizations = AppLocalizations.of(context)!;
     final pending = _stats['pending'] ?? 0;
     final assigned = _stats['assigned'] ?? 0;
     final completed = _stats['completed'] ?? 0;
@@ -1311,14 +1377,14 @@ class _HomeContentState extends State<_HomeContent> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "Today's Summary",
+                          localizations.activeRequests,
                           style: AppTextStyles.titleLarge.copyWith(
                             color: Colors.white,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                         Text(
-                          'Your pickups so far',
+                          localizations.activeRequests,
                           style: AppTextStyles.caption.copyWith(
                             color: AuthColors.emerald200.withValues(alpha: 0.6),
                           ),
@@ -1331,21 +1397,21 @@ class _HomeContentState extends State<_HomeContent> {
                 _summaryRow(
                   Icons.hourglass_top_rounded,
                   _Tones.amber300,
-                  'Pending',
+                  localizations.pending,
                   pending,
                 ),
                 const SizedBox(height: 8),
                 _summaryRow(
                   Icons.local_shipping_rounded,
                   _Tones.blue300,
-                  'Assigned',
+                  localizations.assigned,
                   assigned,
                 ),
                 const SizedBox(height: 8),
                 _summaryRow(
                   Icons.check_circle_rounded,
                   AuthColors.emerald300,
-                  'Completed',
+                  localizations.completed,
                   completed,
                 ),
                 const SizedBox(height: 18),
@@ -1359,7 +1425,7 @@ class _HomeContentState extends State<_HomeContent> {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        'Completion rate',
+                        localizations.status,
                         style: AppTextStyles.caption.copyWith(
                           color: AuthColors.emerald200.withValues(alpha: 0.75),
                           fontWeight: FontWeight.w600,
@@ -1469,6 +1535,7 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
@@ -1615,6 +1682,7 @@ class _MaskedLattice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     return IgnorePointer(
       child: ShaderMask(
         blendMode: BlendMode.dstIn,
@@ -1657,6 +1725,7 @@ class _GradientButtonState extends State<_GradientButton> {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTapDown: (_) => _set(true),
@@ -1756,6 +1825,7 @@ class _GlassButtonState extends State<_GlassButton> {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTapDown: (_) => _set(true),
@@ -1813,6 +1883,7 @@ class _PressScaleState extends State<_PressScale> {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTapDown: (_) => _set(true),
@@ -1837,6 +1908,7 @@ class _Reveal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: 1),
       duration: Duration(milliseconds: 380 + index * 110),

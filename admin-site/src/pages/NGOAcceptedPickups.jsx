@@ -1,5 +1,6 @@
 // src/pages/NGOAcceptedPickups.jsx
 
+import { useTranslation } from "react-i18next";
 import NGOSidebar from "../components/NGOSidebar";
 import {
   CalendarDays,
@@ -66,14 +67,15 @@ const pickups = [
 ];
 
 export default function NGOAcceptedPickups() {
+  const { t, i18n } = useTranslation();
   const total = pickups.length;
   const awaiting = pickups.filter((p) => p.status !== "Collected").length;
   const collected = pickups.filter((p) => p.status === "Collected").length;
 
   const stats = [
-    { label: "Total Accepted", value: total, icon: PackageCheck, variant: "blue", description: "Confirmed donations" },
-    { label: "Awaiting Pickup", value: awaiting, icon: Clock, variant: "yellow", description: "Scheduled or on the way" },
-    { label: "Collected", value: collected, icon: CircleCheck, variant: "green", description: "Received at your centre" },
+    { label: t("ngo.total_accepted"), value: total, icon: PackageCheck, variant: "blue", description: t("ngo.confirmed_donations") },
+    { label: t("ngo.awaiting_pickup"), value: awaiting, icon: Clock, variant: "yellow", description: t("ngo.scheduled_or_on_the_way") },
+    { label: t("ngo.pickup_status.collected"), value: collected, icon: CircleCheck, variant: "green", description: t("ngo.received_at_centre") },
   ];
 
   return (
@@ -97,15 +99,15 @@ export default function NGOAcceptedPickups() {
                   <PackageCheck className="h-5 w-5 2xl:h-6 2xl:w-6" aria-hidden="true" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">Accepted Pickups</h2>
+                  <h2 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">{t("ngo.accepted_pickups")}</h2>
                   <p className="mt-0.5 text-sm text-emerald-50/75">
-                    Track confirmed donations and coordinate collection
+                    {t("ngo.track_confirmed_donations")}
                   </p>
                 </div>
               </div>
               <span className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-emerald-50 ring-1 ring-white/20 backdrop-blur sm:self-auto">
                 <CalendarDays className="h-3.5 w-3.5 text-amber-200" aria-hidden="true" />
-                {new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" })}
+                {new Date().toLocaleDateString(i18n.language, { weekday: "short", month: "short", day: "numeric", year: "numeric" })}
               </span>
             </div>
           </div>
@@ -123,9 +125,9 @@ export default function NGOAcceptedPickups() {
               <Info className="h-4 w-4 2xl:h-[18px] 2xl:w-[18px]" aria-hidden="true" />
             </span>
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-amber-900">Confirm the pickup time with each citizen</p>
+              <p className="text-sm font-semibold text-amber-900">{t("ngo.confirm_pickup_time")}</p>
               <p className="mt-0.5 text-sm leading-relaxed text-amber-800/80">
-                Accepted donations are reserved for your NGO. Use the Contact button to agree on an exact time and address before dispatching your team.
+                {t("ngo.pickup_coordination_description")}
               </p>
             </div>
           </div>
@@ -154,20 +156,20 @@ export default function NGOAcceptedPickups() {
               </div>
               <div>
                 <h3 className="text-[15px] font-semibold tracking-tight text-slate-900 2xl:text-base">
-                  Pickup Schedule
+                  {t("ngo.pickup_schedule")}
                 </h3>
-                <p className="text-xs text-slate-500">Donations you have accepted</p>
+                <p className="text-xs text-slate-500">{t("ngo.accepted_donations_description")}</p>
               </div>
             </CardHeader>
             <Table className="min-w-[820px]" wrapperClassName="rounded-none border-0 border-t shadow-none">
               <TableHeader className="bg-slate-50/80">
                 <TableRow>
-                  <TableHead className={headCell}>Citizen</TableHead>
-                  <TableHead className={headCell}>Area</TableHead>
-                  <TableHead className={headCell}>Meat</TableHead>
-                  <TableHead className={headCell}>Pickup Time</TableHead>
-                  <TableHead className={headCell}>Status</TableHead>
-                  <TableHead align="right" className={headCell}>Action</TableHead>
+                  <TableHead className={headCell}>{t("ngo.citizen")}</TableHead>
+                  <TableHead className={headCell}>{t("dashboard.area")}</TableHead>
+                  <TableHead className={headCell}>{t("ngo.meat")}</TableHead>
+                  <TableHead className={headCell}>{t("ngo.pickup_time")}</TableHead>
+                  <TableHead className={headCell}>{t("common.status")}</TableHead>
+                  <TableHead align="right" className={headCell}>{t("ngo.action")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -189,16 +191,18 @@ export default function NGOAcceptedPickups() {
                       </span>
                     </TableCell>
                     <TableCell className={cellPad}>
-                      <p className="whitespace-nowrap font-semibold tabular-nums text-slate-900">{p.kg} kg</p>
-                      <p className="text-xs text-slate-500">{p.meat}</p>
+                      <p className="whitespace-nowrap font-semibold tabular-nums text-slate-900">
+                        {t("ngo.kilograms", { count: p.kg })}
+                      </p>
+                      <p className="text-xs text-slate-500">{t(`ngo.meat_types.${p.meat.toLowerCase()}`)}</p>
                     </TableCell>
                     <TableCell className={cellPad}>
                       <p className="whitespace-nowrap font-medium tabular-nums text-slate-900">{p.time}</p>
-                      <p className="text-xs text-slate-500">Today</p>
+                      <p className="text-xs text-slate-500">{t("ngo.today")}</p>
                     </TableCell>
                     <TableCell className={cellPad}>
                       <Badge variant={statusVariant[p.status] || "gray"} dot>
-                        {p.status}
+                        {t(`ngo.pickup_status.${p.status.toLowerCase().replaceAll(" ", "_")}`)}
                       </Badge>
                     </TableCell>
                     <TableCell align="right" className={cellPad}>
@@ -208,11 +212,11 @@ export default function NGOAcceptedPickups() {
                         onClick={() => {
                           window.location.href = `tel:${p.phone.replace(/\s/g, "")}`;
                         }}
-                        aria-label={`Contact ${p.citizen}`}
+                        aria-label={t("ngo.contact_citizen", { name: p.citizen })}
                         className="gap-1.5 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
                       >
                         <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-                        Contact
+                        {t("ngo.contact")}
                       </Button>
                     </TableCell>
                   </TableRow>

@@ -1,6 +1,7 @@
 // src/pages/NGODonations.jsx
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import NGOSidebar from "../components/NGOSidebar";
 import {
   Check,
@@ -86,6 +87,7 @@ function DetailRow({ icon: Icon, label, children }) {
 }
 
 export default function NGODonations() {
+  const { t } = useTranslation();
   const [requests, setRequests] = useState(initialRequests);
   const [filter, setFilter] = useState("All");
   const [search, setSearch] = useState("");
@@ -133,15 +135,15 @@ export default function NGODonations() {
                   <HeartHandshake className="h-5 w-5 2xl:h-6 2xl:w-6" aria-hidden="true" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">Donation Requests</h2>
+                  <h2 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">{t("ngo.donation_requests")}</h2>
                   <p className="mt-0.5 text-sm text-emerald-50/75">
-                    Review and respond to meat donation offers from citizens
+                    {t("ngo.review_donation_offers")}
                   </p>
                 </div>
               </div>
               <span className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-emerald-50 ring-1 ring-white/20 backdrop-blur sm:self-auto">
                 <Clock className="h-3.5 w-3.5 text-amber-200" aria-hidden="true" />
-                <span className="tabular-nums">{pending}</span> awaiting response
+                <span className="tabular-nums">{pending}</span> {t("ngo.awaiting_response")}
               </span>
             </div>
           </div>
@@ -152,8 +154,8 @@ export default function NGODonations() {
               <Input
                 leftIcon={Search}
                 type="text"
-                placeholder="Search by citizen, area or ID..."
-                aria-label="Search donation requests"
+                placeholder={t("ngo.search_donations_placeholder")}
+                aria-label={t("ngo.search_donation_requests")}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="shadow-card"
@@ -172,7 +174,7 @@ export default function NGODonations() {
                       : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                   )}
                 >
-                  {f === "All" ? "All Status" : f}
+                  {f === "All" ? t("ngo.all_status") : t(`ngo.status.${f.toLowerCase()}`)}
                   <span className={cn("tabular-nums", filter === f ? "text-white/80" : "text-slate-400")}>
                     {countFor(f)}
                   </span>
@@ -190,11 +192,13 @@ export default function NGODonations() {
                 </div>
                 <div>
                   <h3 className="text-[15px] font-semibold tracking-tight text-slate-900 2xl:text-base">
-                    All Donation Requests
+                    {t("ngo.all_donation_requests")}
                   </h3>
                   <p className="text-xs text-slate-500">
-                    Showing <span className="tabular-nums">{filtered.length}</span> of{" "}
-                    <span className="tabular-nums">{requests.length}</span> requests
+                    {t("ngo.showing_requests", {
+                      shown: filtered.length,
+                      total: requests.length,
+                    })}
                   </p>
                 </div>
               </div>
@@ -202,12 +206,12 @@ export default function NGODonations() {
             <Table className="min-w-[860px]" wrapperClassName="rounded-none border-0 border-t shadow-none">
               <TableHeader className="bg-slate-50/80">
                 <TableRow>
-                  <TableHead className={headCell}>Citizen</TableHead>
-                  <TableHead className={headCell}>Area</TableHead>
-                  <TableHead className={headCell}>Meat</TableHead>
-                  <TableHead className={headCell}>Time</TableHead>
-                  <TableHead className={headCell}>Status</TableHead>
-                  <TableHead align="right" className={headCell}>Action</TableHead>
+                  <TableHead className={headCell}>{t("ngo.citizen")}</TableHead>
+                  <TableHead className={headCell}>{t("dashboard.area")}</TableHead>
+                  <TableHead className={headCell}>{t("ngo.meat")}</TableHead>
+                  <TableHead className={headCell}>{t("ngo.time")}</TableHead>
+                  <TableHead className={headCell}>{t("common.status")}</TableHead>
+                  <TableHead align="right" className={headCell}>{t("ngo.action")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -215,8 +219,8 @@ export default function NGODonations() {
                   <TableEmpty
                     colSpan={6}
                     icon={Inbox}
-                    title="No requests found"
-                    description="Try a different search or status filter"
+                    title={t("ngo.no_requests_found")}
+                    description={t("ngo.try_different_filter")}
                   />
                 ) : (
                   filtered.map((r) => (
@@ -237,16 +241,18 @@ export default function NGODonations() {
                         </span>
                       </TableCell>
                       <TableCell className={cellPad}>
-                        <p className="whitespace-nowrap font-semibold tabular-nums text-slate-900">{r.kg} kg</p>
-                        <p className="text-xs text-slate-500">{r.meat}</p>
+                        <p className="whitespace-nowrap font-semibold tabular-nums text-slate-900">
+                          {t("ngo.kilograms", { count: r.kg })}
+                        </p>
+                        <p className="text-xs text-slate-500">{t(`ngo.meat_types.${r.meat.toLowerCase()}`)}</p>
                       </TableCell>
                       <TableCell className={cellPad}>
                         <p className="whitespace-nowrap font-medium tabular-nums text-slate-900">{r.time}</p>
-                        <p className="text-xs text-slate-500">Today</p>
+                        <p className="text-xs text-slate-500">{t("ngo.today")}</p>
                       </TableCell>
                       <TableCell className={cellPad}>
                         <Badge variant={statusVariant[r.status] || "gray"} dot>
-                          {r.status}
+                          {t(`ngo.status.${r.status.toLowerCase()}`)}
                         </Badge>
                       </TableCell>
                       <TableCell align="right" className={cellPad}>
@@ -259,7 +265,7 @@ export default function NGODonations() {
                                 className="gap-1.5 bg-emerald-600 shadow-sm shadow-emerald-600/20 hover:bg-emerald-700"
                               >
                                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                                Accept
+                                {t("ngo.accept")}
                               </Button>
                               <Button
                                 size="sm"
@@ -268,7 +274,7 @@ export default function NGODonations() {
                                 className="gap-1.5 hover:border-red-300 hover:bg-red-50 hover:text-red-700"
                               >
                                 <X className="h-3.5 w-3.5" aria-hidden="true" />
-                                Decline
+                                {t("ngo.decline")}
                               </Button>
                             </>
                           )}
@@ -276,14 +282,14 @@ export default function NGODonations() {
                             size="sm"
                             variant={r.status === "Pending" ? "ghost" : "outline"}
                             onClick={() => setSelected(r)}
-                            aria-label={`View request from ${r.citizen}`}
+                            aria-label={t("ngo.view_request_from", { name: r.citizen })}
                             className={cn(
                               "gap-1.5",
                               r.status !== "Pending" && "hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
                             )}
                           >
                             <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                            View
+                            {t("ngo.view")}
                           </Button>
                         </div>
                       </TableCell>
@@ -300,8 +306,10 @@ export default function NGODonations() {
       <Modal
         open={Boolean(live)}
         onClose={() => setSelected(null)}
-        title="Donation request"
-        description={live ? `${live.id} — received today at ${live.time}` : undefined}
+        title={t("ngo.donation_request")}
+        description={live
+          ? t("ngo.request_received_description", { id: live.id, time: live.time })
+          : undefined}
         size="md"
       >
         {live && (
@@ -312,28 +320,28 @@ export default function NGODonations() {
                 <div className="min-w-0">
                   <p className="truncate text-base font-semibold text-slate-900">{live.citizen}</p>
                   <Badge variant={statusVariant[live.status] || "gray"} dot className="mt-1">
-                    {live.status}
+                    {t(`ngo.status.${live.status.toLowerCase()}`)}
                   </Badge>
                 </div>
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <DetailRow icon={Phone} label="Phone">
+                <DetailRow icon={Phone} label={t("ngo.phone")}>
                   <span className="tabular-nums">{live.phone}</span>
                 </DetailRow>
-                <DetailRow icon={MapPin} label="Area">
+                <DetailRow icon={MapPin} label={t("dashboard.area")}>
                   {live.area}
                 </DetailRow>
-                <DetailRow icon={Scale} label="Meat">
-                  <span className="tabular-nums">{live.kg} kg</span> — {live.meat}
+                <DetailRow icon={Scale} label={t("ngo.meat")}>
+                  <span className="tabular-nums">{t("ngo.kilograms", { count: live.kg })}</span> — {t(`ngo.meat_types.${live.meat.toLowerCase()}`)}
                 </DetailRow>
-                <DetailRow icon={User} label="Request ID">
+                <DetailRow icon={User} label={t("ngo.request_id")}>
                   <span className="font-mono text-sm">{live.id}</span>
                 </DetailRow>
               </div>
             </ModalBody>
             <ModalFooter>
               <Button variant="outline" onClick={() => setSelected(null)}>
-                Close
+                {t("common.close")}
               </Button>
               {live.status === "Pending" && (
                 <>
@@ -343,14 +351,14 @@ export default function NGODonations() {
                     className="gap-1.5 hover:border-red-300 hover:bg-red-50 hover:text-red-700"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
-                    Decline
+                    {t("ngo.decline")}
                   </Button>
                   <Button
                     onClick={() => updateStatus(live.id, "Accepted")}
                     className="gap-1.5 bg-emerald-600 shadow-sm shadow-emerald-600/20 hover:bg-emerald-700"
                   >
                     <Check className="h-4 w-4" aria-hidden="true" />
-                    Accept
+                    {t("ngo.accept")}
                   </Button>
                 </>
               )}

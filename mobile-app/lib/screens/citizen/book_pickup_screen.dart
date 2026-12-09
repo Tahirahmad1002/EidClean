@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:provider/provider.dart';
+import '../../l10n/app_localizations.dart';
 import '../../providers/auth_provider.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
@@ -121,25 +122,25 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
   final List<Map<String, dynamic>> _wasteTypes = [
     {
       'value': 'mixed',
-      'label': 'Mixed Waste',
+      'label': 'mixedWaste',
       'icon': Icons.delete_outline_rounded,
       'tone': _Tones.emerald,
     },
     {
       'value': 'bones',
-      'label': 'Bones & Skin',
+      'label': 'bonesAndSkin',
       'icon': Icons.set_meal_rounded,
       'tone': _Tones.amber,
     },
     {
       'value': 'blood',
-      'label': 'Blood & Fluid',
+      'label': 'bloodAndFluid',
       'icon': Icons.water_drop_rounded,
       'tone': _Tones.rose,
     },
     {
       'value': 'other',
-      'label': 'Other',
+      'label': 'otherWaste',
       'icon': Icons.inventory_2_rounded,
       'tone': _Tones.blue,
     },
@@ -163,10 +164,11 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
   }
 
   Future<void> _submitRequest() async {
+    final localizations = AppLocalizations.of(context)!;
     if (_locationText.isEmpty || _latitude == null || _longitude == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select your pickup location on map'),
+        SnackBar(
+          content: Text(localizations.requestPickup),
           backgroundColor: AppColors.danger,
         ),
       );
@@ -200,7 +202,7 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
       }
 
       if (userDisplayName.isEmpty) {
-        userDisplayName = auth.user!.email ?? 'Citizen';
+        userDisplayName = auth.user!.email ?? localizations.citizen;
       }
 
       await FirebaseFirestore.instance.collection('pickupRequests').add({
@@ -231,7 +233,7 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
         setState(() => _loading = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error: $e'),
+            content: Text('${AppLocalizations.of(context)!.error}: $e'),
             backgroundColor: AppColors.danger,
           ),
         );
@@ -239,27 +241,55 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
     }
   }
 
-  String _slotName(String slot) {
+  String _slotName(String slot, AppLocalizations localizations) {
+    if (slot.startsWith('Morning')) return localizations.morning;
+    if (slot.startsWith('Afternoon')) return localizations.afternoon;
+    if (slot.startsWith('Evening')) return localizations.evening;
     final i = slot.indexOf('(');
     return i == -1 ? slot : slot.substring(0, i).trim();
   }
 
-  String _slotRange(String slot) {
+  String _slotRange(String slot, AppLocalizations localizations) {
+    if (slot.startsWith('Morning')) return localizations.morningHours;
+    if (slot.startsWith('Afternoon')) return localizations.afternoonHours;
+    if (slot.startsWith('Evening')) return localizations.eveningHours;
     final i = slot.indexOf('(');
     final j = slot.lastIndexOf(')');
     if (i == -1 || j <= i) return '';
     return slot.substring(i + 1, j).trim();
   }
 
-  String _wasteLabel() {
+  String _wasteTypeLabel(String key, AppLocalizations localizations) {
+    switch (key) {
+      case 'mixedWaste':
+        return localizations.mixedWaste;
+      case 'bonesAndSkin':
+        return localizations.bonesAndSkin;
+      case 'bloodAndFluid':
+        return localizations.bloodAndFluid;
+      case 'otherWaste':
+        return localizations.otherWaste;
+      default:
+        return key;
+    }
+  }
+
+  String _wasteLabel(AppLocalizations localizations) {
     for (final t in _wasteTypes) {
-      if (t['value'] == _wasteType) return t['label'] as String;
+      if (t['value'] == _wasteType) {
+        return _wasteTypeLabel(t['label'] as String, localizations);
+      }
     }
     return _wasteType;
   }
 
+  String _animalCountText(AppLocalizations localizations) {
+    return '$_animals ${_animals == 1 ? localizations.animal : localizations.animals}';
+  }
+
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     if (_submitted) return _successScreen();
 
     return AuthSystemUi(
@@ -282,7 +312,7 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
                         _buildInfoCard(),
                         const SizedBox(height: 26),
                         _sectionTitle(
-                          'Pickup Location',
+                          localizations.pickupLocation,
                           Icons.location_on_rounded,
                           _Tones.emerald,
                         ),
@@ -290,7 +320,7 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
                         _buildLocationCard(),
                         const SizedBox(height: 26),
                         _sectionTitle(
-                          'Waste Type',
+                          localizations.wasteType,
                           Icons.delete_outline_rounded,
                           _Tones.rose,
                         ),
@@ -298,7 +328,7 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
                         _buildWasteGrid(),
                         const SizedBox(height: 26),
                         _sectionTitle(
-                          'Number of Animals',
+                          localizations.numberOfAnimals,
                           Icons.pets_rounded,
                           _Tones.amber,
                         ),
@@ -306,7 +336,7 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
                         _buildAnimalsCard(),
                         const SizedBox(height: 26),
                         _sectionTitle(
-                          'Preferred Time Slot',
+                          localizations.schedulePickup,
                           Icons.schedule_rounded,
                           _Tones.blue,
                         ),
@@ -314,10 +344,10 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
                         _buildTimeSlots(),
                         const SizedBox(height: 26),
                         _sectionTitle(
-                          'Additional Notes',
+                          localizations.notes,
                           Icons.edit_note_rounded,
                           _Tones.indigo,
-                          badge: 'Optional',
+                          badge: localizations.optional,
                         ),
                         const SizedBox(height: 12),
                         TextField(
@@ -328,7 +358,7 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
                             fontWeight: FontWeight.w500,
                           ),
                           decoration: _inputDecoration(
-                              'Any special instructions for the driver...'),
+                              localizations.specialInstructionsForDriver),
                         ),
                       ],
                     ),
@@ -383,6 +413,7 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
   }
 
   Widget _buildHero() {
+    final localizations = AppLocalizations.of(context)!;
     final top = MediaQuery.of(context).padding.top;
 
     return Container(
@@ -471,13 +502,13 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
               children: [
                 _buildBackButton(),
                 const SizedBox(height: 18),
-                const AuthHeroChip(
+                AuthHeroChip(
                   icon: Icons.local_shipping_rounded,
-                  label: 'WASTE COLLECTION',
+                  label: localizations.requestPickup,
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Book Pickup',
+                  localizations.requestPickup,
                   style: AppTextStyles.h1.copyWith(
                     color: Colors.white,
                     fontSize: 30,
@@ -489,7 +520,7 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
                 Padding(
                   padding: const EdgeInsets.only(right: 56),
                   child: Text(
-                    'Schedule waste collection from your doorstep',
+                    localizations.scheduleQurbaniPickup,
                     style: AppTextStyles.body.copyWith(
                       color: AuthColors.emerald200.withValues(alpha: 0.85),
                     ),
@@ -506,6 +537,7 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
   }
 
   Widget _buildHeroStrip() {
+    final localizations = AppLocalizations.of(context)!;
     final hasLocation = _locationText.isNotEmpty;
 
     Widget item(IconData icon, String label, String value, {bool ok = false}) {
@@ -568,21 +600,21 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
         children: [
           item(
             Icons.location_on_rounded,
-            'Location',
-            hasLocation ? 'Selected' : 'Not set',
+            localizations.pickupLocation,
+            hasLocation ? localizations.completed : localizations.pending,
             ok: hasLocation,
           ),
           divider(),
           item(
             Icons.pets_rounded,
-            'Animals',
+            localizations.numberOfAnimals,
             '$_animals',
           ),
           divider(),
           item(
             Icons.schedule_rounded,
-            'Slot',
-            _slotName(_timeSlot),
+            localizations.schedulePickup,
+            _slotName(_timeSlot, localizations),
           ),
         ],
       ),
@@ -611,6 +643,7 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
   }
 
   Widget _buildInfoCard() {
+    final localizations = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
@@ -635,7 +668,7 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'Select your location on map and fill other details below.',
+              localizations.pickupInfo,
               style: AppTextStyles.bodySmall.copyWith(
                 color: AuthColors.emerald900,
                 fontWeight: FontWeight.w600,
@@ -649,6 +682,7 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
   }
 
   Widget _buildLocationCard() {
+    final localizations = AppLocalizations.of(context)!;
     final hasLocation = _locationText.isNotEmpty;
     final tone = hasLocation ? _Tones.emerald : _Tones.blue;
 
@@ -718,8 +752,8 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
                       children: [
                         Text(
                           hasLocation
-                              ? 'Location Selected'
-                              : 'Tap to select on map',
+                              ? localizations.completed
+                              : localizations.pickupLocation,
                           style: AppTextStyles.label.copyWith(
                             fontWeight: FontWeight.w800,
                             color: tone.fg,
@@ -825,6 +859,7 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
   }
 
   Widget _buildWasteGrid() {
+    final localizations = AppLocalizations.of(context)!;
     return GridView.count(
       crossAxisCount: 2,
       padding: EdgeInsets.zero,
@@ -887,7 +922,7 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    type['label'] as String,
+                    _wasteTypeLabel(type['label'] as String, localizations),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.label.copyWith(
@@ -912,6 +947,7 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
   }
 
   Widget _buildAnimalsCard() {
+    final localizations = AppLocalizations.of(context)!;
     final tone = _Tones.amber;
 
     return Container(
@@ -939,7 +975,7 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'Animals sacrificed',
+              localizations.numberOfAnimals,
               maxLines: 2,
               style: AppTextStyles.titleMedium.copyWith(
                 fontWeight: FontWeight.w800,
@@ -1033,6 +1069,7 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
   }
 
   Widget _timeSlotTile(String slot, int i) {
+    final localizations = AppLocalizations.of(context)!;
     final selected = _timeSlot == slot;
     final tone = _slotTones[i % _slotTones.length];
     final icon = _slotIcons[i % _slotIcons.length];
@@ -1088,7 +1125,7 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
             ),
             const SizedBox(height: 10),
             Text(
-              _slotName(slot),
+              _slotName(slot, localizations),
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -1100,7 +1137,7 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
             ),
             const SizedBox(height: 2),
             Text(
-              _slotRange(slot),
+              _slotRange(slot, localizations),
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -1118,6 +1155,7 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
   }
 
   Widget _buildSubmitBar() {
+    final localizations = AppLocalizations.of(context)!;
     final bottom = MediaQuery.of(context).padding.bottom;
 
     return Container(
@@ -1152,14 +1190,14 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
             children: [
               _summaryPill(
                 Icons.pets_rounded,
-                '$_animals ${_animals == 1 ? 'animal' : 'animals'}',
+                _animalCountText(localizations),
                 _Tones.amber,
               ),
               const SizedBox(width: 8),
               Flexible(
                 child: _summaryPill(
                   Icons.schedule_rounded,
-                  _slotName(_timeSlot),
+                  _slotName(_timeSlot, localizations),
                   _Tones.blue,
                 ),
               ),
@@ -1167,7 +1205,7 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
               Flexible(
                 child: _summaryPill(
                   Icons.delete_outline_rounded,
-                  _wasteLabel(),
+                  _wasteLabel(localizations),
                   _Tones.emerald,
                 ),
               ),
@@ -1175,7 +1213,7 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
           ),
           const SizedBox(height: 12),
           _GradientCta(
-            label: 'Submit Pickup Request',
+            label: localizations.submit,
             icon: Icons.check_rounded,
             loading: _loading,
             onPressed: _loading ? null : _submitRequest,
@@ -1216,6 +1254,7 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
   }
 
   Widget _successScreen() {
+    final localizations = AppLocalizations.of(context)!;
     final media = MediaQuery.of(context);
     final top = media.padding.top;
     final bottom = media.padding.bottom;
@@ -1318,7 +1357,7 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
                             ),
                             const SizedBox(height: 26),
                             Text(
-                              'Request Submitted!',
+                              localizations.requestSubmitted,
                               textAlign: TextAlign.center,
                               style: AppTextStyles.h1.copyWith(
                                 color: Colors.white,
@@ -1329,7 +1368,7 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
                             ),
                             const SizedBox(height: 10),
                             Text(
-                              'Your pickup request has been submitted successfully. A driver will be assigned to you shortly.',
+                              localizations.requestSubmittedMessage,
                               textAlign: TextAlign.center,
                               style: AppTextStyles.body.copyWith(
                                 color: AuthColors.emerald200
@@ -1397,34 +1436,34 @@ class _BookPickupScreenState extends State<BookPickupScreen> {
                                         children: [
                                           _summaryRow(
                                             Icons.location_on_rounded,
-                                            'PICKUP LOCATION',
+                                            localizations.pickupLocation,
                                             _locationText,
                                             _Tones.emerald,
                                           ),
                                           const SizedBox(height: 10),
                                           _summaryRow(
                                             Icons.delete_outline_rounded,
-                                            'WASTE TYPE',
-                                            _wasteLabel(),
+                                            localizations.wasteType,
+                                            _wasteLabel(localizations),
                                             _Tones.rose,
                                           ),
                                           const SizedBox(height: 10),
                                           _summaryRow(
                                             Icons.pets_rounded,
-                                            'ANIMALS',
+                                            localizations.numberOfAnimals,
                                             '$_animals',
                                             _Tones.amber,
                                           ),
                                           const SizedBox(height: 10),
                                           _summaryRow(
                                             Icons.schedule_rounded,
-                                            'TIME SLOT',
+                                            localizations.schedulePickup,
                                             _timeSlot,
                                             _Tones.blue,
                                           ),
                                           const SizedBox(height: 18),
                                           _GradientCta(
-                                            label: 'Back to Home',
+                                            label: localizations.home,
                                             icon: Icons.home_rounded,
                                             onPressed: () =>
                                                 Navigator.pop(context),

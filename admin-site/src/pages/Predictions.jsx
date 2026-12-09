@@ -1,5 +1,6 @@
 // src/pages/Predictions.jsx
 
+import { useTranslation } from "react-i18next";
 import { useState, useEffect, useMemo } from "react";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "../firebase";
@@ -238,6 +239,7 @@ function KpiCard({ icon: Icon, label, value, sub, tone }) {
 // Main Component
 // --------------------------------------------------------------------
 export default function Predictions() {
+  const { t } = useTranslation();
   const [batchEidDay, setBatchEidDay] = useState(1);
   const [areaFilter, setAreaFilter] = useState("All");
   const [populationFilter, setPopulationFilter] = useState("Any");
@@ -336,7 +338,7 @@ export default function Predictions() {
         console.warn("Could not log batch run:", logError);
       }
     } catch (err) {
-      setBatchError(err.message || "Batch prediction failed.");
+      setBatchError(err.message || t("predictions.batch_failed"));
     } finally {
       setBatchLoading(false);
       setBatchProgress({ done: 0, total: 0 });
@@ -370,7 +372,7 @@ export default function Predictions() {
         console.warn("Could not log prediction:", logError);
       }
     } catch (err) {
-      setError(err.message || "Prediction failed. Please check the API.");
+      setError(err.message || t("predictions.prediction_failed"));
     } finally {
       setLoading(false);
     }
@@ -465,10 +467,10 @@ export default function Predictions() {
                 </div>
                 <div>
                   <h2 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
-                    AI Resource Planning
+                    {t("predictions.title")}
                   </h2>
                   <p className="mt-0.5 text-sm leading-relaxed text-emerald-50/75">
-                    Predict Eid-ul-Adha waste and required resources for Abbottabad
+                    {t("predictions.subtitle")}
                   </p>
                 </div>
               </div>
@@ -492,11 +494,8 @@ export default function Predictions() {
               <Lightbulb className={iconSize} aria-hidden="true" />
             </div>
             <p className="text-sm leading-relaxed text-blue-900/80">
-              <span className="font-semibold text-blue-900">How it works:</span> The RandomForest
-              model predicts Eid-ul-Adha waste from population, housing, Qurbani participation,
-              area type and Eid day. The backend then converts predicted waste into required trucks,
-              workers and bins using configurable capacity rules. Choose a set of localities and run
-              the model in one click.
+              <span className="font-semibold text-blue-900">{t("predictions.how_it_works")}</span>{" "}
+              {t("predictions.how_it_works_description")}
             </p>
           </div>
 
@@ -510,12 +509,12 @@ export default function Predictions() {
                 </div>
                 <div>
                   <h3 className="text-base font-semibold tracking-tight text-slate-900">
-                    Batch Planning
+                    {t("predictions.batch_planning")}
                   </h3>
                   <p className="mt-0.5 text-sm text-slate-500">
                     {showAll
-                      ? `Showing all ${LOCALITIES.length} localities from PBS Census 2023`
-                      : `Quick view: ${featuredCount} key localities`}
+                      ? t("predictions.showing_all_localities", { count: LOCALITIES.length })
+                      : t("predictions.quick_view_localities", { count: featuredCount })}
                   </p>
                 </div>
               </div>
@@ -535,12 +534,14 @@ export default function Predictions() {
                   )}
                 >
                   {showAll ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  {showAll ? "Show featured 20" : `Show all ${LOCALITIES.length}`}
+                  {showAll
+                    ? t("predictions.show_featured", { count: featuredCount })
+                    : t("predictions.show_all", { count: LOCALITIES.length })}
                 </button>
 
                 <div className="inline-flex h-10 items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 shadow-sm">
                   <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Eid Day
+                    {t("predictions.eid_day")}
                   </span>
                   <div className="flex items-center gap-1">
                     {[1, 2, 3].map((d) => (
@@ -573,7 +574,7 @@ export default function Predictions() {
                   />
                   <input
                     type="text"
-                    placeholder={`Search ${LOCALITIES.length} localities by name...`}
+                    placeholder={t("predictions.search_localities", { count: LOCALITIES.length })}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/60 pl-11 pr-11 text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 hover:bg-white focus:border-emerald-400 focus:bg-white focus:ring-4 focus:ring-emerald-500/10"
@@ -596,13 +597,13 @@ export default function Predictions() {
               <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
                 <div className="flex items-center gap-3">
                   <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Area Type
+                    {t("predictions.area_type")}
                   </span>
                   <div className="inline-flex items-center gap-1 rounded-xl bg-white p-1 shadow-sm ring-1 ring-slate-200">
                     {[
-                      { v: "All", l: "All" },
-                      { v: "Rural", l: "Rural" },
-                      { v: "Urban", l: "Urban" },
+                      { v: "All", l: t("predictions.all") },
+                      { v: "Rural", l: t("predictions.rural") },
+                      { v: "Urban", l: t("predictions.urban") },
                     ].map((o) => (
                       <button
                         key={o.v}
@@ -623,14 +624,14 @@ export default function Predictions() {
 
                 <div className="flex items-center gap-3">
                   <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Population
+                    {t("predictions.population")}
                   </span>
                   <div className="inline-flex items-center gap-1 rounded-xl bg-white p-1 shadow-sm ring-1 ring-slate-200">
                     {[
-                      { v: "Any", l: "Any" },
-                      { v: "Small", l: "Under 5k" },
-                      { v: "Medium", l: "5k–20k" },
-                      { v: "Large", l: "Over 20k" },
+                      { v: "Any", l: t("predictions.any") },
+                      { v: "Small", l: t("predictions.under_5k") },
+                      { v: "Medium", l: t("predictions.5k_to_20k") },
+                      { v: "Large", l: t("predictions.over_20k") },
                     ].map((o) => (
                       <button
                         key={o.v}
@@ -656,7 +657,7 @@ export default function Predictions() {
                     className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-slate-500 transition-colors hover:bg-white hover:text-slate-900"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
-                    Clear filters
+                    {t("predictions.clear_filters")}
                   </button>
                 )}
               </div>
@@ -673,12 +674,12 @@ export default function Predictions() {
                     <span className="text-lg font-bold tabular-nums text-slate-900">
                       {selectedCount}
                     </span>
-                    <span className="text-sm text-slate-400">of</span>
+                    <span className="text-sm text-slate-400">{t("predictions.of")}</span>
                     <span className="text-sm font-semibold tabular-nums text-slate-500">
                       {totalFilteredCount}
                     </span>
                     <span className="text-sm text-slate-500">
-                      {showAll ? "matching" : "featured"} selected
+                      {t(showAll ? "predictions.matching_selected" : "predictions.featured_selected")}
                     </span>
                   </div>
                   <div className="mt-0.5 flex items-center gap-2 text-xs">
@@ -693,7 +694,7 @@ export default function Predictions() {
                           : "text-emerald-700 hover:text-emerald-800 hover:underline"
                       )}
                     >
-                      Select all
+                      {t("predictions.select_all")}
                     </button>
                     <span className="text-slate-300">·</span>
                     <button
@@ -707,7 +708,7 @@ export default function Predictions() {
                           : "text-slate-600 hover:text-slate-800 hover:underline"
                       )}
                     >
-                      Clear all
+                      {t("predictions.clear_all")}
                     </button>
                   </div>
                 </div>
@@ -722,13 +723,16 @@ export default function Predictions() {
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                     {batchProgress.total > 0
-                      ? `Predicting ${batchProgress.done} of ${batchProgress.total}...`
-                      : `Predicting ${selectedCount}...`}
+                      ? t("predictions.predicting_progress", {
+                          done: batchProgress.done,
+                          total: batchProgress.total,
+                        })
+                      : t("predictions.predicting_count", { count: selectedCount })}
                   </>
                 ) : (
                   <>
                     <Sparkles className="h-4 w-4" aria-hidden="true" />
-                    Run Predictions
+                    {t("predictions.run_predictions")}
                     <span className="rounded-md bg-white/25 px-2 py-0.5 text-xs font-bold tabular-nums">
                       {selectedCount}
                     </span>
@@ -761,30 +765,30 @@ export default function Predictions() {
             >
               <KpiCard
                 icon={Gauge}
-                label="Total Waste"
+                label={t("predictions.total_waste")}
                 value={`${(totalWaste / 1000).toFixed(1)} t`}
                 sub={`${totalWaste.toLocaleString(undefined, { maximumFractionDigits: 0 })} kg`}
                 tone="slate"
               />
               <KpiCard
                 icon={Truck}
-                label="Trucks"
+                label={t("predictions.trucks")}
                 value={totalTrucks}
-                sub="Required total"
+                sub={t("predictions.required_total")}
                 tone="amber"
               />
               <KpiCard
                 icon={HardHat}
-                label="Workers"
+                label={t("predictions.workers")}
                 value={totalWorkers}
-                sub="Required total"
+                sub={t("predictions.required_total")}
                 tone="sky"
               />
               <KpiCard
                 icon={Trash2}
-                label="Bins"
+                label={t("predictions.bins")}
                 value={totalBins}
-                sub="Required total"
+                sub={t("predictions.required_total")}
                 tone="emerald"
               />
             </div>
@@ -801,9 +805,13 @@ export default function Predictions() {
                     <MapPin className={iconSize} aria-hidden="true" />
                   </div>
                   <div>
-                    <h3 className={cardTitle}>Predicted needs per locality</h3>
+                    <h3 className={cardTitle}>{t("predictions.predicted_needs_per_locality")}</h3>
                     <p className={cardSub}>
-                      {batchSucceeded.length} of {batchResults.length} predictions succeeded · Eid Day {batchEidDay}
+                      {t("predictions.predictions_succeeded", {
+                        succeeded: batchSucceeded.length,
+                        total: batchResults.length,
+                        day: batchEidDay,
+                      })}
                     </p>
                   </div>
                 </div>
@@ -815,7 +823,7 @@ export default function Predictions() {
                   className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 shadow-sm transition-all hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 2xl:h-9 2xl:px-3.5"
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                  Export CSV
+                  {t("predictions.export_csv")}
                 </button>
               </CardHeader>
 
@@ -823,13 +831,13 @@ export default function Predictions() {
                 <Table wrapperClassName="rounded-none border-0 border-t shadow-none">
                   <TableHeader className="sticky top-0 z-10 bg-slate-50/95 backdrop-blur">
                     <TableRow>
-                      <TableHead className={headPad}>Locality</TableHead>
-                      <TableHead className={cn(headPad, "text-right")}>Population</TableHead>
-                      <TableHead className={cn(headPad, "text-right")}>Predicted Waste</TableHead>
-                      <TableHead className={headPad}>Priority</TableHead>
-                      <TableHead className={cn(headPad, "text-right")}>Trucks</TableHead>
-                      <TableHead className={cn(headPad, "text-right")}>Workers</TableHead>
-                      <TableHead className={cn(headPad, "text-right")}>Bins</TableHead>
+                      <TableHead className={headPad}>{t("predictions.locality")}</TableHead>
+                      <TableHead className={cn(headPad, "text-right")}>{t("predictions.population")}</TableHead>
+                      <TableHead className={cn(headPad, "text-right")}>{t("predictions.predicted_waste")}</TableHead>
+                      <TableHead className={headPad}>{t("predictions.priority")}</TableHead>
+                      <TableHead className={cn(headPad, "text-right")}>{t("predictions.trucks")}</TableHead>
+                      <TableHead className={cn(headPad, "text-right")}>{t("predictions.workers")}</TableHead>
+                      <TableHead className={cn(headPad, "text-right")}>{t("predictions.bins")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -854,7 +862,9 @@ export default function Predictions() {
                               {l.population.toLocaleString()}
                             </TableCell>
                             <TableCell className={cellPad} colSpan={5}>
-                              <span className="text-xs font-medium text-red-600">Failed: {r.error}</span>
+                              <span className="text-xs font-medium text-red-600">
+                                {t("predictions.failed")}: {r.error}
+                              </span>
                             </TableCell>
                           </TableRow>
                         );
@@ -875,7 +885,7 @@ export default function Predictions() {
                           </TableCell>
                           <TableCell className={cellPad}>
                             <Badge variant={priorityVariant[priority]} dot>
-                              {priority}
+                              {t(`predictions.priority_levels.${priority.toLowerCase()}`)}
                             </Badge>
                           </TableCell>
                           <TableCell className={cn(cellPad, "text-right tabular-nums text-slate-700")}>
@@ -917,12 +927,12 @@ export default function Predictions() {
                   </div>
                   <div>
                     <h3 className={cardTitle}>
-                      Matching localities
+                      {t("predictions.matching_localities")}
                       <span className="ml-2 rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-slate-600 ring-1 ring-slate-200/70">
                         {totalFilteredCount}
                       </span>
                     </h3>
-                    <p className={cardSub}>Uncheck any locality you do not want to include</p>
+                    <p className={cardSub}>{t("predictions.locality_picker_description")}</p>
                   </div>
                 </div>
               </CardHeader>
@@ -967,53 +977,53 @@ export default function Predictions() {
                     <Users className={iconSize} aria-hidden="true" />
                   </div>
                   <div>
-                    <h3 className={cardTitle}>Single Area Prediction</h3>
-                    <p className={cardSub}>Run the model for one custom locality</p>
+                    <h3 className={cardTitle}>{t("predictions.single_prediction")}</h3>
+                    <p className={cardSub}>{t("predictions.single_prediction_description")}</p>
                   </div>
                 </div>
-                <Badge variant="gray">Advanced</Badge>
+                <Badge variant="gray">{t("predictions.advanced")}</Badge>
               </CardHeader>
               <CardBody className={cardBodyPad}>
                 <form onSubmit={handleManualPredict} className="space-y-4 2xl:space-y-5">
                   <Input
-                    label="Population"
+                    label={t("predictions.population")}
                     leftIcon={Users}
                     type="number"
                     required
-                    placeholder="e.g. 5000"
+                    placeholder={t("predictions.population_placeholder")}
                     value={form.population}
                     onChange={(e) => setForm({ ...form, population: e.target.value })}
                   />
                   <Input
-                    label="Housing Units"
+                    label={t("predictions.housing")}
                     leftIcon={Building2}
                     type="number"
                     required
-                    placeholder="e.g. 900"
+                    placeholder={t("predictions.housing_placeholder")}
                     value={form.housing}
                     onChange={(e) => setForm({ ...form, housing: e.target.value })}
                   />
                   <Input
-                    label="Participation Rate (0 to 1)"
+                    label={t("predictions.participation_rate")}
                     leftIcon={Gauge}
                     type="number"
                     step="0.01"
                     min="0"
                     max="1"
                     required
-                    placeholder="e.g. 0.28"
+                    placeholder={t("predictions.participation_placeholder")}
                     value={form.participation_rate}
                     onChange={(e) => setForm({ ...form, participation_rate: e.target.value })}
                   />
 
                   <div>
                     <label className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                      Area Type
+                      {t("predictions.area_type")}
                     </label>
                     <Segmented
                       options={[
-                        { value: "Rural", label: "Rural" },
-                        { value: "Urban", label: "Urban" },
+                        { value: "Rural", label: t("predictions.rural") },
+                        { value: "Urban", label: t("predictions.urban") },
                       ]}
                       value={form.area_type}
                       onChange={(v) => setForm({ ...form, area_type: v })}
@@ -1022,13 +1032,13 @@ export default function Predictions() {
 
                   <div>
                     <label className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                      Eid Day
+                      {t("predictions.eid_day")}
                     </label>
                     <Segmented
                       options={[
-                        { value: 1, label: "Day 1" },
-                        { value: 2, label: "Day 2" },
-                        { value: 3, label: "Day 3" },
+                        { value: 1, label: t("predictions.day_number", { day: 1 }) },
+                        { value: 2, label: t("predictions.day_number", { day: 2 }) },
+                        { value: 3, label: t("predictions.day_number", { day: 3 }) },
                       ]}
                       value={form.eid_day}
                       onChange={(v) => setForm({ ...form, eid_day: v })}
@@ -1050,12 +1060,12 @@ export default function Predictions() {
                     {loading ? (
                       <>
                         <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                        Predicting...
+                        {t("predictions.predicting")}
                       </>
                     ) : (
                       <>
                         <Bot className="h-4 w-4" aria-hidden="true" />
-                        Test Prediction
+                        {t("predictions.test_prediction")}
                       </>
                     )}
                   </button>
@@ -1070,8 +1080,8 @@ export default function Predictions() {
                     <CheckCircle2 className={iconSize} aria-hidden="true" />
                   </div>
                   <div>
-                    <h4 className={cardTitle}>Prediction Result</h4>
-                    <p className={cardSub}>Model output for the custom locality</p>
+                    <h4 className={cardTitle}>{t("predictions.result")}</h4>
+                    <p className={cardSub}>{t("predictions.result_description")}</p>
                   </div>
                 </CardHeader>
                 <CardBody className={cardBodyPad}>
@@ -1082,10 +1092,10 @@ export default function Predictions() {
                     )}
                   >
                     <p className="text-[11px] font-semibold uppercase tracking-wider opacity-80">
-                      Priority Level
+                      {t("predictions.priority")}
                     </p>
                     <p className="mt-1 text-3xl font-semibold tracking-tight 2xl:text-4xl">
-                      {result.priority}
+                      {t(`predictions.priority_levels.${result.priority.toLowerCase()}`)}
                     </p>
                   </div>
 
@@ -1094,12 +1104,12 @@ export default function Predictions() {
                       {
                         icon: Gauge,
                         tone: "text-slate-500",
-                        label: "Predicted Waste",
+                        label: t("predictions.predicted_waste"),
                         value: formatWaste(result.waste_kg),
                       },
-                      { icon: HardHat, tone: "text-sky-500", label: "Workers Needed", value: result.workers },
-                      { icon: Trash2, tone: "text-emerald-500", label: "Bins Needed", value: result.bins },
-                      { icon: Truck, tone: "text-amber-500", label: "Trucks Needed", value: result.trucks },
+                      { icon: HardHat, tone: "text-sky-500", label: t("predictions.workers_needed"), value: result.workers },
+                      { icon: Trash2, tone: "text-emerald-500", label: t("predictions.bins_needed"), value: result.bins },
+                      { icon: Truck, tone: "text-amber-500", label: t("predictions.trucks_needed"), value: result.trucks },
                     ].map((row) => (
                       <div
                         key={row.label}
@@ -1122,8 +1132,8 @@ export default function Predictions() {
                     <Info className={iconSize} aria-hidden="true" />
                   </div>
                   <div>
-                    <h4 className={cardTitle}>Prediction Result</h4>
-                    <p className={cardSub}>Waiting for input</p>
+                    <h4 className={cardTitle}>{t("predictions.result")}</h4>
+                    <p className={cardSub}>{t("predictions.waiting_for_input")}</p>
                   </div>
                 </CardHeader>
                 <CardBody className={cn(cardBodyPad, "flex items-center justify-center py-10 2xl:py-14")}>
@@ -1131,9 +1141,9 @@ export default function Predictions() {
                     <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-slate-50 to-slate-100 text-slate-400 ring-1 ring-slate-200">
                       <Info className="h-6 w-6" aria-hidden="true" />
                     </div>
-                    <p className="mt-3 text-sm font-medium text-slate-600">No prediction yet</p>
+                    <p className="mt-3 text-sm font-medium text-slate-600">{t("predictions.no_prediction_yet")}</p>
                     <p className="mt-1 text-xs text-slate-400">
-                      Fill the form and click Test Prediction
+                      {t("predictions.fill_form_instruction")}
                     </p>
                   </div>
                 </CardBody>
