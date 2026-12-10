@@ -333,5 +333,14 @@
   "@pickupCount": {
     "placeholders": { "count": { "type": "int" } }
   },
-  "optimizeRoute": "راستہ بہتر کریں"
+  "optimizeRoute": "راستہ بہتر کریں",
+"welcomeBackUser": "خوش آمدید، {name}",
+"eidMubarakKeepClean": "عید مبارک! آج ایبٹ آباد کو صاف رکھیں",
+"continueWhereLeftOff": "جہاں سے آپ نے چھوڑا تھا وہیں سے جاری رکھیں — اگلا پک اپ منتظر ہے",
+"continueRoute": "راستہ جاری رکھیں",
+"tasksDetails": "کام کی تفصیلات",
+"yourAssignedPickups": "آپ کے تفویض کردہ پک اپس",
+"done": "مکمل",
+"total": "کل",
+"startPickup": "پک اپ شروع کریں"
 }

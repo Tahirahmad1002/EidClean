@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
+import '../../main.dart';
 import '../../providers/auth_provider.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
@@ -14,7 +15,6 @@ import '../auth/login_screen.dart';
 import 'driver_task_detail.dart';
 import 'optimize_route_screen.dart';
 import 'active_route_screen.dart';
-import '../../../main.dart';
 
 // ─── TINTS ───────────────────────────────────────────────────────────
 
@@ -112,7 +112,6 @@ class _DriverHomeState extends State<DriverHome> {
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: _currentIndex == 0 ? const _DashboardTab() : const _ProfileTab(),
@@ -121,7 +120,6 @@ class _DriverHomeState extends State<DriverHome> {
   }
 
   Widget _buildBottomBar() {
-    final localizations = AppLocalizations.of(context)!;
     const radius = BorderRadius.vertical(top: Radius.circular(28));
 
     return Container(
@@ -158,16 +156,16 @@ class _DriverHomeState extends State<DriverHome> {
           indicatorShape: const StadiumBorder(),
           height: 70,
           labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          destinations: [
+          destinations: const [
             NavigationDestination(
               icon: Icon(Icons.dashboard_outlined),
               selectedIcon: Icon(Icons.dashboard_rounded),
-              label: localizations.home,
+              label: 'Dashboard',
             ),
             NavigationDestination(
               icon: Icon(Icons.person_outline_rounded),
               selectedIcon: Icon(Icons.person_rounded),
-              label: localizations.profile,
+              label: 'Profile',
             ),
           ],
         ),
@@ -327,7 +325,6 @@ class _DashboardTabState extends State<_DashboardTab> {
   }
 
   void _showReoptimizeDialog() {
-    final localizations = AppLocalizations.of(context)!;
     showDialog(
       context: context,
       builder: (ctx) => Dialog(
@@ -362,7 +359,7 @@ class _DashboardTabState extends State<_DashboardTab> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      localizations.activeRequests,
+                      'Route Update Available',
                       style: AppTextStyles.titleLarge.copyWith(
                         fontWeight: FontWeight.w800,
                         color: AppColors.slate900,
@@ -373,7 +370,7 @@ class _DashboardTabState extends State<_DashboardTab> {
               ),
               const SizedBox(height: 14),
               Text(
-                localizations.recentActivity,
+                'A pickup was completed. Optimize the remaining route for the best sequence?',
                 style: AppTextStyles.body.copyWith(
                   color: AppColors.slate600,
                   height: 1.45,
@@ -397,7 +394,7 @@ class _DashboardTabState extends State<_DashboardTab> {
                           border: Border.all(color: _Tones.slate.border),
                         ),
                         child: Text(
-                          localizations.cancel,
+                          'Later',
                           style: AppTextStyles.button.copyWith(
                             color: _Tones.slate.fg,
                             fontSize: 14.5,
@@ -410,7 +407,7 @@ class _DashboardTabState extends State<_DashboardTab> {
                   Expanded(
                     flex: 6 ~/ 5 + 1,
                     child: _ToneButton(
-                      label: localizations.submit,
+                      label: 'Optimize Now',
                       icon: Icons.auto_awesome_rounded,
                       tone: _Tones.emerald,
                       onTap: () {
@@ -431,7 +428,6 @@ class _DashboardTabState extends State<_DashboardTab> {
   // ─── ACTIONS ──────────────────────────────────
 
   Future<void> _generateRoute() async {
-    final localizations = AppLocalizations.of(context)!;
     final result = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
@@ -441,8 +437,8 @@ class _DashboardTabState extends State<_DashboardTab> {
     if (result == true && mounted) {
       setState(() => _isRouteOptimized = true);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(localizations.activeRequests),
+        const SnackBar(
+          content: Text('Route accepted — follow the sequence'),
           backgroundColor: AppColors.primary,
           behavior: SnackBarBehavior.floating,
         ),
@@ -483,7 +479,7 @@ class _DashboardTabState extends State<_DashboardTab> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildHeader(auth),
+                  _buildHeader(auth, localizations),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(
                       AppSpacing.lg,
@@ -499,8 +495,8 @@ class _DashboardTabState extends State<_DashboardTab> {
                         _Reveal(
                           index: 4,
                           child: _sectionHeader(
-                            localizations.activeRequests,
-                            localizations.myRequests,
+                            localizations.tasksDetails,
+                            localizations.yourAssignedPickups,
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -560,7 +556,10 @@ class _DashboardTabState extends State<_DashboardTab> {
 
   // ─── HEADER ───────────────────────────────────
 
-  Widget _buildHeader(AuthProvider auth) {
+  Widget _buildHeader(
+    AuthProvider auth,
+    AppLocalizations localizations,
+  ) {
     final top = MediaQuery.of(context).padding.top;
 
     return Column(
@@ -568,7 +567,7 @@ class _DashboardTabState extends State<_DashboardTab> {
         Stack(
           clipBehavior: Clip.none,
           children: [
-            _buildHero(top),
+            _buildHero(top, localizations),
             Positioned(
               left: AppSpacing.lg,
               right: AppSpacing.lg,
@@ -582,8 +581,7 @@ class _DashboardTabState extends State<_DashboardTab> {
     );
   }
 
-  Widget _buildHero(double top) {
-    final localizations = AppLocalizations.of(context)!;
+  Widget _buildHero(double top, AppLocalizations localizations) {
     return Container(
       width: double.infinity,
       clipBehavior: Clip.antiAlias,
@@ -685,11 +683,42 @@ class _DashboardTabState extends State<_DashboardTab> {
                     ),
                     const Spacer(),
                     IconButton(
-                      icon: const Icon(Icons.language, color: Colors.white),
-                      tooltip: localizations.language,
-                      onPressed: () => _showLanguageSheet(localizations),
+                      icon: const Icon(Icons.language),
+                      onPressed: () {
+                        showModalBottomSheet(
+                          context: context,
+                          builder: (BuildContext context) {
+                            return SafeArea(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  ListTile(
+                                    title: Text(localizations.english),
+                                    onTap: () {
+                                      EidCleanApp.setLocale(
+                                        context,
+                                        const Locale('en'),
+                                      );
+                                      Navigator.pop(context);
+                                    },
+                                  ),
+                                  ListTile(
+                                    title: Text(localizations.urdu),
+                                    onTap: () {
+                                      EidCleanApp.setLocale(
+                                        context,
+                                        const Locale('ur'),
+                                      );
+                                      Navigator.pop(context);
+                                    },
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        );
+                      },
                     ),
-                    const SizedBox(width: 8),
                     _circleIcon(Icons.notifications_none_rounded),
                   ],
                 ),
@@ -708,7 +737,7 @@ class _DashboardTabState extends State<_DashboardTab> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '${localizations.welcome}, ${_driverName ?? 'Driver'}!',
+                        localizations.welcomeBackUser(_driverName ?? 'Driver'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.h1.copyWith(
@@ -750,51 +779,6 @@ class _DashboardTabState extends State<_DashboardTab> {
     );
   }
 
-  void _showLanguageSheet(AppLocalizations localizations) {
-    showModalBottomSheet<void>(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (BuildContext sheetContext) {
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Text(
-                  localizations.language,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              ListTile(
-                leading: const Icon(Icons.check, color: Colors.green),
-                title: Text(localizations.english),
-                onTap: () {
-                  EidCleanApp.setLocale(context, const Locale('en'));
-                  Navigator.pop(sheetContext);
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.check, color: Colors.green),
-                title: Text(localizations.urdu),
-                onTap: () {
-                  EidCleanApp.setLocale(context, const Locale('ur'));
-                  Navigator.pop(sheetContext);
-                },
-              ),
-              const SizedBox(height: 20),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
   Widget _circleIcon(IconData icon) {
     return Container(
       width: 42,
@@ -811,7 +795,6 @@ class _DashboardTabState extends State<_DashboardTab> {
   // ─── STATS ────────────────────────────────────
 
   Widget _buildStatsRow(AuthProvider auth) {
-    final localizations = AppLocalizations.of(context)!;
     return SizedBox(
       height: _statsHeight,
       child: StreamBuilder<QuerySnapshot>(
@@ -820,6 +803,7 @@ class _DashboardTabState extends State<_DashboardTab> {
             .where('driverId', isEqualTo: auth.user?.uid)
             .snapshots(),
         builder: (context, snapshot) {
+          final localizations = AppLocalizations.of(context)!;
           int? total;
           int? pending;
           int? done;
@@ -850,7 +834,7 @@ class _DashboardTabState extends State<_DashboardTab> {
                 child: _Reveal(
                   index: 0,
                   child: _StatCard(
-                    label: localizations.activeRequests,
+                    label: localizations.total,
                     value: total,
                     icon: Icons.list_alt_rounded,
                     tone: _Tones.indigo,
@@ -862,7 +846,7 @@ class _DashboardTabState extends State<_DashboardTab> {
                 child: _Reveal(
                   index: 1,
                   child: _StatCard(
-                    label: localizations.pending,
+                    label: 'Pending',
                     value: pending,
                     icon: Icons.hourglass_top_rounded,
                     tone: _Tones.amber,
@@ -874,7 +858,7 @@ class _DashboardTabState extends State<_DashboardTab> {
                 child: _Reveal(
                   index: 2,
                   child: _StatCard(
-                    label: localizations.completed,
+                    label: localizations.done,
                     value: done,
                     icon: Icons.check_circle_rounded,
                     tone: _Tones.emerald,
@@ -996,7 +980,7 @@ class _DashboardTabState extends State<_DashboardTab> {
                               ),
                               const SizedBox(width: 6),
                               Text(
-                                '${localizations.activeRequests}: $remaining',
+                                '$remaining left',
                                 style: AppTextStyles.labelSmall.copyWith(
                                   color: Colors.white,
                                   fontWeight: FontWeight.w800,
@@ -1010,8 +994,8 @@ class _DashboardTabState extends State<_DashboardTab> {
                   const SizedBox(height: 16),
                   Text(
                     _isRouteOptimized
-                        ? localizations.activeRequests
-                        : localizations.qurbaniCalculator,
+                        ? localizations.activeRoute
+                        : 'AI Route Optimization',
                     style: AppTextStyles.h2.copyWith(
                       color: Colors.white,
                       fontWeight: FontWeight.w800,
@@ -1021,8 +1005,8 @@ class _DashboardTabState extends State<_DashboardTab> {
                   const SizedBox(height: 4),
                   Text(
                     _isRouteOptimized
-                        ? localizations.activeRequests
-                        : localizations.requestPickup,
+                        ? localizations.continueWhereLeftOff
+                        : 'Get the fastest route for all pickups today',
                     style: AppTextStyles.body.copyWith(
                       color: Colors.white.withValues(alpha: 0.9),
                     ),
@@ -1062,8 +1046,8 @@ class _DashboardTabState extends State<_DashboardTab> {
                         const SizedBox(width: 8),
                         Text(
                           _isRouteOptimized
-                              ? localizations.requestPickup
-                              : localizations.requestPickup,
+                              ? localizations.continueRoute
+                              : 'Generate Optimized Route',
                           style: AppTextStyles.button.copyWith(
                             color: AuthColors.emerald950,
                             fontSize: 14.5,
@@ -1084,19 +1068,20 @@ class _DashboardTabState extends State<_DashboardTab> {
   // ─── FILTERS ──────────────────────────────────
 
   Widget _buildFilterChips() {
-    final localizations = AppLocalizations.of(context)!;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       physics: const BouncingScrollPhysics(),
       child: Row(
         children: [
-          _filterChip(localizations.viewAll, 'all', Icons.apps_rounded),
+          _filterChip('All', 'all', Icons.apps_rounded),
+          const SizedBox(width: 8),
+          _filterChip('Pending', 'assigned', Icons.hourglass_top_rounded),
           const SizedBox(width: 8),
           _filterChip(
-              localizations.pending, 'assigned', Icons.hourglass_top_rounded),
-          const SizedBox(width: 8),
-          _filterChip(
-              localizations.completed, 'completed', Icons.check_circle_rounded),
+            AppLocalizations.of(context)!.done,
+            'completed',
+            Icons.check_circle_rounded,
+          ),
         ],
       ),
     );
@@ -1151,7 +1136,6 @@ class _DashboardTabState extends State<_DashboardTab> {
   // ─── TASK LIST ────────────────────────────────
 
   Widget _buildTaskList(AuthProvider auth) {
-    final localizations = AppLocalizations.of(context)!;
     return StreamBuilder<QuerySnapshot>(
       stream: FirebaseFirestore.instance
           .collection('pickupRequests')
@@ -1171,7 +1155,7 @@ class _DashboardTabState extends State<_DashboardTab> {
           return _messageCard(
             Icons.error_outline_rounded,
             _Tones.rose,
-            localizations.status,
+            'Error loading tasks',
             '${snapshot.error}',
           );
         }
@@ -1210,15 +1194,15 @@ class _DashboardTabState extends State<_DashboardTab> {
           });
 
         if (filteredDocs.isEmpty) {
-          String message = localizations.noActiveRequests;
-          if (_filter == 'assigned') message = localizations.noActiveRequests;
-          if (_filter == 'completed') message = localizations.noActiveRequests;
+          String message = 'No tasks';
+          if (_filter == 'assigned') message = 'No pending tasks';
+          if (_filter == 'completed') message = 'No completed tasks';
 
           return _messageCard(
             Icons.assignment_turned_in_rounded,
             _Tones.emerald,
             message,
-            localizations.recentActivity,
+            'New assignments will show up here.',
           );
         }
 
@@ -1481,9 +1465,8 @@ class _DashboardTabState extends State<_DashboardTab> {
                 const SizedBox(height: 14),
                 if (!isCompleted)
                   _ToneButton(
-                    label: isActive
-                        ? localizations.requestPickup
-                        : localizations.requestPickup,
+                    label:
+                        isActive ? 'Continue Task' : localizations.startPickup,
                     icon: isActive
                         ? Icons.play_arrow_rounded
                         : Icons.local_shipping_rounded,
@@ -1587,18 +1570,17 @@ class _DashboardTabState extends State<_DashboardTab> {
   }
 
   String _statusLabel(String status) {
-    final localizations = AppLocalizations.of(context)!;
     switch (status) {
       case 'assigned':
-        return localizations.assigned;
+        return 'Assigned';
       case 'on_the_way':
-        return localizations.status;
+        return 'On the way';
       case 'arrived':
-        return localizations.status;
+        return 'Arrived';
       case 'completed':
-        return localizations.completed;
+        return 'Completed';
       default:
-        return localizations.pending;
+        return 'Pending';
     }
   }
 
@@ -1726,7 +1708,6 @@ class _ProfileTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
     final auth = context.watch<AuthProvider>();
     final user = auth.user;
     final top = MediaQuery.of(context).padding.top;
@@ -1762,18 +1743,18 @@ class _ProfileTab extends StatelessWidget {
             physics: const BouncingScrollPhysics(),
             child: Column(
               children: [
-                _buildHero(context, top, user?.displayName ?? 'Driver',
+                _buildHero(top, user?.displayName ?? 'Driver',
                     user?.email ?? 'driver@eidclean.com'),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 22, 20, 32),
                   child: Column(
                     children: [
-                      _Reveal(index: 0, child: _buildStatsCard(context)),
+                      _Reveal(index: 0, child: _buildStatsCard()),
                       const SizedBox(height: 28),
                       _Reveal(
                         index: 1,
                         child: _ToneButton(
-                          label: localizations.logout,
+                          label: 'Logout',
                           icon: Icons.logout_rounded,
                           tone: _Tones.rose,
                           height: 54,
@@ -1802,9 +1783,7 @@ class _ProfileTab extends StatelessWidget {
     );
   }
 
-  Widget _buildHero(
-      BuildContext context, double top, String name, String email) {
-    final localizations = AppLocalizations.of(context)!;
+  Widget _buildHero(double top, String name, String email) {
     return Container(
       width: double.infinity,
       clipBehavior: Clip.antiAlias,
@@ -1879,11 +1858,11 @@ class _ProfileTab extends StatelessWidget {
             padding: EdgeInsets.fromLTRB(20, top + 14, 20, 28),
             child: Column(
               children: [
-                Align(
+                const Align(
                   alignment: Alignment.centerLeft,
                   child: AuthHeroChip(
                     icon: Icons.badge_rounded,
-                    label: localizations.profile,
+                    label: 'DRIVER PROFILE',
                   ),
                 ),
                 const SizedBox(height: 22),
@@ -1915,9 +1894,9 @@ class _ProfileTab extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                AuthHeroChip(
+                const AuthHeroChip(
                   icon: Icons.local_shipping_rounded,
-                  label: localizations.profile,
+                  label: 'DRIVER',
                 ),
               ],
             ),
@@ -1927,8 +1906,7 @@ class _ProfileTab extends StatelessWidget {
     );
   }
 
-  Widget _buildStatsCard(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
+  Widget _buildStatsCard() {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
       clipBehavior: Clip.antiAlias,
@@ -1952,14 +1930,13 @@ class _ProfileTab extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _profileStat(localizations.activeRequests, '0',
-                Icons.list_alt_rounded, _Tones.indigo),
-            _profileDivider(),
-            _profileStat(localizations.completed, '0',
-                Icons.check_circle_rounded, _Tones.emerald),
+            _profileStat(
+                'Total Tasks', '0', Icons.list_alt_rounded, _Tones.indigo),
             _profileDivider(),
             _profileStat(
-                localizations.status, '5.0', Icons.star_rounded, _Tones.amber),
+                'Completed', '0', Icons.check_circle_rounded, _Tones.emerald),
+            _profileDivider(),
+            _profileStat('Rating', '5.0', Icons.star_rounded, _Tones.amber),
           ],
         ),
       ),

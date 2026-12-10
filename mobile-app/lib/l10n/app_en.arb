@@ -333,5 +333,19 @@
   "@pickupCount": {
     "placeholders": { "count": { "type": "int" } }
   },
-  "optimizeRoute": "Optimize Route"
+  "optimizeRoute": "Optimize Route",
+"welcomeBackUser": "Welcome back, {name}",
+"@welcomeBackUser": {
+  "placeholders": {
+    "name": { "type": "String" }
+  }
+},
+"eidMubarakKeepClean": "Eid Mubarak! Keep Abbottabad clean today",
+"continueWhereLeftOff": "Continue where you left off — next pickup is waiting",
+"continueRoute": "Continue Route",
+"tasksDetails": "Tasks Details",
+"yourAssignedPickups": "Your assigned pickups",
+"done": "Done",
+"total": "Total",
+"startPickup": "Start Pickup"
 }
