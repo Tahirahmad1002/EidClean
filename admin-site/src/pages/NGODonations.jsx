@@ -1,38 +1,17 @@
 // src/pages/NGODonations.jsx
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import NGOSidebar from "../components/NGOSidebar";
+import { useAuth } from "../context/AuthContext"; // Import Auth
+import { collection, query, where, getDocs, doc, updateDoc } from "firebase/firestore";
+import { db } from "../firebase";
 import {
-  Check,
-  Clock,
-  Eye,
-  HeartHandshake,
-  Inbox,
-  MapPin,
-  Phone,
-  Scale,
-  Search,
-  User,
-  X,
+  Check, Clock, Eye, HeartHandshake, Inbox, MapPin, Phone, Scale, Search, User, X,
 } from "lucide-react";
 import {
-  Avatar,
-  Badge,
-  Button,
-  Card,
-  CardHeader,
-  Input,
-  Modal,
-  ModalBody,
-  ModalFooter,
-  Table,
-  TableBody,
-  TableCell,
-  TableEmpty,
-  TableHead,
-  TableHeader,
-  TableRow,
+  Avatar, Badge, Button, Card, CardHeader, Input, Modal, ModalBody, ModalFooter,
+  Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow,
 } from "../components/ui";
 import { cn } from "../lib/utils";
 
@@ -50,7 +29,6 @@ function Lattice({ id, className }) {
   );
 }
 
-// Shared responsive spacing: compact on laptops, roomy on large screens
 const shell = "min-h-screen min-w-0 flex-1 bg-slate-50 bg-[radial-gradient(70rem_26rem_at_50%_-10rem,rgba(16,185,129,0.14),transparent)] lg:ml-64";
 const mainPad = "px-4 pb-5 pt-[4.75rem] sm:px-6 sm:pb-6 sm:pt-20 lg:pt-6 2xl:px-10 2xl:py-8";
 const sectionGap = "mb-5 sm:mb-6 2xl:mb-8";
@@ -58,19 +36,8 @@ const cardHeaderPad = "px-4 py-3.5 sm:px-5 2xl:px-6 2xl:py-5";
 const cellPad = "px-4 py-3 sm:px-5 2xl:px-6 2xl:py-4";
 const headCell = "px-4 py-2.5 text-xs normal-case tracking-normal sm:px-5 2xl:px-6 2xl:py-3";
 
-const statusVariant = { Pending: "yellow", Accepted: "blue", Declined: "red" };
-const filters = ["All", "Pending", "Accepted", "Declined"];
-
-// Static dummy data (Firebase later)
-const initialRequests = [
-  { id: "DN-1048", citizen: "Ahmed Khan", phone: "+92 300 1234567", area: "Jinnahabad", meat: "Beef", kg: 50, time: "10:30 AM", status: "Pending" },
-  { id: "DN-1047", citizen: "Fatima Ali", phone: "+92 321 7654321", area: "Nawanshehr", meat: "Mutton", kg: 30, time: "10:05 AM", status: "Pending" },
-  { id: "DN-1046", citizen: "Usman Tariq", phone: "+92 333 9081726", area: "Mirpur", meat: "Beef", kg: 20, time: "09:40 AM", status: "Accepted" },
-  { id: "DN-1045", citizen: "Hassan Malik", phone: "+92 345 5512098", area: "Supply Bazar", meat: "Beef", kg: 40, time: "09:15 AM", status: "Pending" },
-  { id: "DN-1044", citizen: "Ayesha Siddiqui", phone: "+92 312 4409871", area: "Mandian", meat: "Goat", kg: 15, time: "08:50 AM", status: "Declined" },
-  { id: "DN-1043", citizen: "Bilal Ahmed", phone: "+92 301 6620345", area: "Habibullah Colony", meat: "Beef", kg: 35, time: "08:20 AM", status: "Pending" },
-  { id: "DN-1042", citizen: "Zainab Hussain", phone: "+92 322 8830154", area: "Kakul Road", meat: "Mutton", kg: 25, time: "07:55 AM", status: "Accepted" },
-];
+const statusVariant = { Pending: "yellow", Assigned: "blue", Completed: "green" };
+const filters = ["All", "Pending", "Assigned", "Completed"];
 
 function DetailRow({ icon: Icon, label, children }) {
   return (
@@ -87,31 +54,87 @@ function DetailRow({ icon: Icon, label, children }) {
 }
 
 export default function NGODonations() {
-  const { t } = useTranslation();
-  const [requests, setRequests] = useState(initialRequests);
+  const { t, i18n } = useTranslation();
+  const { user } = useAuth();
+  
+  const [requests, setRequests] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("All");
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState(null);
 
-  function updateStatus(id, status) {
-    setRequests((prev) => prev.map((r) => (r.id === id ? { ...r, status } : r)));
+  // 1. Fetch requests assigned to this NGO
+  useEffect(() => {
+    async function fetchRequests() {
+      if (!user) return;
+      try {
+        const q = query(
+          collection(db, "pickupRequests"), 
+          where("ngoId", "==", user.uid)
+        );
+        const querySnapshot = await getDocs(q);
+        const fetchedRequests = [];
+        
+        querySnapshot.forEach((doc) => {
+          const data = doc.data();
+          // Map the Firebase schema to what our UI expects
+          fetchedRequests.push({
+            id: doc.id,
+            citizen: data.userName || "Unknown",
+            phone: data.userPhone || "No phone",
+            area: data.location || "Unknown Area",
+            meat: data.wasteType || "Mixed",
+            kg: data.weight || 20, // Assuming 1 animal = 15kg of meat for estimation
+            time: data.timeSlot || "Flexible",
+            status: data.status === "pending" ? "Pending" : data.status === "assigned" ? "Assigned" : "Completed",
+          });
+        });
+        
+        setRequests(fetchedRequests);
+      } catch (error) {
+        console.error("Error fetching NGO requests:", error);
+      }
+      setLoading(false);
+    }
+    fetchRequests();
+  }, [user]);
+
+  // 2. Handle Accept/Decline
+  async function updateStatus(id, newStatus) {
+    try {
+      // Update in Firestore
+      const requestRef = doc(db, "pickupRequests", id);
+      if (newStatus === "Declined") {
+         // If declined, remove the NGO from the request so Admin can reassign
+         await updateDoc(requestRef, { ngoId: null, status: "pending" });
+      } else {
+         await updateDoc(requestRef, { status: "assigned" }); // Or "accepted" based on your schema
+      }
+      
+      // Update local state
+      setRequests((prev) => {
+        if (newStatus === "Declined") {
+          // Remove from this NGO's view
+          return prev.filter(r => r.id !== id);
+        }
+        return prev.map((r) => (r.id === id ? { ...r, status: "Assigned" } : r));
+      });
+      setSelected(null); // Close modal if open
+    } catch (error) {
+      console.error("Error updating request:", error);
+    }
   }
 
-  const query = search.trim().toLowerCase();
+  const querySearch = search.trim().toLowerCase();
   const filtered = requests.filter((r) => {
     const matchesFilter = filter === "All" || r.status === filter;
-    const matchesSearch =
-      !query ||
-      r.citizen.toLowerCase().includes(query) ||
-      r.area.toLowerCase().includes(query) ||
-      r.id.toLowerCase().includes(query);
+    const matchesSearch = !querySearch || r.citizen.toLowerCase().includes(querySearch) || r.area.toLowerCase().includes(querySearch);
     return matchesFilter && matchesSearch;
   });
 
   const countFor = (f) => (f === "All" ? requests.length : requests.filter((r) => r.status === f).length);
-  const pending = countFor("Pending");
+  const pendingCount = countFor("Pending");
 
-  // Keep the modal in sync with live status changes
   const live = selected ? requests.find((r) => r.id === selected.id) : null;
 
   return (
@@ -120,14 +143,8 @@ export default function NGODonations() {
       <main className={cn(shell, mainPad)}>
         <div className="mx-auto max-w-7xl">
           {/* Header */}
-          <div className={cn(
-            "relative isolate overflow-hidden rounded-2xl bg-[linear-gradient(115deg,#064e3b_0%,#047857_52%,#0f766e_100%)] p-5 shadow-xl shadow-emerald-950/15 ring-1 ring-emerald-950/30 motion-safe:animate-slide-up sm:p-6 2xl:p-8",
-            sectionGap
-          )}>
-            <Lattice
-              id="eidclean-ngo-donations-lattice"
-              className="inset-y-0 right-0 h-full w-3/5 text-white/[0.13] [mask-image:linear-gradient(to_left,black,transparent_85%)]"
-            />
+          <div className={cn("relative isolate overflow-hidden rounded-2xl bg-[linear-gradient(115deg,#064e3b_0%,#047857_52%,#0f766e_100%)] p-5 shadow-xl shadow-emerald-950/15 ring-1 ring-emerald-950/30 motion-safe:animate-slide-up sm:p-6 2xl:p-8", sectionGap)}>
+            <Lattice id="eidclean-ngo-donations-lattice" className="inset-y-0 right-0 h-full w-3/5 text-white/[0.13] [mask-image:linear-gradient(to_left,black,transparent_85%)]" />
             <div className="pointer-events-none absolute -right-10 -top-16 h-52 w-52 rounded-full bg-amber-300/25 blur-3xl 2xl:h-64 2xl:w-64" aria-hidden="true" />
             <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-3 sm:gap-4">
@@ -136,14 +153,12 @@ export default function NGODonations() {
                 </div>
                 <div>
                   <h2 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">{t("ngo.donation_requests")}</h2>
-                  <p className="mt-0.5 text-sm text-emerald-50/75">
-                    {t("ngo.review_donation_offers")}
-                  </p>
+                  <p className="mt-0.5 text-sm text-emerald-50/75">{t("ngo.review_donation_offers")}</p>
                 </div>
               </div>
               <span className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-emerald-50 ring-1 ring-white/20 backdrop-blur sm:self-auto">
                 <Clock className="h-3.5 w-3.5 text-amber-200" aria-hidden="true" />
-                <span className="tabular-nums">{pending}</span> {t("ngo.awaiting_response")}
+                <span className="tabular-nums">{pendingCount}</span> {t("ngo.awaiting_response")}
               </span>
             </div>
           </div>
@@ -151,33 +166,13 @@ export default function NGODonations() {
           {/* Search + Filters */}
           <div className={cn("flex flex-wrap items-center gap-3 sm:gap-4", sectionGap)}>
             <div className="min-w-[220px] flex-1">
-              <Input
-                leftIcon={Search}
-                type="text"
-                placeholder={t("ngo.search_donations_placeholder")}
-                aria-label={t("ngo.search_donation_requests")}
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="shadow-card"
-              />
+              <Input leftIcon={Search} type="text" placeholder={t("ngo.search_donations_placeholder")} value={search} onChange={(e) => setSearch(e.target.value)} className="shadow-card" />
             </div>
             <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-xl bg-white p-1 shadow-card ring-1 ring-slate-200">
               {filters.map((f) => (
-                <button
-                  key={f}
-                  type="button"
-                  onClick={() => setFilter(f)}
-                  className={cn(
-                    "inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-150 focus-visible:outline-none focus-visible:shadow-focus 2xl:px-3.5",
-                    filter === f
-                      ? "bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-sm shadow-emerald-600/30"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                  )}
-                >
+                <button key={f} type="button" onClick={() => setFilter(f)} className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-150 focus-visible:outline-none focus-visible:shadow-focus 2xl:px-3.5", filter === f ? "bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-sm shadow-emerald-600/30" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900")}>
                   {f === "All" ? t("ngo.all_status") : t(`ngo.status.${f.toLowerCase()}`)}
-                  <span className={cn("tabular-nums", filter === f ? "text-white/80" : "text-slate-400")}>
-                    {countFor(f)}
-                  </span>
+                  <span className={cn("tabular-nums", filter === f ? "text-white/80" : "text-slate-400")}>{countFor(f)}</span>
                 </button>
               ))}
             </div>
@@ -191,15 +186,8 @@ export default function NGODonations() {
                   <Inbox className="h-4 w-4 2xl:h-[18px] 2xl:w-[18px]" aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="text-[15px] font-semibold tracking-tight text-slate-900 2xl:text-base">
-                    {t("ngo.all_donation_requests")}
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    {t("ngo.showing_requests", {
-                      shown: filtered.length,
-                      total: requests.length,
-                    })}
-                  </p>
+                  <h3 className="text-[15px] font-semibold tracking-tight text-slate-900 2xl:text-base">{t("ngo.all_donation_requests")}</h3>
+                  <p className="text-xs text-slate-500">{t("ngo.showing_requests", { shown: filtered.length, total: requests.length })}</p>
                 </div>
               </div>
             </CardHeader>
@@ -215,13 +203,10 @@ export default function NGODonations() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filtered.length === 0 ? (
-                  <TableEmpty
-                    colSpan={6}
-                    icon={Inbox}
-                    title={t("ngo.no_requests_found")}
-                    description={t("ngo.try_different_filter")}
-                  />
+                {loading ? (
+                  <TableRow><TableCell colSpan={6} className="text-center py-8">Loading...</TableCell></TableRow>
+                ) : filtered.length === 0 ? (
+                  <TableEmpty colSpan={6} icon={Inbox} title={t("ngo.no_requests_found")} description={t("ngo.try_different_filter")} />
                 ) : (
                   filtered.map((r) => (
                     <TableRow key={r.id} className="group hover:bg-slate-50/80">
@@ -241,9 +226,7 @@ export default function NGODonations() {
                         </span>
                       </TableCell>
                       <TableCell className={cellPad}>
-                        <p className="whitespace-nowrap font-semibold tabular-nums text-slate-900">
-                          {t("ngo.kilograms", { count: r.kg })}
-                        </p>
+                        <p className="whitespace-nowrap font-semibold tabular-nums text-slate-900">{t("ngo.kilograms", { count: r.kg })}</p>
                         <p className="text-xs text-slate-500">{t(`ngo.meat_types.${r.meat.toLowerCase()}`)}</p>
                       </TableCell>
                       <TableCell className={cellPad}>
@@ -259,35 +242,17 @@ export default function NGODonations() {
                         <div className="flex items-center justify-end gap-2">
                           {r.status === "Pending" && (
                             <>
-                              <Button
-                                size="sm"
-                                onClick={() => updateStatus(r.id, "Accepted")}
-                                className="gap-1.5 bg-emerald-600 shadow-sm shadow-emerald-600/20 hover:bg-emerald-700"
-                              >
+                              <Button size="sm" onClick={() => updateStatus(r.id, "Assigned")} className="gap-1.5 bg-emerald-600 shadow-sm shadow-emerald-600/20 hover:bg-emerald-700">
                                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
                                 {t("ngo.accept")}
                               </Button>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => updateStatus(r.id, "Declined")}
-                                className="gap-1.5 hover:border-red-300 hover:bg-red-50 hover:text-red-700"
-                              >
+                              <Button size="sm" variant="outline" onClick={() => updateStatus(r.id, "Declined")} className="gap-1.5 hover:border-red-300 hover:bg-red-50 hover:text-red-700">
                                 <X className="h-3.5 w-3.5" aria-hidden="true" />
                                 {t("ngo.decline")}
                               </Button>
                             </>
                           )}
-                          <Button
-                            size="sm"
-                            variant={r.status === "Pending" ? "ghost" : "outline"}
-                            onClick={() => setSelected(r)}
-                            aria-label={t("ngo.view_request_from", { name: r.citizen })}
-                            className={cn(
-                              "gap-1.5",
-                              r.status !== "Pending" && "hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
-                            )}
-                          >
+                          <Button size="sm" variant={r.status === "Pending" ? "ghost" : "outline"} onClick={() => setSelected(r)} className={cn("gap-1.5", r.status !== "Pending" && "hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700")}>
                             <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                             {t("ngo.view")}
                           </Button>
@@ -303,15 +268,7 @@ export default function NGODonations() {
       </main>
 
       {/* View Details Modal */}
-      <Modal
-        open={Boolean(live)}
-        onClose={() => setSelected(null)}
-        title={t("ngo.donation_request")}
-        description={live
-          ? t("ngo.request_received_description", { id: live.id, time: live.time })
-          : undefined}
-        size="md"
-      >
+      <Modal open={Boolean(live)} onClose={() => setSelected(null)} title={t("ngo.donation_request")} description={live ? t("ngo.request_received_description", { id: live.id, time: live.time }) : undefined} size="md">
         {live && (
           <>
             <ModalBody>
@@ -325,40 +282,21 @@ export default function NGODonations() {
                 </div>
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <DetailRow icon={Phone} label={t("ngo.phone")}>
-                  <span className="tabular-nums">{live.phone}</span>
-                </DetailRow>
-                <DetailRow icon={MapPin} label={t("dashboard.area")}>
-                  {live.area}
-                </DetailRow>
-                <DetailRow icon={Scale} label={t("ngo.meat")}>
-                  <span className="tabular-nums">{t("ngo.kilograms", { count: live.kg })}</span> — {t(`ngo.meat_types.${live.meat.toLowerCase()}`)}
-                </DetailRow>
-                <DetailRow icon={User} label={t("ngo.request_id")}>
-                  <span className="font-mono text-sm">{live.id}</span>
-                </DetailRow>
+                <DetailRow icon={Phone} label={t("ngo.phone")}><span className="tabular-nums">{live.phone}</span></DetailRow>
+                <DetailRow icon={MapPin} label={t("dashboard.area")}>{live.area}</DetailRow>
+                <DetailRow icon={Scale} label={t("ngo.meat")}><span className="tabular-nums">{t("ngo.kilograms", { count: live.kg })}</span> — {t(`ngo.meat_types.${live.meat.toLowerCase()}`)}</DetailRow>
+                <DetailRow icon={User} label={t("ngo.request_id")}><span className="font-mono text-sm">{live.id}</span></DetailRow>
               </div>
             </ModalBody>
             <ModalFooter>
-              <Button variant="outline" onClick={() => setSelected(null)}>
-                {t("common.close")}
-              </Button>
+              <Button variant="outline" onClick={() => setSelected(null)}>{t("common.close")}</Button>
               {live.status === "Pending" && (
                 <>
-                  <Button
-                    variant="outline"
-                    onClick={() => updateStatus(live.id, "Declined")}
-                    className="gap-1.5 hover:border-red-300 hover:bg-red-50 hover:text-red-700"
-                  >
-                    <X className="h-4 w-4" aria-hidden="true" />
-                    {t("ngo.decline")}
+                  <Button variant="outline" onClick={() => updateStatus(live.id, "Declined")} className="gap-1.5 hover:border-red-300 hover:bg-red-50 hover:text-red-700">
+                    <X className="h-4 w-4" aria-hidden="true" />{t("ngo.decline")}
                   </Button>
-                  <Button
-                    onClick={() => updateStatus(live.id, "Accepted")}
-                    className="gap-1.5 bg-emerald-600 shadow-sm shadow-emerald-600/20 hover:bg-emerald-700"
-                  >
-                    <Check className="h-4 w-4" aria-hidden="true" />
-                    {t("ngo.accept")}
+                  <Button onClick={() => updateStatus(live.id, "Assigned")} className="gap-1.5 bg-emerald-600 shadow-sm shadow-emerald-600/20 hover:bg-emerald-700">
+                    <Check className="h-4 w-4" aria-hidden="true" />{t("ngo.accept")}
                   </Button>
                 </>
               )}

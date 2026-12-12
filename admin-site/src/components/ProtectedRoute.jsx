@@ -1,13 +1,14 @@
-// 📁 src/components/ProtectedRoute.jsx
+// src/components/ProtectedRoute.jsx
 
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 export default function ProtectedRoute({ children }) {
   const { user, userRole, loading } = useAuth();
+  const location = useLocation();
 
-  // Show loading spinner while checking auth
-  if (loading) {
+  // Wait for BOTH loading to be false AND role to be set
+  if (loading || !userRole) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-500"></div>
@@ -15,18 +16,15 @@ export default function ProtectedRoute({ children }) {
     );
   }
 
-  // If no user, redirect to RoleSelection
   if (!user) {
-    console.log("🔴 No user, redirecting to /");
     return <Navigate to="/" replace />;
   }
 
-  // ✅ If user exists but role is not admin or ngo, redirect to RoleSelection
-  if (userRole !== "admin" && userRole !== "ngo") {
-    console.log("🔴 Invalid role:", userRole, "redirecting to /");
-    return <Navigate to="/" replace />;
-  }
+  const isNgoRoute = location.pathname.startsWith("/ngo-");
+  const isAdminRoute = ["/dashboard", "/reports", "/drivers", "/analytics", "/predictions", "/manage-ngos"].some(path => location.pathname.startsWith(path));
 
-  console.log("✅ ProtectedRoute: User authorized, rendering children");
+  if (isNgoRoute && userRole !== "ngo") return <Navigate to="/" replace />;
+  if (isAdminRoute && userRole !== "admin") return <Navigate to="/" replace />;
+
   return children;
 }

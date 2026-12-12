@@ -1,11 +1,15 @@
 // lib/screens/citizen/donate_screen.dart
 
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
+import '../../providers/auth_provider.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
 import '../auth/auth_widgets.dart';
+import 'location_picker_screen.dart';
 
 // ─── TINTS ───────────────────────────────────────────────────────────
 
@@ -61,44 +65,37 @@ class _Tones {
   );
 }
 
-// ─── DATA ────────────────────────────────────────────────────────────
+// ─── MODEL ───────────────────────────────────────────────────────────
 
 class _Ngo {
+  final String uid;
   final String name;
-  final String rating;
-  final double distanceKm;
-  final bool urgent;
-  final bool verified;
-  final int meatNeededKg;
+  final String license;
+  final String address;
 
   const _Ngo({
+    required this.uid,
     required this.name,
-    required this.rating,
-    required this.distanceKm,
-    required this.urgent,
-    required this.verified,
-    required this.meatNeededKg,
+    required this.license,
+    required this.address,
   });
 }
 
-const List<_Ngo> _ngos = [
-  _Ngo(
-    name: 'Edhi Foundation',
-    rating: '4.9',
-    distanceKm: 2.5,
-    urgent: true,
-    verified: true,
-    meatNeededKg: 500,
-  ),
-  _Ngo(
-    name: 'Saylani Welfare',
-    rating: '4.8',
-    distanceKm: 3.2,
-    urgent: true,
-    verified: true,
-    meatNeededKg: 300,
-  ),
-];
+class _DonationHistory {
+  final String id;
+  final String ngoName;
+  final String status;
+  final String date;
+  final double weight;
+
+  const _DonationHistory({
+    required this.id,
+    required this.ngoName,
+    required this.status,
+    required this.date,
+    required this.weight,
+  });
+}
 
 class _FilterDef {
   final String label;
@@ -110,7 +107,7 @@ const List<_FilterDef> _filters = [
   _FilterDef('All', Icons.apps_rounded),
   _FilterDef('Verified', Icons.verified_rounded),
   _FilterDef('NearMe', Icons.near_me_rounded),
-  _FilterDef('Urgent', Icons.local_fire_department_rounded),
+  _FilterDef('History', Icons.history_rounded),
 ];
 
 // ─── SCREEN ──────────────────────────────────────────────────────────
@@ -127,40 +124,142 @@ class _DonateScreenState extends State<DonateScreen> {
   String _query = '';
   int _filterIndex = 0;
 
+  List<_Ngo> _ngos = [];
+  List<_DonationHistory> _history = [];
+  double _totalImpactKg = 0.0;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchData();
+  }
+
+  Future<void> _fetchData() async {
+    setState(() => _loading = true);
+    final auth = context.read<AuthProvider>();
+    
+    try {
+      // 1. Fetch NGOs (This index is already working)
+      final ngoSnapshot = await FirebaseFirestore.instance
+          .collection('users')
+          .where('role', isEqualTo: 'ngo')
+          .where('verificationStatus', isEqualTo: 'approved')
+          .get();
+
+      final List<_Ngo> fetchedNgos = [];
+      for (var doc in ngoSnapshot.docs) {
+        final data = doc.data();
+        fetchedNgos.add(_Ngo(
+          uid: doc.id,
+          name: data['orgName'] ?? data['name'] ?? 'NGO',
+          license: data['license'] ?? 'Verified',
+          address: data['address'] ?? 'Abbottabad',
+        ));
+      }
+
+      // 2. Fetch ALL requests for this user (No complex query, no index needed)
+      final historySnapshot = await FirebaseFirestore.instance
+          .collection('pickupRequests')
+          .where('userId', isEqualTo: auth.user?.uid)
+          .get();
+
+      final List<_DonationHistory> fetchedHistory = [];
+      for (var doc in historySnapshot.docs) {
+        final data = doc.data();
+        
+        // ONLY keep it if it has an ngoId (meaning it's a donation)
+        if (data['ngoId'] != null) {
+          
+          String ngoName = "Unknown NGO";
+          try {
+            ngoName = fetchedNgos.firstWhere((n) => n.uid == data['ngoId']).name;
+          } catch (_) {}
+
+          fetchedHistory.add(_DonationHistory(
+            id: doc.id,
+            ngoName: ngoName,
+            status: data['status'] ?? 'pending',
+            date: data['createdAt'] != null 
+                ? (data['createdAt'] as Timestamp).toDate().toString().split(' ')[0]
+                : 'N/A',
+            weight: (data['weight'] ?? 0).toDouble(),
+          ));
+        }
+      }
+            double totalKg = 0;
+      for (var h in fetchedHistory) {
+        if (h.status == 'completed') { // Only count completed ones
+          totalKg += h.weight;
+        }
+      }
+
+      // Sort the history by date descending IN FLUTTER
+      fetchedHistory.sort((a, b) => b.date.compareTo(a.date));
+
+      setState(() {
+        _ngos = fetchedNgos;
+        _totalImpactKg = totalKg;
+        _history = fetchedHistory;
+        _loading = false;
+      });
+    } catch (e) {
+      debugPrint('Error fetching data: $e');
+      setState(() => _loading = false);
+    }
+  }
   @override
   void dispose() {
     _searchCtrl.dispose();
     super.dispose();
   }
 
-  List<_Ngo> get _filtered {
+  // Logic for Filtering
+  List<_Ngo> get _filteredNgos {
     final q = _query.trim().toLowerCase();
     return _ngos.where((n) {
+      // Search Filter
       if (q.isNotEmpty && !n.name.toLowerCase().contains(q)) return false;
+      
+      // Tab Filter
       switch (_filters[_filterIndex].label) {
-        case 'Verified':
-          return n.verified;
         case 'NearMe':
-          return n.distanceKm <= 3;
-        case 'Urgent':
-          return n.urgent;
+          // Simple check: if the NGO address contains "Abbottabad" or matches user city
+          final addr = n.address.toLowerCase();
+          return addr.contains('abbottabad') || addr.contains('mandian') || addr.contains('comsat');
+        case 'History':
+          return false; // NGOs are not shown in History
         default:
-          return true;
+          return true; // All & Verified show all approved NGOs
       }
     }).toList();
   }
 
-  void _donate(_Ngo ngo) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppLocalizations.of(context)!.donationRequestNoted(ngo.name))),
+  List<_DonationHistory> get _filteredHistory {
+    final q = _query.trim().toLowerCase();
+    return _history.where((h) {
+      if (q.isNotEmpty && !h.ngoName.toLowerCase().contains(q)) return false;
+      return true;
+    }).toList();
+  }
+
+  void _openDonationForm(_Ngo ngo) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => DonationFormSheet(
+        ngo: ngo,
+        onSuccess: _fetchData, // Refresh history after donation
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
-    final items = _filtered;
-
+    final isHistory = _filters[_filterIndex].label == 'History';
+    
     return AuthSystemUi(
       child: Scaffold(
         backgroundColor: AppColors.primaryBg,
@@ -180,29 +279,58 @@ class _DonateScreenState extends State<DonateScreen> {
                       children: [
                         _Reveal(index: 0, child: _buildFilterRow()),
                         const SizedBox(height: 22),
-                        _Reveal(index: 1, child: _buildImpactCard()),
-                        const SizedBox(height: 26),
-                        _Reveal(
-                          index: 2,
-                          child: _sectionTitle(
-                            localizations.featuredNGOs,
-                            Icons.volunteer_activism_rounded,
-                            _Tones.rose,
-                            badge: localizations.foundResults(items.length),
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        if (items.isEmpty)
-                          _buildEmptyState()
-                        else
-                          for (int i = 0; i < items.length; i++)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 14),
-                              child: _Reveal(
-                                index: i + 3,
-                                child: _buildNgoCard(items[i]),
-                              ),
+                        if (!isHistory) ...[
+                          _Reveal(index: 1, child: _buildImpactCard()),
+                          const SizedBox(height: 26),
+                          _Reveal(
+                            index: 2,
+                            child: _sectionTitle(
+                              localizations.featuredNGOs,
+                              Icons.volunteer_activism_rounded,
+                              _Tones.rose,
+                              badge: localizations.foundResults(_filteredNgos.length),
                             ),
+                          ),
+                          const SizedBox(height: 14),
+                          if (_loading)
+                            const Center(child: CircularProgressIndicator())
+                          else if (_filteredNgos.isEmpty)
+                            _buildEmptyState()
+                          else
+                            for (int i = 0; i < _filteredNgos.length; i++)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 14),
+                                child: _Reveal(
+                                  index: i + 3,
+                                  child: _buildNgoCard(_filteredNgos[i]),
+                                ),
+                              ),
+                        ] else ...[
+                          // HISTORY TAB
+                          _Reveal(
+                            index: 2,
+                            child: _sectionTitle(
+                              "My Donation History",
+                              Icons.history_rounded,
+                              _Tones.amber,
+                              badge: "${_filteredHistory.length} Records",
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          if (_loading)
+                            const Center(child: CircularProgressIndicator())
+                          else if (_filteredHistory.isEmpty)
+                            _buildEmptyState(message: "You haven't made any donations yet.")
+                          else
+                            for (int i = 0; i < _filteredHistory.length; i++)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 14),
+                                child: _Reveal(
+                                  index: i + 3,
+                                  child: _buildHistoryCard(_filteredHistory[i]),
+                                ),
+                              ),
+                        ]
                       ],
                     ),
                   ),
@@ -407,9 +535,7 @@ class _DonateScreenState extends State<DonateScreen> {
 
   Widget _buildHeroStrip() {
     final localizations = AppLocalizations.of(context)!;
-    final urgent = _ngos.where((n) => n.urgent).length;
-    final needed = _ngos.fold<int>(0, (sum, n) => sum + n.meatNeededKg);
-
+    
     Widget item(IconData icon, String label, String value) {
       return Expanded(
         child: Padding(
@@ -468,9 +594,9 @@ class _DonateScreenState extends State<DonateScreen> {
         children: [
           item(Icons.verified_rounded, localizations.ngos, '${_ngos.length}'),
           divider(),
-          item(Icons.local_fire_department_rounded, localizations.urgent, '$urgent'),
+          item(Icons.check_circle_rounded, "Verified", '${_ngos.length}'),
           divider(),
-          item(Icons.scale_rounded, localizations.needed, '$needed kg'),
+          item(Icons.location_city_rounded, "City", "Abbottabad"),
         ],
       ),
     );
@@ -593,7 +719,7 @@ class _DonateScreenState extends State<DonateScreen> {
               switch (f.label) {
                 'Verified' => localizations.verified,
                 'NearMe' => localizations.nearMe,
-                'Urgent' => localizations.urgent,
+                'History' => "History",
                 _ => localizations.all,
               },
               style: AppTextStyles.label.copyWith(
@@ -698,7 +824,7 @@ class _DonateScreenState extends State<DonateScreen> {
                       ),
                       const SizedBox(height: 2),
                       TweenAnimationBuilder<int>(
-                        tween: IntTween(begin: 0, end: 2500),
+                        tween: IntTween(begin: 0, end: _totalImpactKg.toInt()),
                         duration: const Duration(milliseconds: 900),
                         curve: Curves.easeOutCubic,
                         builder: (context, v, _) {
@@ -745,7 +871,7 @@ class _DonateScreenState extends State<DonateScreen> {
 
   Widget _buildNgoCard(_Ngo ngo) {
     final localizations = AppLocalizations.of(context)!;
-    final tone = ngo.urgent ? _Tones.rose : _Tones.emerald;
+    final tone = _Tones.emerald;
 
     return Container(
       width: double.infinity,
@@ -806,14 +932,12 @@ class _DonateScreenState extends State<DonateScreen> {
                                   ),
                                 ),
                               ),
-                              if (ngo.verified) ...[
-                                const SizedBox(width: 4),
-                                const Icon(
-                                  Icons.verified_rounded,
-                                  size: 16,
-                                  color: AppColors.primaryDark,
-                                ),
-                              ],
+                              const SizedBox(width: 4),
+                              const Icon(
+                                Icons.verified_rounded,
+                                size: 16,
+                                color: AppColors.primaryDark,
+                              ),
                             ],
                           ),
                           const SizedBox(height: 6),
@@ -823,21 +947,15 @@ class _DonateScreenState extends State<DonateScreen> {
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               _infoPill(
-                                Icons.star_rounded,
-                                ngo.rating,
+                                Icons.badge_rounded,
+                                ngo.license,
                                 _Tones.amber,
                               ),
                               _infoPill(
                                 Icons.location_on_rounded,
-                                '${ngo.distanceKm.toStringAsFixed(1)} km',
+                                ngo.address,
                                 _Tones.emerald,
                               ),
-                              if (ngo.urgent)
-                                _infoPill(
-                                  Icons.local_fire_department_rounded,
-                                  localizations.urgent,
-                                  _Tones.rose,
-                                ),
                             ],
                           ),
                         ],
@@ -860,28 +978,60 @@ class _DonateScreenState extends State<DonateScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              localizations.meatNeeded,
+                              "Verified NGO",
                               style: AppTextStyles.caption.copyWith(
                                 color: tone.fg.withValues(alpha: 0.8),
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '${ngo.meatNeededKg} kg',
-                              style: AppTextStyles.titleLarge.copyWith(
-                                fontWeight: FontWeight.w800,
-                                color: tone.fg,
-                              ),
-                            ),
                           ],
                         ),
                       ),
-                      _DonateButton(onTap: () => _donate(ngo)),
+                      _DonateButton(onTap: () => _openDonationForm(ngo)),
                     ],
                   ),
                 ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ─── HISTORY CARD ───────────────────────────
+
+  Widget _buildHistoryCard(_DonationHistory h) {
+    final tone = h.status == 'completed' ? _Tones.emerald : _Tones.amber;
+    
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: _tintedCardDecoration(tone, 20),
+      child: Row(
+        children: [
+          _gradientTile(Icons.check_circle_rounded, tone, size: 46),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(h.ngoName, style: AppTextStyles.titleMedium.copyWith(fontWeight: FontWeight.w800)),
+                const SizedBox(height: 4),
+                Text("${h.weight} kg • $h.date", style: AppTextStyles.caption.copyWith(color: AppColors.slate500)),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: tone.bg2,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: tone.border),
+            ),
+            child: Text(
+              h.status.toUpperCase(),
+              style: AppTextStyles.labelSmall.copyWith(color: tone.fg, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -915,7 +1065,7 @@ class _DonateScreenState extends State<DonateScreen> {
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState({String message = ""}) {
     final localizations = AppLocalizations.of(context)!;
     final tone = _Tones.amber;
     return Container(
@@ -931,7 +1081,7 @@ class _DonateScreenState extends State<DonateScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  localizations.noNGOsFound,
+                  message.isEmpty ? localizations.noNGOsFound : "No Data",
                   style: AppTextStyles.titleLarge.copyWith(
                     fontWeight: FontWeight.w800,
                     color: AppColors.slate900,
@@ -939,7 +1089,7 @@ class _DonateScreenState extends State<DonateScreen> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  localizations.tryAnotherFilter,
+                  message.isEmpty ? localizations.tryAnotherFilter : message,
                   style: AppTextStyles.caption.copyWith(
                     color: tone.fg,
                     fontWeight: FontWeight.w600,
@@ -1080,6 +1230,232 @@ class _DonateScreenState extends State<DonateScreen> {
   }
 }
 
+// ─── DONATION FORM SHEET ─────────────────────────────────────────────
+
+class DonationFormSheet extends StatefulWidget {
+  final _Ngo ngo;
+  final VoidCallback onSuccess;
+
+  const DonationFormSheet({super.key, required this.ngo, required this.onSuccess});
+
+  @override
+  State<DonationFormSheet> createState() => _DonationFormSheetState();
+}
+
+class _DonationFormSheetState extends State<DonationFormSheet> {
+  final _notesCtrl = TextEditingController();
+  String _locationText = '';
+  double? _latitude;
+  double? _longitude;
+  final _weightCtrl = TextEditingController(text: "1"); 
+  String _selectedMeatType = 'Beef';
+  bool _loading = false;
+
+  final List<String> _meatTypes = ['Beef', 'Mutton', 'Goat'];
+
+  Future<void> _openLocationPicker() async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const LocationPickerScreen()),
+    );
+
+    if (result != null && result is Map) {
+      setState(() {
+        _latitude = result['latitude'];
+        _longitude = result['longitude'];
+        _locationText = result['address'] ?? '';
+      });
+    }
+  }
+
+  Future<void> _submitDonation() async {
+    final localizations = AppLocalizations.of(context)!;
+    if (_locationText.isEmpty || _latitude == null || _longitude == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(localizations.pickupLocation), backgroundColor: AppColors.danger),
+      );
+      return;
+    }
+
+    final weight = double.tryParse(_weightCtrl.text);
+    if (weight == null || weight <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please enter a valid weight"), backgroundColor: AppColors.danger),
+      );
+      return;
+    }
+
+    setState(() => _loading = true);
+
+    try {
+      final auth = context.read<AuthProvider>();
+            String citizenPhone = '';
+      final userDoc = await FirebaseFirestore.instance.collection('users').doc(auth.user!.uid).get();
+      if (userDoc.exists) {
+        citizenPhone = userDoc.data()?['phone'] ?? '';
+      }
+
+      await FirebaseFirestore.instance.collection('pickupRequests').add({
+        'userId': auth.user!.uid,
+        'userName': auth.user!.email ?? 'Citizen',
+        'userEmail': auth.user!.email ?? '',
+        'userPhone': citizenPhone,
+        'location': _locationText,
+        'latitude': _latitude,
+        'longitude': _longitude,
+        'wasteType': _selectedMeatType, 
+        'weight': weight, 
+        'notes': _notesCtrl.text.trim(),
+        'status': 'pending',
+        'ngoId': widget.ngo.uid, 
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+
+      if (mounted) {
+        Navigator.pop(context);
+        widget.onSuccess(); // Refresh the history list
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Donation to ${widget.ngo.name} recorded!"), backgroundColor: AppColors.primary),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _loading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: $e'), backgroundColor: AppColors.danger),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottom = MediaQuery.of(context).viewInsets.bottom;
+    return Container(
+      padding: EdgeInsets.only(bottom: bottom),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.slate300,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text("Donate to ${widget.ngo.name}", style: AppTextStyles.h2),
+            const SizedBox(height: 8),
+            Text("Fill the details to schedule a donation pickup.", style: AppTextStyles.bodyMuted),
+            const SizedBox(height: 24),
+
+            // Location
+            _buildFormLabel("Pickup Location"),
+            GestureDetector(
+              onTap: _openLocationPicker,
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryBg,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.primaryLight),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.location_on, color: AppColors.primary),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        _locationText.isEmpty ? "Tap to select location on map" : _locationText,
+                        style: AppTextStyles.body,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Meat Type
+            _buildFormLabel("Meat Type"),
+            DropdownButtonFormField<String>(
+              value: _selectedMeatType,
+              decoration: _inputDecoration("Select Meat Type"),
+              items: _meatTypes.map((t) => DropdownMenuItem(value: t, child: Text(t))).toList(),
+              onChanged: (v) => setState(() => _selectedMeatType = v!),
+            ),
+            const SizedBox(height: 16),
+
+            // Weight in KG (Replaced Number of Animals)
+            _buildFormLabel("Weight of Meat (kg)"),
+            TextField(
+              controller: _weightCtrl,
+              keyboardType: TextInputType.number,
+              decoration: _inputDecoration("e.g. 5"),
+            ),
+            const SizedBox(height: 16),
+
+            // Notes
+            _buildFormLabel("Notes (Optional)"),
+            TextField(
+              controller: _notesCtrl,
+              maxLines: 2,
+              decoration: _inputDecoration("Any special instructions..."),
+            ),
+            const SizedBox(height: 24),
+
+            // Submit
+            SizedBox(
+              width: double.infinity,
+              height: 56,
+              child: ElevatedButton(
+                onPressed: _loading ? null : _submitDonation,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primaryDark,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                ),
+                child: _loading
+                    ? const CircularProgressIndicator(color: Colors.white)
+                    : const Text("Submit Donation", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFormLabel(String text) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(text, style: AppTextStyles.label.copyWith(fontWeight: FontWeight.bold)),
+    );
+  }
+
+  InputDecoration _inputDecoration(String hint) {
+    return InputDecoration(
+      hintText: hint,
+      contentPadding: const EdgeInsets.all(16),
+      filled: true,
+      fillColor: AppColors.primaryBg,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide(color: AppColors.primaryLight),
+      ),
+    );
+  }
+}
+
 // ─── REUSABLE VISUAL PIECES ──────────────────────────────────────────
 
 class _MaskedLattice extends StatelessWidget {
@@ -1105,7 +1481,6 @@ class _MaskedLattice extends StatelessWidget {
   }
 }
 
-/// Compact emerald gradient CTA used inside NGO cards.
 class _DonateButton extends StatefulWidget {
   final VoidCallback onTap;
   const _DonateButton({required this.onTap});

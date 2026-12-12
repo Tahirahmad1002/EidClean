@@ -282,14 +282,18 @@
       "accepted": "Accepted",
       "declined": "Declined",
       "completed": "Completed",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "organization_name": "Organization Name",
+      "email_address": "Email Address",
+      "confirm_password": "Confirm Password",
+      "passwords_do_not_match": "Passwords do not match."
     },
     "meat_types": {
       "beef": "Beef",
       "mutton": "Mutton",
       "goat": "Goat"
     },
-    "kilograms": "{{count}} kg",
+    
     "meat_secured": "Meat secured",
     "welcome": "Welcome, {{name}}!",
     "admin": "NGO Admin",

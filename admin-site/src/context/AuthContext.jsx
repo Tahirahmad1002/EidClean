@@ -1,7 +1,7 @@
-// 📁 src/context/AuthContext.jsx
+// src/context/AuthContext.jsx
 
 import { createContext, useContext, useEffect, useState } from "react";
-import { onAuthStateChanged } from "firebase/auth";
+import { onAuthStateChanged, signInWithEmailAndPassword } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { auth, db } from "../firebase";
 
@@ -12,44 +12,44 @@ export function AuthProvider({ children }) {
   const [userRole, setUserRole] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // ✅ Function to refresh user role
-  const refreshUserRole = async () => {
-    if (!user) return;
+  // 1. The Login Function (Restored for Admin)
+  const login = async (email, password) => {
+    setLoading(true);
     try {
-      const docRef = doc(db, "users", user.uid);
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      const loggedInUser = userCredential.user;
+      
+      const docRef = doc(db, "users", loggedInUser.uid);
       const docSnap = await getDoc(docRef);
+      
       if (docSnap.exists()) {
-        const role = docSnap.data().role;
-        console.log("🔄 Role refreshed:", role);
-        setUserRole(role);
-        return role;
+        setUser(loggedInUser);
+        setUserRole(docSnap.data().role);
+      } else {
+        throw new Error("User document not found in Firestore");
       }
     } catch (error) {
-      console.error("Error refreshing role:", error);
+      setUser(null);
+      setUserRole(null);
+      throw error;
+    } finally {
+      setLoading(false);
     }
-    return null;
   };
 
+  // 2. Background Listener (For page refreshes)
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-      console.log("🔥 Auth state changed:", firebaseUser?.uid);
-      
       if (firebaseUser) {
         setUser(firebaseUser);
         try {
           const docRef = doc(db, "users", firebaseUser.uid);
           const docSnap = await getDoc(docRef);
           if (docSnap.exists()) {
-            const role = docSnap.data().role;
-            console.log("✅ User role loaded:", role);
-            setUserRole(role);
-          } else {
-            console.log("❌ User document not found");
-            setUserRole(null);
+            setUserRole(docSnap.data().role);
           }
         } catch (error) {
-          console.error("Error loading user role:", error);
-          setUserRole(null);
+          console.error("Error fetching role in listener:", error);
         }
       } else {
         setUser(null);
@@ -57,28 +57,16 @@ export function AuthProvider({ children }) {
       }
       setLoading(false);
     });
-
     return () => unsubscribe();
   }, []);
 
-  const value = {
-    user,
-    userRole,
-    loading,
-    refreshUserRole, // ✅ Expose refresh function
-  };
-
   return (
-    <AuthContext.Provider value={value}>
+    <AuthContext.Provider value={{ user, userRole, loading, login }}>
       {children}
     </AuthContext.Provider>
   );
 }
 
 export function useAuth() {
-  const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error("useAuth must be used within an AuthProvider");
-  }
-  return context;
+  return useContext(AuthContext);
 }

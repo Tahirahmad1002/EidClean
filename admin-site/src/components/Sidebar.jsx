@@ -5,6 +5,7 @@ import { signOut } from "firebase/auth";
 import { auth } from "../firebase";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { Building2 } from "lucide-react";
 import {
   ClipboardList,
   HeartHandshake,
@@ -32,6 +33,7 @@ export default function Sidebar() {
     { to: "/dashboard", icon: LayoutDashboard, label: t("sidebar.dashboard") },
     { to: "/reports", icon: ClipboardList, label: t("sidebar.pickup_requests") },
     { to: "/drivers", icon: Truck, label: t("sidebar.drivers") },
+    { to: "/manage-ngos", icon: Building2, label: "Manage NGOs" },
     { to: "/analytics", icon: TrendingUp, label: t("sidebar.analytics") },
     { to: "/settings", icon: Settings, label: t("sidebar.settings") },
     { to: "/profile", icon: User, label: t("sidebar.profile") },
@@ -43,6 +45,7 @@ export default function Sidebar() {
     { to: "/areas", icon: MapPin, label: t("ngo.hotspot_areas") },
     { to: "/settings", icon: Settings, label: t("sidebar.settings") },
     { to: "/profile", icon: User, label: t("sidebar.profile") },
+    
   ];
 
   const links = userRole === "ngo" ? ngoLinks : adminLinks;

@@ -283,14 +283,17 @@
       "accepted": "قبول شدہ",
       "declined": "مسترد شدہ",
       "completed": "مکمل",
-      "cancelled": "منسوخ"
+      "cancelled": "منسوخ",
+      "organization_name": "ادارے کا نام",
+      "email_address": "ای میل ایڈریس",
+      "confirm_password": "پاس ورڈ کی تصدیق کریں",
+      "passwords_do_not_match": "پاس ورڈز آپس میں نہیں ملتے۔"
     },
     "meat_types": {
       "beef": "گائے کا گوشت",
       "mutton": "بھیڑ کا گوشت",
       "goat": "بکرے کا گوشت"
     },
-    "kilograms": "{{count}} کلوگرام",
     "meat_secured": "محفوظ کیا گیا گوشت",
     "welcome": "خوش آمدید، {{name}}!",
     "admin": "این جی او منتظم",
