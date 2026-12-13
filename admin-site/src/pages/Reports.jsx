@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { collection, getDocs, doc, updateDoc, serverTimestamp } from "firebase/firestore";
+import { doc, updateDoc, collection, addDoc, serverTimestamp, getDoc } from "firebase/firestore";
 import { db } from "../firebase";
 import Sidebar from "../components/Sidebar";
+
 import {
   ArrowRight,
   CalendarDays,
@@ -98,14 +99,45 @@ export default function Reports() {
   }
 
   async function assignDriver(requestId, driverId, driverName) {
-    await updateDoc(doc(db, "pickupRequests", requestId), {
-      status: "assigned",
-      driverId: driverId,
-      driverName: driverName,
-      assignedAt: serverTimestamp(),
-    });
-    fetchRequests();
+    try {
+      // 1. Fetch the request to get the citizen's userId
+      const requestRef = doc(db, "pickupRequests", requestId);
+      const requestSnap = await getDoc(requestRef);
+      
+      if (!requestSnap.exists()) {
+        alert("Request not found!");
+        return;
+      }
+      
+      const requestData = requestSnap.data();
+      const citizenId = requestData.userId; // Get the citizen's ID
+
+      // 2. Update the request
+      await updateDoc(requestRef, {
+        status: "assigned",
+        driverId: driverId,
+        driverName: driverName,
+        assignedAt: serverTimestamp(),
+      });
+
+      // 3. Create the notification
+      await addDoc(collection(db, "notifications"), {
+        userId: citizenId, 
+        title: "Driver Assigned",
+        body: `${driverName} has been assigned to your pickup. Track them live in the app.`,
+        isRead: false,
+        createdAt: serverTimestamp(),
+      });
+
+      // 4. Refresh the UI
+      fetchRequests();
+      
+    } catch (error) {
+      console.error("Error assigning driver:", error);
+      alert("Error: " + error.message);
+    }
   }
+  
 
   const filtered = requests.filter(r => {
     const matchesFilter = filter === "all" || r.status === filter;

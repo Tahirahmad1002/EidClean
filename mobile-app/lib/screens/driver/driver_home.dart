@@ -1701,13 +1701,12 @@ class _DashboardTabState extends State<_DashboardTab> {
   }
 }
 
-// ─── PROFILE TAB ─────────────────────────────────────────────────────
-
 class _ProfileTab extends StatelessWidget {
   const _ProfileTab();
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
     final auth = context.watch<AuthProvider>();
     final user = auth.user;
     final top = MediaQuery.of(context).padding.top;
@@ -1715,6 +1714,7 @@ class _ProfileTab extends StatelessWidget {
     return AuthSystemUi(
       child: Stack(
         children: [
+          // Background
           const Positioned.fill(
             child: DecoratedBox(
               decoration: BoxDecoration(
@@ -1724,54 +1724,44 @@ class _ProfileTab extends StatelessWidget {
                   colors: [
                     AppColors.primaryBg,
                     AppColors.slate50,
-                    Color(0xFFEFF6F3),
+                    Color(0xFFEFF6F3)
                   ],
-                  stops: [0.0, 0.5, 1.0],
                 ),
               ),
             ),
           ),
-          Positioned(
-            bottom: -140,
-            right: -120,
-            child: GlowCircle(
-              size: 380,
-              color: AuthColors.emerald400.withValues(alpha: 0.14),
-            ),
-          ),
+
           SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
             child: Column(
               children: [
-                _buildHero(top, user?.displayName ?? 'Driver',
+                // 1. Hero Section
+                _buildHero(context, top, user?.displayName ?? 'Driver',
                     user?.email ?? 'driver@eidclean.com'),
+
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 22, 20, 32),
                   child: Column(
                     children: [
-                      _Reveal(index: 0, child: _buildStatsCard()),
-                      const SizedBox(height: 28),
+                      // 2. Stats Row
+                      _Reveal(index: 0, child: _buildStatsCard(user?.uid)),
+                      const SizedBox(height: 22),
+
+                      // 3. Shift / Earnings Card
+                      _Reveal(index: 1, child: _buildEarningsCard(context)),
+                      const SizedBox(height: 22),
+
+                      // 4. Recent Reviews
                       _Reveal(
-                        index: 1,
-                        child: _ToneButton(
-                          label: 'Logout',
-                          icon: Icons.logout_rounded,
-                          tone: _Tones.rose,
-                          height: 54,
-                          onTap: () async {
-                            await auth.signOut();
-                            if (context.mounted) {
-                              Navigator.pushAndRemoveUntil(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const LoginScreen(),
-                                ),
-                                (_) => false,
-                              );
-                            }
-                          },
-                        ),
-                      ),
+                          index: 2,
+                          child: _buildReviewsList(context, user?.uid)),
+                      const SizedBox(height: 22),
+
+                      // 5. Settings & Support
+                      _Reveal(
+                          index: 3, child: _buildSettingsMenu(context, auth)),
+
+                      const SizedBox(height: 30),
                     ],
                   ),
                 ),
@@ -1783,7 +1773,10 @@ class _ProfileTab extends StatelessWidget {
     );
   }
 
-  Widget _buildHero(double top, String name, String email) {
+  // ─── 1. HERO SECTION ─────────────────────────────
+  Widget _buildHero(
+      BuildContext context, double top, String name, String email) {
+    final localizations = AppLocalizations.of(context)!;
     return Container(
       width: double.infinity,
       clipBehavior: Clip.antiAlias,
@@ -1794,78 +1787,40 @@ class _ProfileTab extends StatelessWidget {
           colors: [
             AuthColors.emerald900,
             AuthColors.emerald700,
-            _Tones.teal700,
+            _Tones.teal700
           ],
           stops: [0.0, 0.52, 1.0],
         ),
         borderRadius: const BorderRadius.vertical(bottom: Radius.circular(36)),
-        border: Border.all(color: AuthColors.emerald950.withValues(alpha: 0.3)),
         boxShadow: [
           BoxShadow(
-            color: AuthColors.emerald950.withValues(alpha: 0.38),
-            blurRadius: 34,
-            offset: const Offset(0, 18),
-          ),
+              color: AuthColors.emerald950.withValues(alpha: 0.38),
+              blurRadius: 34,
+              offset: const Offset(0, 18)),
         ],
       ),
       child: Stack(
         children: [
           const Positioned.fill(child: _MaskedLattice()),
           Positioned(
-            top: -90,
-            right: -60,
-            child: GlowCircle(
-              size: 300,
-              color: AppColors.accent.withValues(alpha: 0.50),
-            ),
-          ),
-          Positioned(
-            bottom: -110,
-            left: 40,
-            child: GlowCircle(
-              size: 280,
-              color: const Color(0xFF5EEAD4).withValues(alpha: 0.22),
-            ),
-          ),
-          Positioned(
             top: top + 40,
             right: -34,
-            child: Icon(
-              Icons.nightlight_round,
-              size: 190,
-              color: Colors.white.withValues(alpha: 0.10),
-            ),
-          ),
-          Positioned(
-            top: top + 14,
-            right: 28,
-            child: Transform.rotate(
-              angle: 0.32,
-              child: Icon(
-                Icons.nightlight_round,
-                size: 50,
-                color: _Tones.amber200.withValues(alpha: 0.92),
-                shadows: [
-                  Shadow(
-                    color: _Tones.amber300.withValues(alpha: 0.65),
-                    blurRadius: 28,
-                  ),
-                ],
-              ),
-            ),
+            child: Icon(Icons.nightlight_round,
+                size: 190, color: Colors.white.withValues(alpha: 0.10)),
           ),
           Padding(
             padding: EdgeInsets.fromLTRB(20, top + 14, 20, 28),
             child: Column(
               children: [
-                const Align(
+                // Verified Badge
+                Align(
                   alignment: Alignment.centerLeft,
                   child: AuthHeroChip(
-                    icon: Icons.badge_rounded,
-                    label: 'DRIVER PROFILE',
-                  ),
+                      icon: Icons.badge_rounded,
+                      label: localizations.driverProfile),
                 ),
                 const SizedBox(height: 22),
+                // Avatar
                 AuthLogoTile(
                   icon: Icons.person_rounded,
                   size: 84,
@@ -1875,28 +1830,45 @@ class _ProfileTab extends StatelessWidget {
                   crescentBadge: true,
                 ),
                 const SizedBox(height: 14),
+                // Name & Email
                 Text(
                   name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.h1.copyWith(
-                    color: Colors.white,
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.8,
-                  ),
+                      color: Colors.white,
+                      fontSize: 26,
+                      fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   email,
                   style: AppTextStyles.body.copyWith(
-                    color: AuthColors.emerald200.withValues(alpha: 0.85),
-                  ),
+                      color: AuthColors.emerald200.withValues(alpha: 0.85)),
                 ),
                 const SizedBox(height: 12),
-                const AuthHeroChip(
-                  icon: Icons.local_shipping_rounded,
-                  label: 'DRIVER',
+                // Verified Tag
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(999),
+                    border:
+                        Border.all(color: Colors.white.withValues(alpha: 0.3)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.verified_rounded,
+                          color: AuthColors.emerald300, size: 16),
+                      const SizedBox(width: 6),
+                      Text(localizations.verifiedDriver,
+                          style: AppTextStyles.labelSmall.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold)),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -1906,40 +1878,57 @@ class _ProfileTab extends StatelessWidget {
     );
   }
 
-  Widget _buildStatsCard() {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [_Tones.emerald.bg, _Tones.emerald.bg2],
-        ),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: _Tones.emerald.border, width: 1.3),
-        boxShadow: [
-          BoxShadow(
-            color: _Tones.emerald.to.withValues(alpha: 0.16),
-            blurRadius: 22,
-            offset: const Offset(0, 10),
+  // ─── 2. STATS CARD (Dynamic) ───────────────────────────
+  Widget _buildStatsCard(String? userId) {
+    return StreamBuilder<QuerySnapshot>(
+      stream: FirebaseFirestore.instance
+          .collection('reviews')
+          .where('driverId', isEqualTo: userId)
+          .snapshots(),
+      builder: (context, snapshot) {
+        double avgRating = 5.0;
+        int totalReviews = 0;
+        if (snapshot.hasData && snapshot.data!.docs.isNotEmpty) {
+          totalReviews = snapshot.data!.docs.length;
+          double total = 0;
+          for (var doc in snapshot.data!.docs) {
+            total += (doc.data() as Map)['rating'] ?? 5;
+          }
+          avgRating = total / totalReviews;
+        }
+
+        return Container(
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            gradient:
+                LinearGradient(colors: [_Tones.emerald.bg, _Tones.emerald.bg2]),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: _Tones.emerald.border, width: 1.3),
+            boxShadow: [
+              BoxShadow(
+                  color: _Tones.emerald.to.withValues(alpha: 0.16),
+                  blurRadius: 22,
+                  offset: const Offset(0, 10))
+            ],
           ),
-        ],
-      ),
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _profileStat(
-                'Total Tasks', '0', Icons.list_alt_rounded, _Tones.indigo),
-            _profileDivider(),
-            _profileStat(
-                'Completed', '0', Icons.check_circle_rounded, _Tones.emerald),
-            _profileDivider(),
-            _profileStat('Rating', '5.0', Icons.star_rounded, _Tones.amber),
-          ],
-        ),
-      ),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _profileStat(
+                    'Total Tasks', '0', Icons.list_alt_rounded, _Tones.indigo),
+                _profileDivider(),
+                _profileStat('Completed', '0', Icons.check_circle_rounded,
+                    _Tones.emerald),
+                _profileDivider(),
+                _profileStat('Rating', avgRating.toStringAsFixed(1),
+                    Icons.star_rounded, _Tones.amber),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -1950,21 +1939,13 @@ class _ProfileTab extends StatelessWidget {
         children: [
           Icon(icon, size: 20, color: tone.to),
           const SizedBox(height: 6),
-          Text(
-            value,
-            style: AppTextStyles.stat.copyWith(
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-              color: tone.fg,
-            ),
-          ),
-          Text(
-            label,
-            style: AppTextStyles.caption.copyWith(
-              fontWeight: FontWeight.w700,
-              color: tone.fg.withValues(alpha: 0.8),
-            ),
-          ),
+          Text(value,
+              style: AppTextStyles.stat.copyWith(
+                  fontSize: 22, fontWeight: FontWeight.w800, color: tone.fg)),
+          Text(label,
+              style: AppTextStyles.caption.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: tone.fg.withValues(alpha: 0.8))),
         ],
       ),
     );
@@ -1972,9 +1953,308 @@ class _ProfileTab extends StatelessWidget {
 
   Widget _profileDivider() {
     return Container(
-      width: 1,
-      margin: const EdgeInsets.symmetric(vertical: 6),
-      color: _Tones.emerald.border,
+        width: 1,
+        margin: const EdgeInsets.symmetric(vertical: 6),
+        color: _Tones.emerald.border);
+  }
+
+  // ─── 3. EARNINGS / SHIFT CARD (New) ─────────────────────────
+  Widget _buildEarningsCard(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AuthColors.emerald900, AuthColors.emerald950],
+        ),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AuthColors.emerald700.withValues(alpha: 0.4)),
+        boxShadow: [
+          BoxShadow(
+              color: AuthColors.emerald950.withValues(alpha: 0.30),
+              blurRadius: 30,
+              offset: const Offset(0, 16))
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 54,
+            height: 54,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(colors: [
+                AuthColors.emerald300.withValues(alpha: 0.28),
+                AppColors.secondary.withValues(alpha: 0.10)
+              ]),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                  color: AuthColors.emerald200.withValues(alpha: 0.28)),
+            ),
+            child: const Icon(Icons.account_balance_wallet_rounded,
+                size: 26, color: AuthColors.emerald200),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(localizations.todaysEarnings,
+                    style: AppTextStyles.caption.copyWith(
+                        color: AuthColors.emerald200.withValues(alpha: 0.75),
+                        fontWeight: FontWeight.w600)),
+                const SizedBox(height: 2),
+                Text("Rs. 0",
+                    style: AppTextStyles.h1.copyWith(
+                        color: _Tones.amber200,
+                        fontSize: 28,
+                        fontWeight: FontWeight.w800)),
+                Text(localizations.basedOnTasks,
+                    style: AppTextStyles.caption.copyWith(
+                        color: AuthColors.emerald200.withValues(alpha: 0.7))),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ─── 4. REVIEWS LIST (New) ─────────────────────────
+  Widget _buildReviewsList(BuildContext context, String? userId) {
+    final localizations = AppLocalizations.of(context)!;
+    return StreamBuilder<QuerySnapshot>(
+      stream: FirebaseFirestore.instance
+          .collection('reviews')
+          .where('driverId', isEqualTo: userId)
+          .orderBy('createdAt', descending: true)
+          .limit(5)
+          .snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: AppColors.slate200),
+            ),
+            child: Text("Error loading reviews: ${snapshot.error}",
+                style: const TextStyle(color: Colors.red)),
+          );
+        }
+
+        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+          return Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: AppColors.slate200),
+            ),
+            child: Column(
+              children: [
+                Icon(Icons.reviews_outlined,
+                    size: 40, color: AppColors.slate300),
+                const SizedBox(height: 10),
+                Text(localizations.noReviewsYet,
+                    style: AppTextStyles.bodyMuted),
+              ],
+            ),
+          );
+        }
+
+        final reviews = snapshot.data!.docs;
+        // ... rest of the code (Container with ListView) ...
+
+        return Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: AppColors.slate200),
+            boxShadow: AppShadows.card,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                      width: 4,
+                      height: 24,
+                      decoration: BoxDecoration(
+                          gradient: const LinearGradient(colors: [
+                            AuthColors.emerald400,
+                            AppColors.accent
+                          ]),
+                          borderRadius: BorderRadius.circular(4))),
+                  const SizedBox(width: 10),
+                  Text(localizations.recentReviews,
+                      style: AppTextStyles.h3
+                          .copyWith(fontWeight: FontWeight.w800)),
+                ],
+              ),
+              const SizedBox(height: 16),
+              ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: reviews.length,
+                separatorBuilder: (_, __) => const Divider(height: 24),
+                itemBuilder: (context, index) {
+                  final data = reviews[index].data() as Map<String, dynamic>;
+                  final rating = data['rating'] ?? 5;
+                  final comment = data['comment'] ?? '';
+
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                              children: List.generate(
+                                  5,
+                                  (i) => Icon(
+                                      i < rating
+                                          ? Icons.star_rounded
+                                          : Icons.star_border_rounded,
+                                      size: 16,
+                                      color: AppColors.accent))),
+                          Text(localizations.verifiedCitizen,
+                              style: AppTextStyles.caption.copyWith(
+                                  color: AppColors.slate400, fontSize: 11)),
+                        ],
+                      ),
+                      if (comment.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Text('"$comment"',
+                            style: AppTextStyles.bodySmall.copyWith(
+                                color: AppColors.slate700,
+                                fontStyle: FontStyle.italic)),
+                      ],
+                    ],
+                  );
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  // ─── 5. SETTINGS MENU (New) ─────────────────────────
+  Widget _buildSettingsMenu(BuildContext context, AuthProvider auth) {
+    final localizations = AppLocalizations.of(context)!;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppColors.slate200),
+        boxShadow: AppShadows.card,
+      ),
+      child: Column(
+        children: [
+          _menuItem(
+              Icons.help_outline_rounded,
+              localizations.helpSupport,
+              () => _showInfoSheet(context, localizations.helpSupport,
+                  localizations.helpContent)),
+          const Divider(height: 1, indent: 16, endIndent: 16),
+          _menuItem(
+              Icons.privacy_tip_outlined,
+              localizations.privacyPolicy,
+              () => _showInfoSheet(context, localizations.privacyPolicy,
+                  localizations.privacyContent)),
+          _menuItem(Icons.logout_rounded, localizations.logout, () async {
+            await auth.signOut();
+            if (context.mounted) {
+              Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(builder: (_) => const LoginScreen()),
+                  (_) => false);
+            }
+          }, isDestructive: true),
+        ],
+      ),
+    );
+  }
+
+  Widget _menuItem(IconData icon, String title, VoidCallback onTap,
+      {bool isDestructive = false}) {
+    return ListTile(
+      leading: Icon(icon,
+          color: isDestructive ? _Tones.rose.to : AppColors.slate600),
+      title: Text(title,
+          style: AppTextStyles.titleMedium.copyWith(
+              fontWeight: FontWeight.w600,
+              color: isDestructive ? _Tones.rose.fg : AppColors.slate800)),
+      trailing: Icon(Icons.chevron_right_rounded, color: AppColors.slate400),
+      onTap: onTap,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    );
+  }
+
+  void _showInfoSheet(BuildContext context, String title, String content) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        padding: const EdgeInsets.all(24),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Drag handle
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                    color: AppColors.slate300,
+                    borderRadius: BorderRadius.circular(2)),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(title,
+                style: AppTextStyles.h2.copyWith(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 12),
+            Text(content,
+                style: AppTextStyles.body
+                    .copyWith(height: 1.6, color: AppColors.slate600)),
+            const SizedBox(height: 24),
+            SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: ElevatedButton(
+                onPressed: () => Navigator.pop(context),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primaryDark,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16)),
+                ),
+                child: const Text("Got it",
+                    style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white)),
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
+        ),
+      ),
     );
   }
 }

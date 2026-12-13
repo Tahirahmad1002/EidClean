@@ -168,9 +168,37 @@ class _CitizenHomeState extends State<CitizenHome> {
               label: localizations.qurbaniCalculator,
             ),
             NavigationDestination(
-              icon: _NavIconWithBadge(icon: Icons.notifications_none_rounded),
-              selectedIcon:
-                  _NavIconWithBadge(icon: Icons.notifications_rounded),
+              icon: StreamBuilder<QuerySnapshot>(
+                stream: FirebaseFirestore.instance
+                    .collection('notifications')
+                    .where('userId', isEqualTo: context.read<AuthProvider>().user?.uid)
+                    .where('isRead', isEqualTo: false)
+                    .snapshots(),
+                builder: (context, snapshot) {
+                  final hasUnread = snapshot.hasData && snapshot.data!.docs.isNotEmpty;
+                  return Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      const Icon(Icons.notifications_none_rounded),
+                      if (hasUnread)
+                        Positioned(
+                          right: -2,
+                          top: -2,
+                          child: Container(
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              color: AppColors.danger,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.white, width: 1.8),
+                            ),
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
+              selectedIcon: const Icon(Icons.notifications_rounded),
               label: localizations.notifications,
             ),
             NavigationDestination(
