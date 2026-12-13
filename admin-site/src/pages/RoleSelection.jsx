@@ -121,9 +121,6 @@ export default function RoleSelection() {
               className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full bg-amber-400/10 blur-3xl transition-opacity duration-200 group-hover:bg-amber-400/20"
               aria-hidden="true"
             />
-            <span className="absolute right-4 top-4 rounded-full bg-amber-400/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-300 ring-1 ring-amber-300/30">
-              {t("role_selection.in_development")}
-            </span>
             <div className="relative">
               <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-amber-400/15 text-amber-300 ring-1 ring-amber-300/20">
                 <HeartHandshake className="h-5 w-5" aria-hidden="true" />

@@ -347,5 +347,16 @@
 "yourAssignedPickups": "Your assigned pickups",
 "done": "Done",
 "total": "Total",
-"startPickup": "Start Pickup"
+"startPickup": "Start Pickup",
+"driverProfile": "DRIVER PROFILE",
+"verifiedDriver": "Verified Driver",
+"helpSupport": "Help & Support",
+"privacyPolicy": "Privacy Policy",
+"recentReviews": "Recent Reviews",
+"noReviewsYet": "No reviews yet.",
+"verifiedCitizen": "Verified Citizen",
+"todaysEarnings": "Today's Earnings",
+"basedOnTasks": "Based on completed tasks",
+"helpContent": "Need help? Contact the EidClean Municipal Support team at:\n\nPhone: 0992-380123\nEmail: support@eidclean.com\n\nWe are available 24/7 during the Eid season.",
+"privacyContent": "Your privacy is important to us. EidClean only collects your location and contact information for the sole purpose of fulfilling your waste pickup requests. We do not sell your data to third parties."
 }

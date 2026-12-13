@@ -27,7 +27,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
 import '../auth/auth_widgets.dart';
-import 'customer_review.dart';
+
 
 // ─── TINTS ───────────────────────────────────────────────────────────
 
@@ -340,19 +340,26 @@ class _CompletePickupState extends State<CompletePickup> {
         'photoSize': photoBytes?.length ?? 0,
         'routeNeedsReoptimization': true,
       });
+            // ✅ Send notification to the Citizen
+      await FirebaseFirestore.instance.collection('notifications').add({
+        'userId': widget.taskData['userId'],
+        'title': 'Pickup Completed',
+        'body': 'Your pickup at ${widget.taskData['location']} has been completed by the driver.',
+        'isRead': false,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
 
       if (!mounted) return;
       setState(() => _loading = false);
 
       _showSnack(localizations.pickupCompletedSuccessfully);
 
-      await Future.delayed(const Duration(milliseconds: 500));
-
       if (mounted) {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (_) => CustomerReview(taskData: widget.taskData),
+        Navigator.pop(context); // Go back to the driver dashboard
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Task Completed! Waiting for Citizen review.'),
+            backgroundColor: AppColors.primary,
           ),
         );
       }

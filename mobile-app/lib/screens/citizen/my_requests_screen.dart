@@ -1,4 +1,4 @@
-// 📁 lib/screens/citizen/my_requests_screen.dart
+// lib/screens/citizen/my_requests_screen.dart
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -144,8 +144,6 @@ class _Counts {
 class MyRequestsScreen extends StatelessWidget {
   const MyRequestsScreen({super.key});
 
-  // The Firestore stream below is already realtime, so pull-to-refresh only
-  // gives the user feedback while the listener delivers the latest snapshot.
   Future<void> _onRefresh() =>
       Future<void>.delayed(const Duration(milliseconds: 700));
 
@@ -684,6 +682,8 @@ class _RequestCard extends StatelessWidget {
     final bool isLive =
         driverLocation is Map && driverLocation['isTracking'] == true;
 
+    final bool isRated = item['isRated'] == true;
+
     final tone = _toneFor(status);
     final emerald = _Tones.emerald;
 
@@ -906,7 +906,7 @@ class _RequestCard extends StatelessWidget {
                   ),
                 ],
 
-                // Track Driver button
+                // Track Driver button OR Rate Driver button
                 if (_isActiveStatus(status)) ...[
                   const SizedBox(height: 14),
                   _PressScale(
@@ -952,7 +952,7 @@ class _RequestCard extends StatelessWidget {
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            localizations.requestPickup,
+                            localizations.trackDriver,
                             style: AppTextStyles.titleMedium.copyWith(
                               color: Colors.white,
                               fontWeight: FontWeight.w700,
@@ -962,7 +962,35 @@ class _RequestCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                ],
+                ] else if (status == 'completed' && !isRated) ...[
+                  const SizedBox(height: 14),
+                  ElevatedButton.icon(
+                    onPressed: () => showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.transparent,
+                      builder: (_) => ReviewDialog(requestId: docId, driverName: driverName),
+                    ),
+                    icon: const Icon(Icons.star_rounded, color: Colors.white),
+                    label: const Text("Rate Driver"),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.accent,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      minimumSize: const Size(double.infinity, 46),
+                    ),
+                  ),
+                ] else if (status == 'completed' && isRated) ...[
+                  const SizedBox(height: 14),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.check_circle, color: Colors.green, size: 16),
+                      const SizedBox(width: 6),
+                      Text("Thank you for your feedback!", style: AppTextStyles.caption.copyWith(color: Colors.green)),
+                    ],
+                  )
+                ]
               ],
             ),
           ),
@@ -972,35 +1000,147 @@ class _RequestCard extends StatelessWidget {
   }
 }
 
-class _StatusBadge extends StatelessWidget {
-  final String label;
-  final _Tone tone;
-  const _StatusBadge({required this.label, required this.tone});
+// ─── REVIEW DIALOG ─────────────────────────────
+
+class ReviewDialog extends StatefulWidget {
+  final String requestId;
+  final String driverName;
+  const ReviewDialog({super.key, required this.requestId, required this.driverName});
+
+  @override
+  State<ReviewDialog> createState() => _ReviewDialogState();
+}
+
+class _ReviewDialogState extends State<ReviewDialog> {
+  int _rating = 5;
+  final _commentCtrl = TextEditingController();
+  bool _loading = false;
+
+  Future<void> _submitReview() async {
+    setState(() => _loading = true);
+    try {
+      final requestDoc = await FirebaseFirestore.instance
+          .collection('pickupRequests')
+          .doc(widget.requestId)
+          .get();
+      final driverId = requestDoc.data()?['driverId'];
+
+      // 1. Save to reviews collection
+      await FirebaseFirestore.instance.collection('reviews').add({
+        'requestId': widget.requestId,
+        'driverId': driverId,
+        'driverName': widget.driverName,
+        'rating': _rating,
+        'comment': _commentCtrl.text.trim(),
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+
+      // 2. Mark request as rated
+      await FirebaseFirestore.instance
+          .collection('pickupRequests')
+          .doc(widget.requestId)
+          .update({'isRated': true});
+
+      if (mounted) Navigator.pop(context);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: $e'), backgroundColor: AppColors.danger),
+        );
+      }
+    }
+    setState(() => _loading = false);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(colors: [tone.from, tone.to]),
-        borderRadius: BorderRadius.circular(999),
-        boxShadow: [
-          BoxShadow(
-            color: tone.to.withValues(alpha: 0.30),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
+      padding: const EdgeInsets.all(24),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Drag handle
+          Container(
+            width: 40,
+            height: 4,
+            decoration: BoxDecoration(
+              color: AppColors.slate300,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+          const SizedBox(height: 20),
+          
+          // Title
+          Text(
+            "Rate Your Driver",
+            style: AppTextStyles.h2.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            "How was your experience with ${widget.driverName}?",
+            textAlign: TextAlign.center,
+            style: AppTextStyles.bodyMuted,
+          ),
+          const SizedBox(height: 24),
+
+          // Stars
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(5, (index) {
+              return GestureDetector(
+                onTap: () => setState(() => _rating = index + 1),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Icon(
+                    index < _rating ? Icons.star_rounded : Icons.star_border_rounded,
+                    color: AppColors.accent,
+                    size: 42,
+                  ),
+                ),
+              );
+            }),
+          ),
+          const SizedBox(height: 24),
+
+          // Comment Box
+          TextField(
+            controller: _commentCtrl,
+            maxLines: 3,
+            decoration: InputDecoration(
+              hintText: "Add a comment (optional)...",
+              filled: true,
+              fillColor: AppColors.primaryBg,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: BorderSide.none,
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+
+          // Submit Button
+          SizedBox(
+            width: double.infinity,
+            height: 54,
+            child: ElevatedButton(
+              onPressed: _loading ? null : _submitReview,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primaryDark,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              ),
+              child: _loading
+                  ? const CircularProgressIndicator(color: Colors.white)
+                  : const Text(
+                      "Submit Review",
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                    ),
+            ),
           ),
         ],
-      ),
-      child: Text(
-        label,
-        style: AppTextStyles.overline.copyWith(
-          color: Colors.white,
-          fontSize: 10.5,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 0.8,
-        ),
       ),
     );
   }
@@ -1023,7 +1163,6 @@ class _StateCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
     return Container(
       width: double.infinity,
       clipBehavior: Clip.antiAlias,
@@ -1165,7 +1304,6 @@ class _SkeletonCardState extends State<_SkeletonCard>
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
     return FadeTransition(
       opacity: Tween<double>(begin: 0.45, end: 1).animate(
         CurvedAnimation(parent: _c, curve: Curves.easeInOut),
@@ -1221,7 +1359,6 @@ class _Backdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
     return Stack(
       children: [
         const Positioned.fill(
@@ -1273,7 +1410,6 @@ class _GradientTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
     return Container(
       width: size,
       height: size,
@@ -1329,7 +1465,6 @@ class _MaskedLattice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
     return IgnorePointer(
       child: ShaderMask(
         blendMode: BlendMode.dstIn,
@@ -1365,7 +1500,6 @@ class _PressScaleState extends State<_PressScale> {
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTapDown: (_) => _set(true),
@@ -1390,7 +1524,6 @@ class _Reveal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: 1),
       duration: Duration(milliseconds: 380 + index * 110),
@@ -1405,6 +1538,38 @@ class _Reveal extends StatelessWidget {
         );
       },
       child: child,
+    );
+  }
+}
+class _StatusBadge extends StatelessWidget {
+  final String label;
+  final _Tone tone;
+  const _StatusBadge({required this.label, required this.tone});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(colors: [tone.from, tone.to]),
+        borderRadius: BorderRadius.circular(999),
+        boxShadow: [
+          BoxShadow(
+            color: tone.to.withValues(alpha: 0.30),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Text(
+        label,
+        style: AppTextStyles.overline.copyWith(
+          color: Colors.white,
+          fontSize: 10.5,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.8,
+        ),
+      ),
     );
   }
 }
